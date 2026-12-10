@@ -1,0 +1,17 @@
+{
+  "name": "Cuaderno de entreno",
+  "short_name": "Entreno",
+  "description": "Registra tus entrenos, tus rutinas y tus medidas. Para ti y para quien quieras.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f3f8",
+  "theme_color": "#2f4bec",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
