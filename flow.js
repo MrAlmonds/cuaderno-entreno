@@ -81,11 +81,18 @@ function swapFrom() {
   if (sh.mode === 'rswap') { const R = edR(), e = R && R.days[sh.day] && R.days[sh.day].ex[sh.i]; return e ? e.n : null; }
   return null;
 }
+/* Ejercicio de referencia para sugerir alternativas (cambiar o elegir alternativa). */
+function altBase() {
+  const sh = ui.sheet; if (sh.mode === 'ralt') { const R = edR(), e = R && R.days[sh.day] && R.days[sh.day].ex[sh.i]; return e || null; }
+  if (sh.mode === 'swap') return ui.cur[sh.i] || null;
+  if (sh.mode === 'rswap') { const R = edR(); return (R && R.days[sh.day] && R.days[sh.day].ex[sh.i]) || null; }
+  return null;
+}
 function sheetTitle(sh) {
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
   if (sh.view) return T('Cómo se hace');
-  return { session: T('Añadir ejercicio'), day: T('Añadir ejercicio'), swap: T('Cambiar ejercicio'), rswap: T('Cambiar ejercicio'), browse: T('Catálogo de ejercicios') }[sh.mode];
+  return { ralt: T('Elegir alternativa'), session: T('Añadir ejercicio'), day: T('Añadir ejercicio'), swap: T('Cambiar ejercicio'), rswap: T('Cambiar ejercicio'), browse: T('Catálogo de ejercicios') }[sh.mode];
 }
 function renderSheet() {
   const el = $('#sheet'), sh = ui.sheet;
@@ -110,15 +117,16 @@ function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
   let h = '';
   if (from) h += '<p class="small muted">' + T('Cambiar {n} por:', { n: '<b>' + esc(exName(from)) + '</b>' }) + '</p>';
+  else if (sh.mode === 'ralt' && altBase()) h += '<p class="small muted">' + T('Alternativa para {n}:', { n: '<b>' + esc(exName(altBase().n)) + '</b>' }) + '</p>';
   h += '<input type="search" id="shq" placeholder="' + T('Buscar por nombre, músculo o material') + '" value="' + esc(sh.q) + '" autocomplete="off" aria-label="' + T('Buscar ejercicio') + '">';
   h += '<div class="chips2 scrollx" role="radiogroup" aria-label="' + T('Grupo muscular') + '">' + [['', T('Todos')]].concat(GROUPS.map(g => [g, gLabel(g)])).map(([v, l]) => '<button class="pill" role="radio" aria-checked="' + (sh.g === v) + '" data-act="shg" data-v="' + esc(v) + '">' + esc(l) + '</button>').join('') + '</div>';
   h += '<div class="chips2 scrollx sm" role="radiogroup" aria-label="' + T('Material') + '">' + [['', T('Cualquier material')]].concat(Object.keys(EQUIP).filter(k => k !== 'ot').map(k => [k, L(EQUIP[k])])).map(([v, l]) => '<button class="pill" role="radio" aria-checked="' + (sh.eq === v) + '" data-act="sheq" data-v="' + esc(v) + '">' + esc(l) + '</button>').join('') + '</div>';
-  h += '<div class="sheet-list" id="shlist"></div>' + (sh.mode === 'browse' ? '' : '<button class="btn ghost block" data-act="sheetnew">+ ' + T('Crear ejercicio propio') + '</button>');
+  h += '<div class="sheet-list" id="shlist"></div>' + (sh.mode === 'browse' || sh.mode === 'ralt' ? '' : '<button class="btn ghost block" data-act="sheetnew">+ ' + T('Crear ejercicio propio') + '</button>');
   return h;
 }
 function sheetCreate() {
   const sh = ui.sheet;
-  return '<label class="fld" for="nexn">' + T('Nombre') + '<input id="nexn" maxlength="80" value="' + esc(sh.nn || '') + '" autocomplete="off"></label><label class="fld" for="nexg">' + T('Grupo muscular') + sel('nexg', GROUPS.map(g => [g, gLabel(g)]), sh.ng || 'chest') + '</label><label class="fld" for="next">' + T('Cómo lo registras') + sel('next', [['w', T('Peso y repeticiones')], ['reps', T('Solo repeticiones')], ['time', T('Tiempo (segundos)')]], sh.nt || 'w') + '</label><div class="row"><button class="btn" data-act="sheetcreate">' + T('Crear y añadir') + '</button><button class="btn ghost" data-act="sheetback">' + T('Volver') + '</button></div>';
+  return '<label class="fld" for="nexn">' + T('Nombre') + '<input id="nexn" maxlength="80" value="' + esc(sh.nn || '') + '" autocomplete="off"></label><label class="fld" for="nexg">' + T('Grupo muscular') + sel('nexg', GROUPS.map(g => [g, gLabel(g)]), sh.ng || 'chest') + '</label><label class="fld" for="next">' + T('Cómo lo registras') + sel('next', [['w', T('Peso y repeticiones')], ['reps', T('Solo repeticiones')], ['time', T('Tiempo (segundos)')], ['dist', T('Minutos y km (cardio)')]], sh.nt || 'w') + '</label><div class="row"><button class="btn" data-act="sheetcreate">' + T('Crear y añadir') + '</button><button class="btn ghost" data-act="sheetback">' + T('Volver') + '</button></div>';
 }
 function sheetView() {
   const sh = ui.sheet, x = exInfo(sh.view); if (!x) return '';
@@ -145,6 +153,7 @@ function inTarget(n) {
   if (sh.mode === 'day') { const R = edR(); return !!(R && R.days[sh.day] && R.days[sh.day].ex.some(e => e.n === n)); }
   if (sh.mode === 'session' || sh.mode === 'swap') return !!(S.draft && exList(S.draft).some(e => e.n === n));
   if (sh.mode === 'rswap') { const R = edR(); return !!(R && R.days[sh.day] && R.days[sh.day].ex.some(e => e.n === n)); }
+  if (sh.mode === 'ralt') { const e = altBase(); return !!(e && (e.n === n || (e.alts || []).includes(n))); }
   return false;
 }
 function itemHtml(x) {
@@ -156,9 +165,13 @@ function renderSheetList() {
   const box = $('#shlist'); if (!box) return;
   const sh = ui.sheet, from = swapFrom(), items = sheetItems();
   let h = '';
-  if (from && !sh.q && !sh.g && !sh.eq) {
-    const alt = alternatives(from, [from]);
-    if (alt.length) h += '<div class="eyebrow shsec">' + T('Alternativas con el mismo patrón o músculo') + '</div>' + alt.map(itemHtml).join('') + '<div class="eyebrow shsec">' + T('Todo el catálogo') + '</div>';
+  const base = altBase();
+  if (base && !sh.q && !sh.g && !sh.eq) {
+    const mine = sh.mode === 'ralt' ? [] : (base.alts || []).map(exInfo).filter(Boolean);
+    if (mine.length) h += '<div class="eyebrow shsec">' + T('Tus alternativas') + '</div>' + mine.map(itemHtml).join('');
+    const alt = alternatives(base.n, [base.n].concat(base.alts || []));
+    if (alt.length) h += '<div class="eyebrow shsec">' + T('Alternativas con el mismo patrón o músculo') + '</div>' + alt.map(itemHtml).join('');
+    if (mine.length || alt.length) h += '<div class="eyebrow shsec">' + T('Todo el catálogo') + '</div>';
   }
   h += items.length ? items.slice(0, 150).map(itemHtml).join('') + (items.length > 150 ? '<p class="small muted">' + T('Hay más resultados: sigue escribiendo para acotar.') + '</p>' : '')
     : '<p class="empty">' + T('No hay ejercicios con esa búsqueda.') + (sh.mode === 'browse' ? '' : ' ' + T('Puedes crear uno propio.')) + '</p>';
@@ -167,6 +180,7 @@ function renderSheetList() {
 function pickExercise(id) {
   const sh = ui.sheet, item = allLib().find(x => x.id === id); if (!item) return;
   if (sh.mode === 'swap' || sh.mode === 'rswap') { if (id === swapFrom()) return; sh.to = id; sh.view = null; renderSheet(); return; }
+  if (sh.mode === 'ralt') { const R = edR(), e = altBase(); if (!e || id === e.n) return; e.alts = (e.alts || []).filter(a => a !== id); e.alts.push(id); e.alts = e.alts.slice(-4); ui.rday = sh.day; ui.rex = sh.day + '|' + sh.i; savedRoutine(R); closeSheet(); render(); toast(T('Alternativa añadida: {n}', { n: exName(id) })); return; }
   if (sh.mode === 'day') {
     const R = edR(), D = R && R.days[sh.day]; if (!D) return;
     if (D.ex.some(e => e.n === id)) { toast(T('Ese ejercicio ya está en el día')); return; }
@@ -190,8 +204,10 @@ function moveDraftData(d, from, to) {
   ['vals', 'rows'].forEach(f => { if (d[f] && d[f][from] != null) { if (d[f][to] == null) d[f][to] = d[f][from]; delete d[f][from]; } });
   if (d.vals[to]) { const t = exInfo(to), tt = t ? t.t : 'w'; if (tt !== 'w') d.vals[to].forEach(v => { if (v) delete v.w; }); }
 }
-function applySwap(both) {
-  const sh = ui.sheet, d = S.draft, from = swapFrom(), to = sh.to; if (!d || !from || !to) return;
+function applySwap(both) { const sh = ui.sheet; doSwap(swapFrom(), sh && sh.to, both); }
+function doSwap(from, to, both) {
+  const d = S.draft; if (!d || !from || !to || from === to) return;
+  if (Array.isArray(d.order)) d.order = d.order.map(n => n === from ? to : n);
   const R = draftRoutine(d), day = R.days[d.day];
   d.swap = d.swap || {};
   const origKey = Object.keys(d.swap).find(k => d.swap[k] === from);
@@ -207,7 +223,7 @@ function applySwap(both) {
   }
   if (d.skip) delete d.skip[to];
   if (ui.guide === 'c:' + from) ui.guide = null;
-  save(); closeSheet(); render();
+  save(); if (ui.sheet) closeSheet(); render();
   toast(both ? T('Cambiado hoy y en la rutina') : T('Cambiado solo para hoy'));
 }
 function applyRoutineSwap() {

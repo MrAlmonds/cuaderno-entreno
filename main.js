@@ -29,7 +29,7 @@ function saveSession() {
   const d = S.draft, list = exList(d), ex = [];
   list.forEach(e => {
     const t = tType(e), rows = d.rows[e.n] || e.s || 1;
-    const sets = (d.vals[e.n] || []).slice(0, rows).filter(Boolean).map(v => ({ w: t === 'w' ? num(v.w) : null, r: num(v.r) })).filter(z => z.r != null && z.r > 0);
+    const sets = (d.vals[e.n] || []).slice(0, rows).filter(Boolean).map(v => ({ w: t === 'w' || t === 'dist' ? num(v.w) : null, r: num(v.r) })).filter(z => z.r != null && z.r > 0);
     if (sets.length) ex.push({ n: e.n, sets });
   });
   if (!ex.length) { toast(T('Apunta al menos una serie con repeticiones')); return; }
@@ -40,7 +40,10 @@ function saveSession() {
   const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
   if (d.rid) sess.rid = d.rid;
   if (old) S.sessions = S.sessions.map(x => x.id === old.id ? sess : x); else S.sessions.push(sess);
-  S.dayTypes[sess.date] = 'train';
+  /* un día de cardio cuenta como día activo; si ese día ya hubo fuerza, se queda como entreno */
+  const dR = d.rid ? routineById(d.rid) : null, cardio = (ex.length && ex.every(e => groupOf(e.n) === 'cardio')) || !!(dR && isCardioDay(dR.days[d.day]));
+  if (cardio) sess.cardio = true;
+  S.dayTypes[sess.date] = cardio && S.dayTypes[sess.date] !== 'train' ? 'bike' : 'train';
   ui.summary = { day: sess.day, name: sess.day === 'LIBRE' ? T('Sesión libre') : sess.day + '  ' + sess.dn, sets: nSets(sess), vol: vol(sess), dur: sess.dur, prs };
   S.draft = null; ui.timer = null; ui.confirm = null; ui.tab = 'hoy'; ui.sub = null; ui.guide = null;
   stopTimer(); flush(); render(); window.scrollTo(0, 0);
@@ -199,9 +202,10 @@ function renderTimer() {
   el.hidden = false; document.body.classList.add('timing');
   const left = (t.end - Date.now()) / 1000;
   $('#tleft').textContent = left > 0 ? mmss(Math.ceil(left)) : '0:00';
-  $('#tlabel').textContent = left > 0 ? T('Descanso') + (t.label ? ': ' + t.label : '') : T('Descanso terminado');
+  $('#tlabel').textContent = left > 0 ? T('Descanso') : T('Descanso terminado');
   $('#tnext').textContent = t.next ? T('Siguiente') + ': ' + t.next : '';
   $('#tfill').style.width = Math.max(0, Math.min(100, (1 - left / t.total) * 100)) + '%';
+  $('#tring').style.setProperty('--p', Math.max(0, Math.min(100, left / t.total * 100)).toFixed(1));
   el.classList.toggle('fin', left <= 0);
   el.querySelector('[data-tact="stop"]').textContent = left > 0 ? T('Saltar') : T('Cerrar');
 }
@@ -328,7 +332,7 @@ async function act(b) {
         const wEl = document.getElementById('w-' + i + '-' + j), rEl = document.getElementById('r-' + i + '-' + j);
         if (wEl) { if (wEl.value) v.w = wEl.value; else if (wEl.placeholder) v.w = wEl.placeholder; }
         if (rEl.value) v.r = rEl.value; else if (rEl.placeholder) v.r = rEl.placeholder;
-        if (!(num(v.r) > 0)) { toast(tType(ex) === 'time' ? T('Escribe los segundos') : T('Escribe las repeticiones')); rEl.focus(); return; }
+        if (!(num(v.r) > 0)) { toast(tType(ex) === 'time' ? T('Escribe los segundos') : tType(ex) === 'dist' ? T('Escribe los minutos') : T('Escribe las repeticiones')); rEl.focus(); return; }
         v.done = true;
         if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; }
         /* aviso suave ante un salto grande de carga respecto a la última sesión */
@@ -349,6 +353,12 @@ async function act(b) {
     case 'delset': { const ex = ui.cur[+b.dataset.i], r = (d.rows[ex.n] || ex.s || 1) - 1; if (r < 1) return; d.rows[ex.n] = r; if (d.vals[ex.n]) d.vals[ex.n].length = Math.min(d.vals[ex.n].length, r); save(); render(); break; }
     case 'rest': restFor(+b.dataset.i); break;
     case 'swap': openPicker('swap', { i: +b.dataset.i }); break;
+    case 'altpick': { const e = ui.cur[+b.dataset.i]; if (!e || !d) return; if (exList(d).some(x => x.n === b.dataset.n)) { toast(T('Ese ejercicio ya está en la sesión')); return; } doSwap(e.n, b.dataset.n, false); break; }
+    case 'exmove': {
+      if (!d) return; const list = exList(d).map(e => e.n), i = +b.dataset.i, j = i + (+b.dataset.v);
+      if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; d.order = list; save(); render();
+      const el = document.getElementById('ex-' + j); if (el) el.scrollIntoView({ block: 'nearest' }); break;
+    }
     case 'exskip': {
       const ex = ui.cur[+b.dataset.i]; if (!ex || !d) return;
       const has = (d.vals[ex.n] || []).some(v => v && (v.done || v.w || v.r));
@@ -389,7 +399,20 @@ async function act(b) {
     case 'exdel': { const R = edR(), k = b.dataset.d; R.days[k].ex.splice(+b.dataset.i, 1); ui.rday = k; ui.rex = null; savedRoutine(R); render(); toast(T('Ejercicio quitado de la rutina. Su historial se conserva.')); break; }
     case 'exadd': openPicker('day', { day: b.dataset.d }); break;
     case 'rswap': openPicker('rswap', { day: b.dataset.d, i: +b.dataset.i }); break;
-    case 'dayadd': { const R = edR(), k = newDayKey(R); R.order.push(k); R.days[k] = { name: T('Día {n}', { n: R.order.length }), ex: [] }; ui.rday = k; savedRoutine(R); render(); break; }
+    case 'ralt-add': openPicker('ralt', { day: b.dataset.d, i: +b.dataset.i }); break;
+    case 'ralt-sug': case 'ralt-del': {
+      const R = edR(), k = b.dataset.d, e = R && R.days[k] && R.days[k].ex[+b.dataset.i], n = b.dataset.n; if (!e) return;
+      e.alts = (e.alts || []).filter(a => a !== n); if (a === 'ralt-sug') e.alts.push(n); if (!e.alts.length) delete e.alts;
+      ui.rday = k; ui.rex = k + '|' + b.dataset.i; savedRoutine(R); render(); break;
+    }
+    case 'daycardio': { const R = edR(), D = R && R.days[b.dataset.d]; if (!D) return; if (D.cardio) delete D.cardio; else D.cardio = true; ui.rday = b.dataset.d; savedRoutine(R); render(); toast(D.cardio ? T('Marcado como día de cardio') : T('Ya no es día de cardio')); break; }
+    case 'dayadd': {
+      const R = edR(), k = newDayKey(R), c = b.dataset.v === 'cardio';
+      R.order.push(k); R.days[k] = c ? { name: T('Cardio'), cardio: true, ex: [] } : { name: T('Día {n}', { n: R.order.length }), ex: [] };
+      ui.rday = k; savedRoutine(R); render();
+      if (c) openPicker('day', { day: k, g: 'cardio' });
+      break;
+    }
     case 'dayup': case 'daydown': { const R = edR(), i = R.order.indexOf(b.dataset.d), j = a === 'dayup' ? i - 1 : i + 1; if (i < 0 || j < 0 || j >= R.order.length) return; [R.order[i], R.order[j]] = [R.order[j], R.order[i]]; savedRoutine(R); render(); break; }
     case 'daydup': { const R = edR(), src = R.days[b.dataset.d], k = newDayKey(R); R.days[k] = { name: (src.name + ' ' + T('(copia)')).slice(0, 60), ex: clone(src.ex) }; R.order.splice(R.order.indexOf(b.dataset.d) + 1, 0, k); ui.rday = k; savedRoutine(R); render(); break; }
     case 'daydel': ui.confirm = 'dd:' + b.dataset.d; render(); break;

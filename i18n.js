@@ -19,6 +19,33 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* v3.2 */
+  "Cardio": "Cardio",
+  "Subir {n}": "Move {n} up",
+  "Bajar {n}": "Move {n} down",
+  "Alternativas": "Alternatives",
+  "Kilómetros (opcional), serie {n}": "Kilometres (optional), set {n}",
+  "Minutos, serie {n}": "Minutes, set {n}",
+  "Segundos": "Seconds",
+  "Minutos y km": "Minutes and km",
+  "Quitar marca de cardio": "Unmark as cardio day",
+  "Marcar como día de cardio": "Mark as cardio day",
+  "Añadir día de cardio": "Add cardio day",
+  "Quitar {n}": "Remove {n}",
+  "Elegir": "Choose",
+  "Sugerencias": "Suggestions",
+  "Aparecen en el entreno para cambiar con un toque, por ejemplo si la máquina está ocupada.": "They appear during the workout so you can switch with one tap, for example if the machine is busy.",
+  "Elegir alternativa": "Choose alternative",
+  "Alternativa para {n}:": "Alternative for {n}:",
+  "Minutos y km (cardio)": "Minutes and km (cardio)",
+  "Tus alternativas": "Your alternatives",
+  "Alternativa añadida: {n}": "Alternative added: {n}",
+  "Escribe los minutos": "Enter the minutes",
+  "Marcado como día de cardio": "Marked as cardio day",
+  "Ya no es día de cardio": "No longer a cardio day",
+  "alternativa": "alternative",
+  "alternativas": "alternatives",
+
   /* navegación y títulos */
   'Hoy': 'Today', 'Entreno': 'Workout', 'Progreso': 'Progress', 'Historial': 'History', 'Ajustes': 'Settings', 'Secciones': 'Sections',
   'Perfiles': 'Profiles', 'Mis rutinas': 'My routines', 'Editar rutina': 'Edit routine', 'Plantillas': 'Templates', 'Nutrición': 'Nutrition', 'Mi semana': 'My week',

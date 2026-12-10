@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -89,7 +89,7 @@ function canon(n) {
   const id = EX_BY_NAME[n.toLowerCase()];
   return id || n;
 }
-function canonEx(e) { if (e && e.n) e.n = canon(e.n); if (e && e.g && !GROUP_L[e.g]) e.g = GROUP_FROM_ES[e.g] || undefined; if (e && !e.g) delete e.g; return e; }
+function canonEx(e) { if (e && e.n) e.n = canon(e.n); if (e && Array.isArray(e.alts)) e.alts = e.alts.map(canon); if (e && e.g && !GROUP_L[e.g]) e.g = GROUP_FROM_ES[e.g] || undefined; if (e && !e.g) delete e.g; return e; }
 function canonRoutine(r) { r.order.forEach(k => r.days[k].ex.forEach(canonEx)); return r; }
 
 function migrate(s) {
@@ -229,6 +229,7 @@ function mLabel(m) { return MUSCLES[m] ? L(MUSCLES[m]) : m; }
 function newEx(item) {
   const e = { n: item.id, s: 3, lo: 8, hi: 12, rir: '1-2', rest: S.settings.defaultRest || 90 };
   if (item.t === 'time') { e.lo = 30; e.hi = 45; e.rir = '—'; e.rest = 60; e.t = 'time'; }
+  else if (item.t === 'dist') { e.s = 1; e.lo = 20; e.hi = 40; e.rir = '—'; e.rest = 0; e.t = 'dist'; }
   else if (item.t === 'reps') { e.lo = 10; e.hi = 15; e.t = 'reps'; }
   if (item.p === 'mo') { e.s = 2; e.rir = '—'; e.rest = 30; }
   if (item.custom && item.g) e.g = item.g;
@@ -248,6 +249,17 @@ function alternatives(n, exclude) {
     return s >= 3 ? s : -1;
   };
   return allLib().map(y => ({ y, s: score(y) })).filter(o => o.s > 0).sort((a, b) => b.s - a.s).slice(0, 10).map(o => o.y);
+}
+/* Alternativas rápidas: las que guardaste en la rutina y, si faltan, variantes parecidas con otro material (por ejemplo, sin máquina). */
+function quickAlts(e, exclude, max) {
+  max = max || 3; const skip = new Set(exclude || []), out = [];
+  (e.alts || []).forEach(a => { if (!skip.has(a) && exInfo(a) && out.length < max) { out.push(a); skip.add(a); } });
+  if (out.length >= max) return out;
+  const x = exInfo(e.n), seenEq = new Set(x ? [x.eq] : []);
+  const cand = alternatives(e.n, [...skip]);
+  cand.forEach(y => { if (out.length < max && !seenEq.has(y.eq)) { out.push(y.id); seenEq.add(y.eq); skip.add(y.id); } });
+  cand.forEach(y => { if (out.length < max && !skip.has(y.id)) { out.push(y.id); skip.add(y.id); } });
+  return out;
 }
 
 /* ---------- rutinas ---------- */
@@ -276,7 +288,7 @@ function templateRoutine(t) {
   const r = { name: L(t.name), i18n: t.name.slice(), order: [], days: {} };
   t.days.forEach((d, i) => {
     const k = 'D' + (i + 1); r.order.push(k);
-    r.days[k] = { name: L(d.name), i18n: d.name.slice(), ex: d.ex.map(a => {
+    r.days[k] = { name: L(d.name), i18n: d.name.slice(), ...(d.cardio ? { cardio: true } : {}), ex: d.ex.map(a => {
       const l = EXI[a[0]]; const e = { n: a[0], s: a[1], lo: a[2], hi: a[3], rir: a[4], rest: a[5] };
       if (l && l.t !== 'w') e.t = l.t;
       if (a[6] === 'ss') e.ss = true; if (a[6] === 'nf') e.nf = true; return e;
@@ -296,9 +308,9 @@ function exType(name) {
   return 'reps';
 }
 function metric(t, s) { return t === 'w' && s.w > 0 ? s.w * (1 + s.r / 30) : s.r; }
-function setTxt(t, s) { return t === 'time' ? fmt(s.r, 0) + ' s' : t === 'reps' ? fmt(s.r, 0) : s.w != null ? fmt(s.w) + '×' + fmt(s.r, 0) : fmt(s.r, 0) + ' reps'; }
+function setTxt(t, s) { return t === 'dist' ? fmt(s.r, 0) + ' min' + (s.w > 0 ? ' (' + fmt(s.w) + ' km)' : '') : t === 'time' ? fmt(s.r, 0) + ' s' : t === 'reps' ? fmt(s.r, 0) : s.w != null ? fmt(s.w) + '×' + fmt(s.r, 0) : fmt(s.r, 0) + ' reps'; }
 function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<span>' + esc(setTxt(t, z)) + '</span>').join('') + '</span>'; }
-function vol(s) { let v = 0; s.ex.forEach(e => e.sets.forEach(z => { if (z.w && z.r) v += z.w * z.r; })); return v; }
+function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return; e.sets.forEach(z => { if (z.w && z.r) v += z.w * z.r; }); }); return v; }
 function nSets(s) { return s.ex.reduce((a, e) => a + e.sets.length, 0); }
 function lastFor(name, exclude) {
   const s = sortedSessions();
@@ -354,11 +366,16 @@ function exDefaults(n, rows) {
 /* Ejercicio que sustituye a otro: conserva series, rango y descanso y adapta el tipo de registro. */
 function swapped(e, to) {
   const o = Object.assign({}, e, { n: to }), l = exInfo(to);
+  if (Array.isArray(e.alts)) o.alts = [e.n].concat(e.alts.filter(a => a !== to && a !== e.n)).slice(0, 4);
   delete o.g; delete o.per;
   if (l) {
-    if (l.t === 'w') delete o.t; else o.t = l.t;
-    if (l.t === 'time' && tType(e) !== 'time') { o.lo = 30; o.hi = 45; o.rir = '—'; }
-    if (l.t !== 'time' && tType(e) === 'time') { o.lo = 8; o.hi = 12; o.rir = '1-2'; }
+    const from = tType(e), to2 = l.t || 'w';
+    if (to2 === 'w') delete o.t; else o.t = to2;
+    if (from !== to2 && (from === 'time' || from === 'dist' || to2 === 'time' || to2 === 'dist')) {
+      if (to2 === 'time') { o.lo = 30; o.hi = 45; o.rir = '—'; o.rest = e.rest || 60; }
+      else if (to2 === 'dist') { o.s = 1; o.lo = 20; o.hi = 40; o.rir = '—'; o.rest = 0; }
+      else { o.lo = to2 === 'reps' ? 10 : 8; o.hi = to2 === 'reps' ? 15 : 12; o.rir = '1-2'; if (from === 'dist') { o.s = 3; o.rest = S.settings.defaultRest || 90; } }
+    }
     if (l.custom && l.g) o.g = l.g;
   }
   return o;
@@ -369,6 +386,13 @@ function exList(d) {
   const seen = new Set(base.map(e => e.n));
   (d.extra || []).forEach(e => { if (!seen.has(e.n) && !skip[e.n]) { base.push(Object.assign({}, e)); seen.add(e.n); } });
   Object.keys(d.vals).forEach(n => { if (!seen.has(n) && !skip[n]) { base.push(exDefaults(n, d.rows[n])); seen.add(n); } });
+  /* orden cambiado durante la sesión */
+  if (Array.isArray(d.order) && d.order.length) {
+    const pos = n => { const i = d.order.indexOf(n); return i < 0 ? 1e4 : i; };
+    base.forEach((e, i) => { e._i = i; });
+    base.sort((a, b) => (pos(a.n) - pos(b.n)) || (a._i - b._i));
+    base.forEach(e => { delete e._i; });
+  }
   return base;
 }
 function plannedSets(d, list) { return list.reduce((a, e) => a + (d.rows[e.n] || e.s || 1), 0); }
@@ -397,17 +421,19 @@ function muscleSets(from, to) {
   return m;
 }
 /* Series semanales que planifica una rutina por grupo muscular, según las sesiones por semana. */
+/* Día de cardio: marcado a mano o con todos sus ejercicios de cardio. */
+function isCardioDay(D) { return !!(D && (D.cardio || (D.ex.length && D.ex.every(e => groupOf(e.n, e) === 'cardio')))); }
 function routineWeekly(R) {
   const out = {}; if (!R.order.length) return out;
   const f = weeklyGoal() / R.order.length;
-  R.order.forEach(k => R.days[k].ex.forEach(e => { const g = groupOf(e.n, e); if (g === 'mobility') return; out[g] = (out[g] || 0) + (e.s || 0) * f; }));
+  R.order.forEach(k => R.days[k].ex.forEach(e => { const g = groupOf(e.n, e); if (g === 'mobility' || g === 'cardio') return; out[g] = (out[g] || 0) + (e.s || 0) * f; }));
   return out;
 }
 /* Pista de orden: un accesorio antes de un multiarticular que trabaja el mismo grupo. */
 function orderHint(day) {
   const ex = day.ex;
   for (let i = 0; i < ex.length; i++) {
-    const a = exInfo(ex[i].n); if (!a || a.custom || COMPOUND.includes(a.p) || a.p === 'mo') continue;
+    const a = exInfo(ex[i].n); if (!a || a.custom || COMPOUND.includes(a.p) || a.p === 'mo' || a.p === 'hi' || a.p === 'cc') continue;
     for (let j = i + 1; j < ex.length; j++) {
       const b = exInfo(ex[j].n); if (!b || !COMPOUND.includes(b.p)) continue;
       if (b.m.concat(b.s).some(m => a.m.includes(m))) return { iso: ex[i].n, comp: ex[j].n };
@@ -463,13 +489,14 @@ function cleanRoutine(r) {
     const d = r.days[k]; if (!d || !Array.isArray(d.ex)) return;
     const key = 'D' + (i + 1); out.order.push(key);
     const c = x => Math.max(0, Math.min(900, Math.round(+x) || 0));
-    out.days[key] = { name: String(d.name || key).slice(0, 60), ...(pair(d.i18n) ? { i18n: pair(d.i18n) } : {}), ex: d.ex.slice(0, 40).map(e => {
+    out.days[key] = { name: String(d.name || key).slice(0, 60), ...(pair(d.i18n) ? { i18n: pair(d.i18n) } : {}), ...(d.cardio ? { cardio: true } : {}), ex: d.ex.slice(0, 40).map(e => {
       if (!e || !e.n) return null;
       const o = { n: canon(String(e.n).slice(0, 120)), s: Math.max(1, Math.min(12, Math.round(+e.s) || 3)), lo: Math.max(1, c(e.lo) || 8), hi: Math.max(1, c(e.hi) || 12), rir: String(e.rir == null ? '' : e.rir).slice(0, 10), rest: c(e.rest) };
       if (o.hi < o.lo) o.hi = o.lo;
-      if (e.t === 'reps' || e.t === 'time') o.t = e.t;
+      if (e.t === 'reps' || e.t === 'time' || e.t === 'dist') o.t = e.t;
       if (e.per) o.per = String(e.per).slice(0, 30);
       if (e.note) o.note = String(e.note).slice(0, 140);
+      if (Array.isArray(e.alts)) { const al = e.alts.map(a => canon(String(a).slice(0, 120))).filter(a => a && a !== o.n); if (al.length) o.alts = [...new Set(al)].slice(0, 4); }
       if (e.nf) o.nf = true; if (e.ss) o.ss = true;
       const g = GROUP_L[e.g] ? e.g : GROUP_FROM_ES[e.g]; if (g) o.g = g;
       return o;

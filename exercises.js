@@ -1,16 +1,16 @@
 'use strict';
 /* Catálogo de ejercicios y plantillas.
    Cada ejercicio: id estable, nombre ES/EN, patrón de movimiento, músculos principales y secundarios, material,
-   tipo de registro (w = peso y repeticiones, reps = solo repeticiones, time = segundos) y guía de ejecución
+   tipo de registro (w = peso y repeticiones, reps = solo repeticiones, time = segundos, dist = minutos y km) y guía de ejecución
    en cuatro partes: posición inicial, ejecución, claves técnicas y errores frecuentes.
    Para añadir un ejercicio basta con una fila más en RAW. Los ids no deben cambiar: las sesiones guardadas los usan. */
 
 const GROUP_L = {
   chest: ['Pecho', 'Chest'], back: ['Espalda', 'Back'], shoulders: ['Hombro', 'Shoulders'], biceps: ['Bíceps', 'Biceps'], triceps: ['Tríceps', 'Triceps'],
   quads: ['Cuádriceps', 'Quads'], hamstrings: ['Isquios', 'Hamstrings'], glutes: ['Glúteo y cadera', 'Glutes and hips'], calves: ['Gemelo', 'Calves'],
-  core: ['Core', 'Core'], mobility: ['Movilidad', 'Mobility'], other: ['Otros', 'Other']
+  core: ['Core', 'Core'], cardio: ['Cardio y HIIT', 'Cardio and HIIT'], mobility: ['Movilidad', 'Mobility'], other: ['Otros', 'Other']
 };
-const GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'core', 'mobility'];
+const GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'core', 'cardio', 'mobility'];
 /* músculo: [ES, EN, grupo para estadísticas] */
 const MUSCLES = {
   chest: ['Pectoral', 'Chest', 'chest'], lats: ['Dorsal', 'Lats', 'back'], upperback: ['Espalda alta', 'Upper back', 'back'], lowback: ['Lumbar', 'Lower back', 'back'],
@@ -18,16 +18,17 @@ const MUSCLES = {
   biceps: ['Bíceps', 'Biceps', 'biceps'], forearms: ['Antebrazo', 'Forearms', 'biceps'], triceps: ['Tríceps', 'Triceps', 'triceps'],
   quads: ['Cuádriceps', 'Quads', 'quads'], hamstrings: ['Isquiotibiales', 'Hamstrings', 'hamstrings'], glutes: ['Glúteo mayor', 'Glutes', 'glutes'],
   gmed: ['Glúteo medio', 'Glute med', 'glutes'], adductors: ['Aductores', 'Adductors', 'glutes'], calves: ['Gemelos y sóleo', 'Calves', 'calves'],
-  abs: ['Recto abdominal', 'Abs', 'core'], obliques: ['Oblicuos', 'Obliques', 'core'], hipflex: ['Flexores de cadera', 'Hip flexors', 'core'], traps: ['Trapecio', 'Traps', 'back']
+  abs: ['Recto abdominal', 'Abs', 'core'], obliques: ['Oblicuos', 'Obliques', 'core'], hipflex: ['Flexores de cadera', 'Hip flexors', 'core'], traps: ['Trapecio', 'Traps', 'back'],
+  cond: ['Resistencia cardiovascular', 'Cardiovascular fitness', 'cardio']
 };
 const PATTERNS = {
   ph: ['Empuje horizontal', 'Horizontal push'], pv: ['Empuje vertical', 'Vertical push'], th: ['Tirón horizontal', 'Horizontal pull'], tv: ['Tirón vertical', 'Vertical pull'],
-  kn: ['Dominante de rodilla', 'Knee dominant'], hp: ['Dominante de cadera', 'Hip dominant'], co: ['Core', 'Core'], ac: ['Accesorio', 'Accessory'], mo: ['Movilidad y estabilidad', 'Mobility and stability']
+  kn: ['Dominante de rodilla', 'Knee dominant'], hp: ['Dominante de cadera', 'Hip dominant'], co: ['Core', 'Core'], ac: ['Accesorio', 'Accessory'], hi: ['Acondicionamiento y HIIT', 'Conditioning and HIIT'], cc: ['Cardio continuo', 'Steady cardio'], mo: ['Movilidad y estabilidad', 'Mobility and stability']
 };
 const COMPOUND = ['ph', 'pv', 'th', 'tv', 'kn', 'hp'];
 const EQUIP = {
   bb: ['Barra', 'Barbell'], db: ['Mancuernas', 'Dumbbells'], kb: ['Kettlebell', 'Kettlebell'], ca: ['Polea', 'Cable'], ma: ['Máquina', 'Machine'],
-  bd: ['Banda elástica', 'Band'], bw: ['Peso corporal', 'Bodyweight'], ot: ['Otro', 'Other']
+  bd: ['Banda elástica', 'Band'], bw: ['Peso corporal', 'Bodyweight'], cm: ['Máquina de cardio', 'Cardio machine'], ot: ['Otro material', 'Other equipment']
 };
 
 /* [id, ES, EN, patrón, principales, secundarios, material, tipo, guía ES, guía EN]  guía: 'inicio|ejecución|claves|errores' */
@@ -428,7 +429,144 @@ const RAW = [
  'Feet slightly wider than hips, toes slightly out.|Sink into the deepest squat you can with heels down and hold.|Hold onto something or put a plate under the heels if needed.|Heels lifting.'],
 ['band-dislocate', 'Pases de hombro con banda', 'Band shoulder pass-through', 'mo', 'shoulders', 'chest', 'bd', 'reps',
  'De pie con los brazos estirados sujetando una banda con un agarre ancho.|Pasa la banda por encima de la cabeza hasta detrás del cuerpo y vuelve.|Agarre lo bastante ancho para no forzar.|Doblar los codos o arquear la espalda.',
- 'Stand with straight arms holding a band with a wide grip.|Pass the band overhead to behind your body and back.|Use a grip wide enough not to force it.|Bending the elbows or arching the back.']
+ 'Stand with straight arms holding a band with a wide grip.|Pass the band overhead to behind your body and back.|Use a grip wide enough not to force it.|Bending the elbows or arching the back.'],
+/* ---- acondicionamiento y HIIT ---- */
+['burpee', 'Burpees', 'Burpees', 'hi', 'cond', 'quads chest shoulders abs', 'bw', 'time',
+ 'De pie, pies a la anchura de la cadera y espacio libre delante.|Agáchate, apoya las manos, lleva los pies atrás a plancha, haz una flexión, vuelve los pies a las manos y salta con los brazos arriba.|Mantén la plancha firme sin hundir la cadera. Si el ritmo se cae, quita la flexión o el salto.|Caer de golpe al suelo, arquear la zona lumbar en la plancha o aterrizar con las rodillas rígidas.',
+ 'Stand with feet hip-width apart and clear space in front of you.|Squat down, place your hands, jump the feet back to a plank, do a push-up, bring the feet back to the hands and jump with arms overhead.|Keep the plank solid without sagging hips. If the pace drops, skip the push-up or the jump.|Flopping to the floor, arching the lower back in the plank or landing with stiff knees.'],
+['squat-thrust', 'Burpee sin salto', 'Squat thrust', 'hi', 'cond', 'quads shoulders abs', 'bw', 'time',
+ 'De pie, pies a la anchura de la cadera.|Agáchate, apoya las manos, lleva los pies atrás a plancha y vuelve a ponerte de pie sin saltar.|Versión de menos impacto del burpee. Mantén el abdomen activo al llevar los pies atrás.|Dejar caer la cadera en la plancha o redondear la espalda al levantarte.',
+ 'Stand with feet hip-width apart.|Squat down, place your hands, step or jump the feet back to a plank and stand back up without jumping.|A lower-impact version of the burpee. Keep your abs braced as the feet go back.|Letting the hips sag in the plank or rounding the back as you stand.'],
+['mountain-climber', 'Escaladores', 'Mountain climbers', 'hi', 'cond', 'abs hipflex shoulders', 'bw', 'time',
+ 'Plancha alta con las manos bajo los hombros y el cuerpo en línea.|Lleva una rodilla hacia el pecho y alterna las piernas a ritmo rápido.|La cadera se queda a la altura de los hombros y los hombros encima de las manos.|Subir la cadera, rebotar con todo el cuerpo o llevar los hombros por detrás de las manos.',
+ 'High plank with hands under shoulders and body in a straight line.|Drive one knee towards the chest and alternate legs at a fast pace.|Hips stay level with the shoulders and shoulders stay over the hands.|Piking the hips up, bouncing the whole body or shifting the shoulders behind the hands.'],
+['jumping-jack', 'Saltos de tijera', 'Jumping jacks', 'hi', 'cond', 'calves shoulders', 'bw', 'time',
+ 'De pie, pies juntos y brazos a los lados.|Salta abriendo piernas y subiendo los brazos por encima de la cabeza, y vuelve a la posición inicial.|Aterriza sobre la parte delantera del pie con las rodillas algo flexionadas. Buen ejercicio para calentar.|Aterrizar con los talones o con las rodillas bloqueadas.',
+ 'Stand with feet together and arms by your sides.|Jump the feet apart while raising the arms overhead, then return.|Land on the balls of your feet with knees slightly bent. A good warm-up drill.|Landing on the heels or with locked knees.'],
+['star-jump', 'Saltos en estrella', 'Star jumps', 'hi', 'cond', 'quads glutes calves shoulders', 'bw', 'time',
+ 'De pie, en media sentadilla y con los brazos cerca del cuerpo.|Salta hacia arriba abriendo brazos y piernas en forma de estrella y aterriza de nuevo en media sentadilla.|Aterriza suave y con las rodillas en la dirección de los pies.|Rodillas hacia dentro al aterrizar o caer con las piernas rectas.',
+ 'Stand in a quarter squat with arms close to the body.|Jump up spreading arms and legs into a star and land back in the quarter squat.|Land softly with the knees tracking over the toes.|Knees caving in on landing or landing with straight legs.'],
+['high-knees', 'Skipping de rodillas altas', 'High knees', 'hi', 'cond', 'hipflex quads calves', 'bw', 'time',
+ 'De pie, tronco erguido y brazos doblados a 90°.|Corre en el sitio llevando las rodillas a la altura de la cadera y acompaña con los brazos.|Apoyos cortos sobre la parte delantera del pie y tronco recto.|Echar el tronco hacia atrás o subir poco las rodillas.',
+ 'Stand tall with arms bent to 90°.|Run in place bringing the knees up to hip height and drive with the arms.|Quick contacts on the balls of the feet and an upright torso.|Leaning back or barely lifting the knees.'],
+['butt-kicks', 'Talones al glúteo', 'Butt kicks', 'hi', 'cond', 'hamstrings calves', 'bw', 'time',
+ 'De pie, tronco erguido y brazos relajados.|Corre en el sitio llevando los talones hacia los glúteos a ritmo rápido.|Rodillas apuntando al suelo y apoyos ligeros.|Echar el tronco hacia delante o adelantar las rodillas.',
+ 'Stand tall with relaxed arms.|Run in place kicking the heels towards the glutes at a fast pace.|Knees point down and foot contacts stay light.|Leaning forward or letting the knees drift forward.'],
+['jump-squat', 'Sentadilla con salto', 'Jump squat', 'hi', 'cond', 'quads glutes calves', 'bw', 'time',
+ 'Pies a la anchura de los hombros y brazos delante.|Baja a media sentadilla y salta con fuerza; aterriza suave y encadena la siguiente.|Aterriza con la parte delantera del pie y amortigua doblando cadera y rodillas.|Rodillas hacia dentro, aterrizajes ruidosos o bajar demasiado cuando hay fatiga.',
+ 'Feet shoulder-width apart, arms in front.|Drop to a half squat and jump explosively; land softly and go straight into the next rep.|Land on the balls of the feet and absorb by bending hips and knees.|Knees caving in, loud landings or squatting too deep when tired.'],
+['jump-lunge', 'Zancadas con salto', 'Jumping lunges', 'hi', 'cond', 'quads glutes calves', 'bw', 'time',
+ 'Posición de zancada con ambas rodillas dobladas y tronco erguido.|Salta y cambia de pierna en el aire para aterrizar en zancada con la otra delante.|Rodilla delantera en línea con el pie. Si cuesta mantener la técnica, alterna zancadas sin salto.|Golpear la rodilla de atrás en el suelo o inclinar el tronco hacia delante.',
+ 'Lunge position with both knees bent and torso upright.|Jump and switch legs in the air to land in a lunge with the other foot forward.|Front knee in line with the foot. If technique slips, alternate lunges without jumping.|Slamming the back knee into the floor or leaning the torso forward.'],
+['skater-jump', 'Saltos de patinador', 'Skater jumps', 'hi', 'cond', 'glutes gmed quads calves', 'bw', 'time',
+ 'De pie sobre una pierna con la rodilla algo doblada.|Salta en lateral hacia la otra pierna y aterriza sobre ella, cruzando la pierna libre por detrás.|Aterriza estable antes del siguiente salto. Ajusta la distancia a tu control.|Aterrizar con la rodilla hacia dentro o perder el equilibrio en cada salto.',
+ 'Stand on one leg with the knee slightly bent.|Leap sideways onto the other leg and land on it, swinging the free leg behind.|Stick each landing before the next jump. Adjust the distance to your control.|Landing with the knee caving in or losing balance on every jump.'],
+['tuck-jump', 'Saltos con rodillas al pecho', 'Tuck jumps', 'hi', 'cond', 'quads glutes calves abs', 'bw', 'time',
+ 'De pie, pies a la anchura de la cadera.|Salta lo más alto posible y lleva las rodillas hacia el pecho; aterriza suave y repite.|Ejercicio exigente: úsalo con series cortas y buena técnica de aterrizaje.|Aterrizar con las piernas rectas o encadenar saltos cuando ya no puedes amortiguar.',
+ 'Stand with feet hip-width apart.|Jump as high as you can, pulling the knees to the chest; land softly and repeat.|A demanding drill: use short sets and a good landing technique.|Landing with straight legs or chaining jumps when you can no longer absorb the landing.'],
+['lateral-shuffle', 'Desplazamientos laterales', 'Lateral shuffles', 'hi', 'cond', 'gmed quads calves', 'bw', 'time',
+ 'Posición atlética: rodillas dobladas, cadera atrás y peso en la parte delantera del pie.|Desplázate en lateral con pasos rápidos sin juntar los pies y cambia de sentido.|Mantén la altura de la cadera constante.|Cruzar los pies o ponerte de pie al cambiar de sentido.',
+ 'Athletic stance: knees bent, hips back and weight on the balls of the feet.|Shuffle sideways with quick steps without bringing the feet together and change direction.|Keep your hip height constant.|Crossing the feet or standing up when changing direction.'],
+['plank-jack', 'Plancha con saltos', 'Plank jacks', 'hi', 'cond', 'abs shoulders gmed', 'bw', 'time',
+ 'Plancha alta con las manos bajo los hombros y los pies juntos.|Salta abriendo y cerrando los pies como en un salto de tijera, sin mover la cadera.|Abdomen y glúteos activos para que la cadera no rebote.|Subir o hundir la cadera en cada salto.',
+ 'High plank with hands under shoulders and feet together.|Jump the feet out and in like a jumping jack while keeping the hips still.|Brace abs and glutes so the hips do not bounce.|Hips rising or sagging with each jump.'],
+['bear-crawl', 'Paso de oso', 'Bear crawl', 'hi', 'cond', 'shoulders abs quads', 'bw', 'time',
+ 'A cuatro patas con las rodillas un par de centímetros por encima del suelo y la espalda plana.|Avanza moviendo a la vez la mano y el pie contrarios con pasos cortos.|Espalda paralela al suelo y cadera baja.|Subir la cadera o dar pasos demasiado largos.',
+ 'On all fours with the knees an inch above the floor and a flat back.|Crawl forward moving the opposite hand and foot together in short steps.|Back parallel to the floor and hips low.|Hips rising or taking steps that are too long.'],
+['shadow-boxing', 'Boxeo de sombra', 'Shadow boxing', 'hi', 'cond', 'shoulders obliques calves', 'bw', 'time',
+ 'Guardia: pies separados, uno algo adelantado, rodillas sueltas y manos a la altura de la cara.|Lanza golpes rectos, ganchos y crochets combinados con desplazamientos, sin bloquear los codos.|Gira la cadera con cada golpe y vuelve siempre a la guardia.|Estirar el codo del todo en cada golpe o bajar las manos.',
+ 'Guard stance: feet apart, one slightly forward, soft knees and hands at face height.|Throw straights, hooks and uppercuts combined with footwork, without locking the elbows.|Rotate the hips with each punch and always return to guard.|Snapping the elbow straight on every punch or dropping the hands.'],
+['jump-rope', 'Comba', 'Jump rope', 'hi', 'cond', 'calves shoulders', 'ot', 'time',
+ 'Comba ajustada: pisándola por el centro, las asas llegan a las axilas. Codos pegados al cuerpo.|Gira la comba con las muñecas y salta lo justo para que pase, con apoyos cortos.|Saltos bajos y rítmicos sobre la parte delantera del pie.|Saltar demasiado alto, girar con los brazos enteros o caer sobre los talones.',
+ 'Rope length: standing on its middle, the handles reach your armpits. Elbows close to the body.|Turn the rope with the wrists and jump just high enough for it to pass, with short contacts.|Low, rhythmic hops on the balls of the feet.|Jumping too high, turning with the whole arm or landing on the heels.'],
+['battle-ropes', 'Cuerdas de batalla', 'Battle ropes', 'hi', 'cond', 'shoulders abs forearms', 'ot', 'time',
+ 'De pie en media sentadilla, un extremo de la cuerda en cada mano y el pecho alto.|Haz ondas alternando los brazos (o a la vez) con un ritmo constante durante el intervalo.|El movimiento sale de hombros y tronco estable; las piernas amortiguan.|Redondear la espalda o ponerte recto y perder la media sentadilla.',
+ 'Stand in a half squat, one rope end in each hand and the chest up.|Make waves alternating the arms (or both together) at a steady rhythm for the interval.|The movement comes from the shoulders with a stable trunk; the legs absorb.|Rounding the back or standing up out of the half squat.'],
+['box-jump', 'Salto al cajón', 'Box jump', 'hi', 'cond', 'quads glutes calves', 'ot', 'reps',
+ 'De pie frente a un cajón estable, a un paso de distancia.|Baja rápido con los brazos atrás y salta al cajón, aterrizando suave con los dos pies. Baja andando.|Elige una altura a la que aterrices en media sentadilla, no en sentadilla profunda.|Bajar saltando hacia atrás con fatiga o usar un cajón demasiado alto.',
+ 'Stand facing a stable box, one step away.|Dip quickly with the arms back and jump onto the box, landing softly on both feet. Step down.|Pick a height you land on in a half squat, not a deep squat.|Jumping down backwards when tired or using a box that is too high.'],
+['wall-ball', 'Lanzamiento de balón a la pared', 'Wall ball', 'hi', 'cond', 'quads glutes shoulders', 'ot', 'reps',
+ 'De pie frente a la pared con un balón medicinal a la altura del pecho.|Baja en sentadilla y al subir lanza el balón a un objetivo alto; recógelo y encadena la siguiente.|El impulso sale de las piernas. Recibe el balón ya bajando a la sentadilla.|Lanzar solo con los brazos o recoger el balón con la espalda redondeada.',
+ 'Stand facing a wall holding a medicine ball at chest height.|Squat down and as you stand throw the ball to a high target; catch it and go into the next rep.|The drive comes from the legs. Catch the ball as you descend into the squat.|Throwing with the arms only or catching the ball with a rounded back.'],
+['db-thruster', 'Thruster con mancuernas', 'Dumbbell thruster', 'hi', 'cond', 'quads glutes shoulders triceps', 'db', 'w',
+ 'Mancuernas a la altura de los hombros, codos delante y pies a la anchura de los hombros.|Baja en sentadilla y al subir empuja las mancuernas por encima de la cabeza en un solo movimiento.|Usa el impulso de las piernas para el press. Peso moderado para mantener la técnica en intervalos.|Arquear la zona lumbar arriba o separar la sentadilla y el press en dos tiempos.',
+ 'Dumbbells at shoulder height, elbows forward and feet shoulder-width apart.|Squat down and as you stand press the dumbbells overhead in one movement.|Use the leg drive to power the press. Keep the load moderate to hold technique in intervals.|Arching the lower back at the top or splitting the squat and press into two movements.'],
+['db-snatch', 'Arrancada con mancuerna', 'Dumbbell snatch', 'hi', 'cond', 'glutes hamstrings shoulders traps', 'db', 'w',
+ 'Mancuerna en el suelo entre los pies, cadera atrás y espalda neutra.|Extiende la cadera con fuerza y lleva la mancuerna pegada al cuerpo hasta arriba con el brazo estirado. Alterna los brazos.|El impulso sale de la cadera, no del hombro. Bloquea arriba con el bíceps junto a la oreja.|Tirar solo con el brazo o redondear la espalda al coger la mancuerna.',
+ 'Dumbbell on the floor between the feet, hips back and a neutral spine.|Drive the hips hard and bring the dumbbell close to the body all the way overhead with a straight arm. Alternate arms.|Power comes from the hips, not the shoulder. Lock out with the biceps next to the ear.|Pulling with the arm only or rounding the back to pick up the dumbbell.'],
+['kb-swing-hiit', 'Swing con kettlebell en intervalos', 'Kettlebell swing intervals', 'hi', 'cond', 'glutes hamstrings lowback', 'kb', 'time',
+ 'Kettlebell un paso por delante, pies algo más anchos que la cadera y espalda neutra.|Lleva la kettlebell entre las piernas y extiende la cadera con fuerza para subirla a la altura del pecho, repitiendo durante el intervalo.|Bisagra de cadera, no sentadilla. Los brazos solo guían.|Levantar con los brazos o hiperextender la espalda arriba.',
+ 'Kettlebell a step in front, feet slightly wider than hips and a neutral spine.|Hike the bell between the legs and snap the hips to float it to chest height, repeating for the interval.|Hip hinge, not a squat. The arms only guide.|Lifting with the arms or leaning back at the top.'],
+['sled-push', 'Empuje de trineo', 'Sled push', 'hi', 'cond', 'quads glutes calves', 'ot', 'time',
+ 'Manos en los postes del trineo, brazos casi estirados y cuerpo inclinado unos 45°.|Empuja con pasos cortos y potentes, apoyando la parte delantera del pie.|Espalda recta y cadera en línea con el tronco.|Pasos largos que frenan el trineo o redondear la espalda.',
+ 'Hands on the sled poles, arms nearly straight and body leaning at about 45°.|Drive with short, powerful steps on the balls of the feet.|Straight back with hips in line with the torso.|Long strides that stall the sled or rounding the back.'],
+['sprint', 'Sprints', 'Sprints', 'hi', 'cond', 'hamstrings glutes quads calves', 'bw', 'time',
+ 'Calienta bien antes. Posición de salida con un pie adelantado y el tronco algo inclinado.|Corre al máximo durante el intervalo y recupera andando.|Brazos activos y apoyos debajo del cuerpo. Empieza con pocos sprints y menos del máximo.|Esprintar en frío o alargar la zancada hasta caer sobre el talón.',
+ 'Warm up well first. Start position with one foot forward and the torso slightly inclined.|Run all-out for the interval and recover walking.|Drive the arms and keep foot strikes under the body. Start with a few sprints at less than full speed.|Sprinting cold or overstriding onto the heel.'],
+['treadmill-sprint', 'Sprints en cinta', 'Treadmill sprints', 'hi', 'cond', 'hamstrings glutes quads calves', 'cm', 'time',
+ 'Cinta a velocidad de calentamiento. Conoce dónde está el botón de parada.|Sube la velocidad durante el intervalo de trabajo y bájala para recuperar andando o trotando.|Una pequeña inclinación reduce el impacto. Corre en el centro de la cinta.|Agarrarse a las barras mientras corres o bajar y subir de la cinta en marcha sin control.',
+ 'Treadmill at warm-up speed. Know where the stop button is.|Raise the speed for the work interval and lower it to walk or jog during recovery.|A small incline reduces impact. Run in the middle of the belt.|Holding the rails while running or stepping on and off the moving belt carelessly.'],
+['bike-sprint', 'Sprints en bici estática', 'Bike sprints', 'hi', 'cond', 'quads glutes', 'cm', 'time',
+ 'Sillín a la altura de la cadera: con el pedal abajo, la rodilla queda algo doblada.|Pedalea al máximo durante el intervalo y suave en la recuperación.|Sube la resistencia lo bastante para no rebotar en el sillín.|Resistencia tan baja que pierdes el control de la pedalada.',
+ 'Seat at hip height: with the pedal at the bottom, the knee stays slightly bent.|Pedal all-out for the interval and easy during recovery.|Use enough resistance that you do not bounce in the saddle.|Resistance so low that you lose control of the pedal stroke.'],
+['air-bike', 'Bici de aire (assault bike)', 'Air bike', 'hi', 'cond', 'quads glutes shoulders', 'cm', 'time',
+ 'Sillín ajustado como en una bici estática y manos en las asas.|Empuja y tira de las asas mientras pedaleas al máximo durante el intervalo.|La resistencia sube con la velocidad: dosifica los primeros segundos.|Salir al máximo y no poder mantener el intervalo.',
+ 'Seat set as on a stationary bike and hands on the handles.|Push and pull the handles while pedalling all-out for the interval.|Resistance rises with speed: pace the first seconds.|Going out too hard and not being able to hold the interval.'],
+['row-erg', 'Remoergómetro', 'Rowing machine', 'hi', 'cond', 'quads lats glutes upperback', 'cm', 'time',
+ 'Pies atados con la correa sobre los empeines, brazos estirados y espinillas verticales.|Empuja con las piernas, luego inclina el tronco atrás y termina tirando con los brazos. Vuelve en orden inverso.|Orden: piernas, tronco, brazos. El tirón sale sobre todo de las piernas.|Tirar con los brazos antes de empujar con las piernas o redondear la espalda.',
+ 'Feet strapped across the laces, arms straight and shins vertical.|Drive with the legs, then swing the torso back and finish pulling with the arms. Return in reverse order.|Order: legs, body, arms. Most of the power comes from the legs.|Pulling with the arms before the legs drive or rounding the back.'],
+['ski-erg', 'Esquí ergómetro', 'Ski erg', 'hi', 'cond', 'lats triceps abs', 'cm', 'time',
+ 'De pie frente a la máquina, brazos arriba sujetando las asas.|Tira hacia abajo doblando la cadera y algo las rodillas hasta llevar las manos a los muslos, y vuelve arriba.|El tirón combina brazos, dorsales y la flexión del tronco.|Tirar solo con los brazos o doblar demasiado las rodillas.',
+ 'Stand facing the machine with arms up holding the handles.|Pull down while hinging at the hips and slightly bending the knees until the hands reach the thighs, then return.|The pull combines arms, lats and the trunk crunch.|Pulling with the arms only or bending the knees too much.'],
+['elliptical-int', 'Intervalos en elíptica', 'Elliptical intervals', 'hi', 'cond', 'quads glutes', 'cm', 'time',
+ 'Pies enteros sobre los pedales y manos en las asas móviles.|Alterna intervalos rápidos o con más resistencia con periodos suaves.|Opción de bajo impacto para hacer intervalos.|Apoyarse en las asas y dejar que la máquina haga el trabajo.',
+ 'Whole feet on the pedals and hands on the moving handles.|Alternate fast or high-resistance intervals with easy periods.|A low-impact option for intervals.|Leaning on the handles and letting the machine do the work.'],
+['stair-climber', 'Escaladora', 'Stair climber', 'hi', 'cond', 'glutes quads calves', 'cm', 'time',
+ 'Sube a la máquina con el tronco erguido y las manos apoyadas solo para equilibrio.|Sube los escalones apoyando el pie entero y alterna ritmos rápidos y suaves.|Empuja con el talón para trabajar más el glúteo.|Colgarse de las barras o inclinarse mucho sobre la máquina.',
+ 'Step on with an upright torso and the hands resting only for balance.|Climb the steps with the whole foot and alternate fast and easy paces.|Push through the heel to work the glutes more.|Hanging from the rails or leaning heavily over the machine.'],
+/* ---- cardio continuo (minutos y, si quieres, km) ---- */
+['run', 'Correr', 'Running', 'cc', 'cond', 'quads hamstrings calves glutes', 'bw', 'dist',
+ 'Calienta 5-10 minutos andando o trotando suave. Zapatillas cómodas y ritmo al que puedas hablar a frases cortas.|Corre con pasos cortos y ligeros, apoyando el pie bajo el cuerpo y con los brazos relajados.|Sube el tiempo o la distancia poco a poco, más o menos un 10 % por semana como máximo.|Empezar demasiado rápido, alargar la zancada y caer sobre el talón, o aumentar los kilómetros de golpe.',
+ 'Warm up for 5-10 minutes walking or jogging easily. Comfortable shoes and a pace at which you can speak in short sentences.|Run with short, light steps, landing under your body with relaxed arms.|Increase time or distance gradually, roughly 10 % a week at most.|Starting too fast, overstriding onto the heel or jumping up the mileage suddenly.'],
+['treadmill-run', 'Correr en cinta', 'Treadmill run', 'cc', 'cond', 'quads hamstrings calves', 'cm', 'dist',
+ 'Ponte la pinza de seguridad si la cinta la tiene y empieza andando.|Sube la velocidad hasta tu ritmo y mantenlo. Una inclinación del 1 % se parece más a correr en la calle.|Corre en el centro de la cinta, mirando al frente.|Agarrarse a las barras o correr pegado al frontal de la máquina.',
+ 'Clip on the safety key if there is one and start walking.|Raise the speed to your pace and hold it. A 1 % incline feels closer to running outdoors.|Run in the middle of the belt, looking ahead.|Holding the rails or running too close to the console.'],
+['incline-walk', 'Caminar en cinta inclinada', 'Incline treadmill walk', 'cc', 'cond', 'glutes calves hamstrings', 'cm', 'dist',
+ 'Empieza en llano a paso cómodo y sube la inclinación poco a poco.|Camina con pasos firmes y el tronco erguido, sin sujetarte a las barras.|Cardio de bajo impacto. Ajusta inclinación y velocidad para notar esfuerzo moderado.|Colgarse de las barras, que reduce el trabajo, o subir la inclinación de golpe.',
+ 'Start on the flat at a comfortable pace and raise the incline gradually.|Walk with firm steps and an upright torso, without holding the rails.|Low-impact cardio. Adjust incline and speed for a moderate effort.|Hanging on the rails, which reduces the work, or raising the incline all at once.'],
+['brisk-walk', 'Caminar a paso rápido', 'Brisk walking', 'cc', 'cond', 'calves glutes', 'bw', 'dist',
+ 'Calzado cómodo y un recorrido sin muchas interrupciones.|Camina a un ritmo en el que puedas hablar pero no cantar, moviendo los brazos.|Cuenta como actividad moderada para los minutos semanales que recomienda la OMS.|Ir tan despacio que no subes las pulsaciones.',
+ 'Comfortable shoes and a route without many stops.|Walk at a pace where you can talk but not sing, swinging your arms.|Counts as moderate activity towards the weekly minutes the WHO recommends.|Going so slowly that your heart rate barely rises.'],
+['hiking', 'Senderismo', 'Hiking', 'cc', 'cond', 'glutes quads calves', 'bw', 'dist',
+ 'Calzado con buen agarre, agua y una ruta adecuada a tu nivel.|Camina a ritmo constante; en las subidas acorta el paso y en las bajadas dobla algo las rodillas.|Los bastones ayudan en las bajadas y reparten el esfuerzo.|Elegir una ruta demasiado larga para empezar o bajar rápido con las rodillas rígidas.',
+ 'Shoes with good grip, water and a route that suits your level.|Walk at a steady pace; shorten your stride uphill and keep the knees soft downhill.|Poles help on descents and spread the effort.|Picking a route that is too long to start with or descending fast with stiff knees.'],
+['rucking', 'Caminar con mochila lastrada', 'Rucking', 'cc', 'cond', 'glutes traps upperback calves', 'ot', 'dist',
+ 'Mochila bien ajustada, con el peso pegado a la espalda y alto. Empieza con poco peso.|Camina a paso vivo con el tronco erguido y el abdomen activo.|Sube primero el tiempo y después el peso, de forma gradual.|Cargar demasiado al principio o dejar que la mochila cuelgue y tire de los hombros.',
+ 'A well-fitted backpack with the weight high and close to the back. Start light.|Walk briskly with an upright torso and braced abs.|Increase time first, then weight, gradually.|Loading too much at first or letting the pack hang and pull the shoulders.'],
+['stationary-bike', 'Bici estática', 'Stationary bike', 'cc', 'cond', 'quads glutes', 'cm', 'dist',
+ 'Sillín a la altura de la cadera: con el pedal abajo, la rodilla queda algo doblada.|Pedalea a cadencia constante con una resistencia que te permita hablar a frases cortas.|Tronco estable y rodillas en línea con los pies.|Sillín muy bajo, que carga la rodilla, o resistencia nula.',
+ 'Seat at hip height: with the pedal at the bottom, the knee stays slightly bent.|Pedal at a steady cadence with a resistance that lets you speak in short sentences.|Stable trunk and knees in line with the feet.|Seat too low, which loads the knee, or no resistance at all.'],
+['cycling', 'Ciclismo', 'Cycling', 'cc', 'cond', 'quads glutes calves', 'ot', 'dist',
+ 'Bici ajustada a tu altura, casco y una ruta segura.|Mantén una cadencia fluida y cambia de marcha antes de las subidas.|Alterna días suaves y días más intensos.|Ir con marchas demasiado duras que obligan a pedalear muy lento.',
+ 'A bike fitted to your height, a helmet and a safe route.|Keep a smooth cadence and shift gears before climbs.|Alternate easy days and harder days.|Riding in gears so hard that you pedal very slowly.'],
+['spin-class', 'Ciclo indoor', 'Indoor cycling class', 'cc', 'cond', 'quads glutes', 'cm', 'dist',
+ 'Ajusta sillín y manillar antes de empezar y ten agua a mano.|Sigue los cambios de ritmo y resistencia de la clase, sentado y de pie.|Regula la resistencia a tu nivel aunque el grupo vaya más fuerte.|Pedalear sin resistencia a toda velocidad o ponerse de pie con el sillín mal ajustado.',
+ 'Set the saddle and handlebars before starting and keep water nearby.|Follow the pace and resistance changes of the class, seated and standing.|Set the resistance to your level even if the group goes harder.|Spinning with no resistance at full speed or standing with a badly set saddle.'],
+['elliptical', 'Elíptica', 'Elliptical', 'cc', 'cond', 'quads glutes', 'cm', 'dist',
+ 'Pies enteros sobre los pedales y manos en las asas.|Mueve piernas y brazos a ritmo constante con una resistencia moderada.|Opción de bajo impacto. Empuja con los talones para trabajar más el glúteo.|Apoyarse en las asas o ir sin resistencia.',
+ 'Whole feet on the pedals and hands on the handles.|Move legs and arms at a steady rhythm with moderate resistance.|A low-impact option. Push through the heels to work the glutes more.|Leaning on the handles or using no resistance.'],
+['row-steady', 'Remo continuo', 'Steady rowing', 'cc', 'cond', 'quads lats glutes upperback', 'cm', 'dist',
+ 'Pies atados, brazos estirados y espinillas verticales.|Rema a ritmo constante: piernas, tronco y brazos al tirar; brazos, tronco y piernas al volver.|Unas 20-24 paladas por minuto para trabajo continuo.|Remar solo con los brazos o con una frecuencia demasiado alta.',
+ 'Feet strapped, arms straight and shins vertical.|Row at a steady pace: legs, body, arms on the drive; arms, body, legs on the way back.|About 20-24 strokes per minute for steady work.|Rowing with the arms only or at too high a stroke rate.'],
+['swimming', 'Natación', 'Swimming', 'cc', 'cond', 'lats shoulders abs', 'ot', 'dist',
+ 'Calienta con unos largos suaves. Gafas y gorro ajustados.|Nada a ritmo constante el estilo que domines, respirando con regularidad.|Si te cansas, alterna largos con descansos cortos en la pared.|Contener la respiración o nadar con la cabeza muy alta, que hunde las piernas.',
+ 'Warm up with a few easy lengths. Goggles and cap fitted.|Swim at a steady pace in a stroke you know, breathing regularly.|If you tire, alternate lengths with short rests at the wall.|Holding your breath or swimming with the head too high, which sinks the legs.'],
+['dance-cardio', 'Baile aeróbico', 'Dance cardio', 'cc', 'cond', 'calves quads glutes', 'bw', 'dist',
+ 'Espacio libre y calzado cómodo.|Sigue la sesión o la música a un ritmo que te haga respirar más rápido sin ahogarte.|Cuenta como actividad moderada o vigorosa según la intensidad.|Saltar sobre superficies duras sin amortiguar o hacer giros bruscos con el pie fijo.',
+ 'Clear space and comfortable shoes.|Follow the class or music at a pace that makes you breathe faster without gasping.|Counts as moderate or vigorous activity depending on intensity.|Jumping on hard floors without cushioning or twisting sharply with a planted foot.'],
+['stair-steady', 'Escaladora continua', 'Steady stair climber', 'cc', 'cond', 'glutes quads calves', 'cm', 'dist',
+ 'Tronco erguido y manos apoyadas solo para equilibrio.|Sube a ritmo constante apoyando el pie entero en cada escalón.|Elige un ritmo que puedas mantener todo el tiempo previsto.|Colgarse de las barras o inclinarse sobre la máquina.',
+ 'Upright torso with the hands resting only for balance.|Climb at a steady pace with the whole foot on each step.|Pick a pace you can hold for the planned time.|Hanging from the rails or leaning over the machine.']
 ];
 
 const EX = RAW.map(a => {
@@ -451,7 +589,7 @@ const ALIAS = {
   'Tricep straight bar pushdown': 'bar-pushdown', 'Leg press': 'leg-press', 'Bulgarian split squat': 'bulgarian', 'Lying leg curl': 'lying-leg-curl', 'Leg extension': 'leg-extension'
 };
 /* grupos de la versión anterior (texto en español) */
-const GROUP_FROM_ES = { 'Pecho': 'chest', 'Espalda': 'back', 'Hombro': 'shoulders', 'Bíceps': 'biceps', 'Tríceps': 'triceps', 'Cuádriceps': 'quads', 'Isquios': 'hamstrings', 'Glúteo y cadera': 'glutes', 'Gemelo': 'calves', 'Core': 'core', 'Otros': 'other' };
+const GROUP_FROM_ES = { 'Pecho': 'chest', 'Espalda': 'back', 'Hombro': 'shoulders', 'Bíceps': 'biceps', 'Tríceps': 'triceps', 'Cuádriceps': 'quads', 'Isquios': 'hamstrings', 'Glúteo y cadera': 'glutes', 'Gemelo': 'calves', 'Core': 'core', 'Cardio y HIIT': 'cardio', 'Otros': 'other' };
 
 /* Plantillas. Cada ejercicio: [id, series, mín, máx, RIR, descanso (s), opción]. Opción: 'ss' superserie, 'nf' sin llegar al fallo.
    Criterios: grandes grupos y multiarticulares primero, 2-3 RIR para quien empieza, cada músculo al menos dos veces por semana cuando el plan lo permite. */
@@ -461,6 +599,19 @@ const TEMPLATES = [
     days: [
       { name: ['Cuerpo completo A', 'Full body A'], ex: [['goblet-squat', 2, 10, 12, '3', 90], ['chest-press-machine', 2, 10, 12, '3', 90], ['lat-pulldown', 2, 10, 12, '3', 90], ['glute-bridge', 2, 12, 15, '2', 60], ['dead-bug', 2, 8, 10, '—', 45]] },
       { name: ['Cuerpo completo B', 'Full body B'], ex: [['leg-press', 2, 10, 12, '3', 90], ['pushup-incline', 2, 8, 12, '2-3', 75], ['cable-row', 2, 10, 12, '3', 90], ['rdl-db', 2, 10, 12, '3', 90], ['plank', 2, 20, 30, '—', 45]] }
+    ] },
+  { id: 'hiit2', name: ['HIIT, 2 días', 'HIIT, 2 days'], perWeek: 2, level: 'intermediate',
+    desc: ['Intervalos de 30-40 segundos de trabajo con descansos cortos, con y sin máquinas. Cuenta como actividad vigorosa: la OMS recomienda 75-150 minutos semanales. Combínalo con 2 días de fuerza.', 'Intervals of 30-40 seconds of work with short rests, with and without machines. Counts as vigorous activity: the WHO recommends 75-150 minutes a week. Pair it with 2 strength days.'],
+    days: [
+      { name: ['HIIT con peso corporal', 'Bodyweight HIIT'], cardio: true, ex: [['jumping-jack', 2, 40, 40, '—', 20], ['jump-squat', 4, 30, 40, '—', 20], ['mountain-climber', 4, 30, 40, '—', 20], ['burpee', 4, 20, 30, '—', 40], ['skater-jump', 3, 30, 30, '—', 20], ['plank-jack', 3, 30, 30, '—', 30]] },
+      { name: ['HIIT con material', 'Equipment HIIT'], cardio: true, ex: [['row-erg', 5, 30, 40, '—', 60], ['kb-swing-hiit', 4, 30, 30, '—', 30], ['db-thruster', 3, 10, 12, '2', 60], ['bike-sprint', 6, 20, 30, '—', 60], ['battle-ropes', 4, 20, 30, '—', 40]] }
+    ] },
+  { id: 'fuerza-hiit3', name: ['Fuerza y HIIT, 3 días', 'Strength and HIIT, 3 days'], perWeek: 3, level: 'beginner',
+    desc: ['Dos días de fuerza de cuerpo completo y uno de intervalos. Cubre la fuerza 2 días por semana y añade trabajo cardiovascular.', 'Two full-body strength days and one interval day. Covers strength 2 days a week and adds cardiovascular work.'],
+    days: [
+      { name: ['Fuerza A', 'Strength A'], ex: [['goblet-squat', 3, 8, 12, '2', 90], ['bench-db', 3, 8, 12, '2', 90], ['cable-row', 3, 10, 12, '2', 90], ['rdl-db', 3, 8, 12, '2', 90], ['plank', 3, 30, 45, '—', 45]] },
+      { name: ['Intervalos', 'Intervals'], cardio: true, ex: [['jumping-jack', 2, 40, 40, '—', 20], ['squat-thrust', 4, 30, 30, '—', 30], ['high-knees', 4, 30, 30, '—', 30], ['jump-rope', 4, 40, 60, '—', 30], ['bear-crawl', 3, 20, 30, '—', 40]] },
+      { name: ['Fuerza B', 'Strength B'], ex: [['leg-press', 3, 10, 12, '2', 90], ['ohp-db', 3, 8, 12, '2', 90], ['lat-pulldown', 3, 8, 12, '2', 90], ['hip-thrust', 3, 8, 12, '2', 90], ['dead-bug', 3, 8, 10, '—', 45]] }
     ] },
   { id: 'fullbody3', name: ['Cuerpo completo, 3 días', 'Full body, 3 days'], perWeek: 3, level: 'beginner',
     desc: ['Tres sesiones de cuerpo completo para aprender los movimientos básicos y progresar de forma constante.', 'Three full-body sessions to learn the basic lifts and progress steadily.'],

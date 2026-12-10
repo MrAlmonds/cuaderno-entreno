@@ -323,7 +323,7 @@ body.sheet-open{overflow:hidden}
 .lprog{font:700 13px var(--f-body);opacity:.9}
 .lgo{font:700 13px var(--f-body);white-space:nowrap}
 @media (max-width:370px){.lprog{display:none}}
-.live{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--toph,83px) + 4px);z-index:15;background:var(--hero);color:var(--hero-ink);border-radius:20px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--sh-float)}
+.live{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--toph,83px));z-index:15;background:var(--hero);color:var(--hero-ink);border-radius:20px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--sh-float)}
 .live-row{display:flex;align-items:center;gap:12px}
 .live-clock{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .live-clock b{font:700 44px/.9 var(--f-display);letter-spacing:.01em}
@@ -386,6 +386,56 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 .swapopts .optcard{width:100%}
 body.timing .toast{bottom:calc(var(--tabbar) + var(--tabgap) + env(safe-area-inset-bottom,0px) + 132px)}
 @media (max-width:360px){.live-clock b{font-size:38px}.timer b{font-size:46px}.lang button{min-width:32px}}
+/* ---- v3.2 ---- */
+/* filtros del selector: que no se encojan dentro de la hoja */
+.sheet-card>*{flex-shrink:0}
+.sheet-card>.sheet-list{flex-shrink:1}
+.scrollx{scrollbar-width:none}.scrollx::-webkit-scrollbar{display:none}
+.sheet-card .chips2.scrollx{margin-inline:-2px;padding-inline:2px}
+/* descanso: aspecto propio (ámbar, con reloj de arena), distinto del cronómetro de la sesión */
+.timer{--rest-bg:#fff3dd;--rest-ink:#3b2400;--rest:#d97f00;background:var(--rest-bg);color:var(--rest-ink);border:2px solid var(--rest)}
+:root[data-theme="dark"] .timer{--rest-bg:#2b1f0c;--rest-ink:#ffe3b3;--rest:#f2a93b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .timer{--rest-bg:#2b1f0c;--rest-ink:#ffe3b3;--rest:#f2a93b}}
+.timer .wrap{gap:10px;padding-block:12px}
+.timer .bar{display:none}
+.timer #tlabel{color:var(--rest)}
+.timer b{font-size:48px;color:var(--rest-ink)}
+.timer small{color:var(--rest-ink)}
+.timer button{background:color-mix(in srgb,var(--rest) 16%,transparent);color:var(--rest-ink);min-width:46px;min-height:46px}
+.timer button[data-tact="stop"]{background:var(--rest);color:#fff;min-width:66px}
+:root[data-theme="dark"] .timer button[data-tact="stop"]{color:#2b1f0c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .timer button[data-tact="stop"]{color:#2b1f0c}}
+.tring{--p:100;flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rest) calc(var(--p)*1%),color-mix(in srgb,var(--rest) 18%,transparent) 0);position:relative}
+.tring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--rest-bg)}
+.tring svg{position:relative;width:24px;height:24px;fill:none;stroke:var(--rest);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.timer .tl{flex:1;min-width:0}
+.timer .tl small{max-width:none}
+.timer .tb{gap:5px}
+.timer button[data-tact="-15"],.timer button[data-tact="15"]{min-width:42px;padding:6px 4px;font-size:14px}
+.tring{width:50px;height:50px}.tring::before{inset:5px}.tring svg{width:22px;height:22px}
+.timer.fin{--rest-bg:var(--good);--rest-ink:var(--surface);--rest:var(--surface);border-color:var(--good)}
+@media (max-width:370px){.tring{width:42px;height:42px}.timer b{font-size:40px}.timer button{min-width:40px;padding:6px 8px}}
+/* mover ejercicios durante la sesión */
+.ex header .mv{display:flex;flex-direction:column;gap:4px;flex:none;margin-left:2px}
+.mv button{width:36px;height:30px;border:0;border-radius:10px;background:var(--surface-2);color:var(--ink);display:grid;place-items:center}
+.mv button:disabled{opacity:.3}
+.mv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ex .chips{max-width:34%}
+/* alternativas rápidas */
+.alts{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:2px 0 0;padding-bottom:2px}
+.alts::-webkit-scrollbar{display:none}
+.alts>span{flex:none;font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.altchip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;font:600 13px var(--f-body);white-space:nowrap}
+.altchip small{color:var(--muted);font-weight:500;font-size:11.5px}
+.altchip.on{background:var(--accent-soft);border-color:transparent;padding-right:4px}
+.altchip.on button{border:0;background:none;color:var(--muted);font-size:18px;width:28px;height:28px;border-radius:50%}
+.altchip.add{border-style:dashed;color:var(--accent)}
+.altedit{display:flex;flex-direction:column;gap:6px}
+.altedit>span{font-weight:600}
+.altlist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.altlist.sug small:first-child{color:var(--muted);font-weight:600;font-size:12px;margin-right:2px}
+/* días de cardio */
+.daychip .tag.cardio{position:static;margin-top:6px;background:var(--warn-soft);color:var(--warn)}
 </style>
 </head>
 <body>
@@ -395,6 +445,7 @@ body.timing .toast{bottom:calc(var(--tabbar) + var(--tabgap) + env(safe-area-ins
 <div class="timer" id="timer" role="timer" data-ta="Temporizador de descanso" hidden>
   <div class="bar"><i id="tfill"></i></div>
   <div class="wrap">
+    <div class="tring" id="tring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 1.6 3.2L12 12l2.4-2.3A4 4 0 0 0 16 6.5V3M8 21v-3.5a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2V21"/></svg></div>
     <div class="tl"><small id="tlabel">Descanso</small><b id="tleft">0:00</b><small id="tnext"></small></div>
     <div class="tb"><button data-tact="-15" data-ta="Quitar 15 segundos">−15</button><button data-tact="15" data-ta="Añadir 15 segundos">+15</button><button data-tact="stop">Saltar</button></div>
   </div>

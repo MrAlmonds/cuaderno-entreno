@@ -70,10 +70,11 @@ function subRutinas() {
 /* ---------- editor de rutina ---------- */
 function edR() { return routineById(ui.redit) || null; }
 function exSummary(e) {
-  const t = tType(e), rg = e.lo === e.hi ? e.lo : e.lo + '-' + e.hi, parts = [(e.s || 1) + ' × ' + rg + (t === 'time' ? ' s' : '') + (e.per ? ' ' + T(e.per) : '')];
+  const t = tType(e), rg = e.lo === e.hi ? e.lo : e.lo + '-' + e.hi, parts = [(e.s || 1) + ' × ' + rg + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + (e.per ? ' ' + T(e.per) : '')];
   if (e.rir && e.rir !== '—') parts.push('RIR ' + e.rir);
   if (e.rest) parts.push(T('descanso') + ' ' + mmss(e.rest));
   if (e.ss) parts.push(T('superserie')); if (e.nf) parts.push(T('sin fallo'));
+  if (e.alts && e.alts.length) parts.push(plural(e.alts.length, 'alternativa', 'alternativas'));
   return parts.join(', ');
 }
 function subRutina() {
@@ -87,7 +88,7 @@ function subRutina() {
   if (!R.order.length) h += '<p class="empty">' + T('Esta rutina no tiene días. Añade el primero.') + '</p>';
   R.order.forEach((k, di) => {
     const D = R.days[k], open = ui.rday === k, hint = orderHint(D);
-    h += '<details class="rday"' + (open ? ' open' : '') + ' data-rday="' + esc(k) + '"><summary><span class="dcode">' + esc(k) + '</span><span class="dn"><b>' + esc(D.name) + '</b><small>' + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + '</small></span><i class="caret" aria-hidden="true">⌄</i></summary>';
+    h += '<details class="rday"' + (open ? ' open' : '') + ' data-rday="' + esc(k) + '"><summary><span class="dcode">' + esc(k) + '</span><span class="dn"><b>' + esc(D.name) + '</b><small>' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + '</small></span><i class="caret" aria-hidden="true">⌄</i></summary>';
     h += '<label class="fld" for="rdn-' + k + '" style="margin-bottom:6px">' + T('Nombre del día') + '<input id="rdn-' + k + '" data-rdn="' + esc(k) + '" value="' + esc(D.name) + '"></label>';
     if (hint) h += '<p class="small note">' + T('Sugerencia: los ejercicios multiarticulares suelen rendir más al principio. Prueba a poner {a} antes que {b}.', { a: '<b>' + esc(exName(hint.comp)) + '</b>', b: esc(exName(hint.iso)) }) + '</p>';
     D.ex.forEach((e, i) => {
@@ -100,9 +101,10 @@ function subRutina() {
           '<label class="fld" for="' + id + '-hi">' + T('Reps máx.') + '<input id="' + id + '-hi" ' + d + ' data-rf="hi" inputmode="numeric" value="' + esc(e.hi) + '"></label>' +
           '<label class="fld" for="' + id + '-rir">RIR<input id="' + id + '-rir" ' + d + ' data-rf="rir" value="' + esc(e.rir || '') + '"></label>' +
           '<label class="fld" for="' + id + '-rest">' + T('Descanso (s)') + '<input id="' + id + '-rest" ' + d + ' data-rf="rest" inputmode="numeric" value="' + esc(e.rest || '') + '"></label>' +
-          '<label class="fld" for="' + id + '-t">' + T('Registro') + sel(id + '-t', [['w', T('Peso')], ['reps', T('Reps')], ['time', T('Tiempo')]], tType(e), d + ' data-rf="t"') + '</label>' +
+          '<label class="fld" for="' + id + '-t">' + T('Registro') + sel(id + '-t', [['w', T('Peso')], ['reps', T('Reps')], ['time', T('Segundos')], ['dist', T('Minutos y km')]], tType(e), d + ' data-rf="t"') + '</label>' +
           (lib ? '' : '<label class="fld wide" for="' + id + '-g">' + T('Músculo principal') + sel(id + '-g', GROUPS.map(g => [g, gLabel(g)]), groupOf(e.n, e), d + ' data-rf="g"') + '</label>') +
           '<label class="fld wide" for="' + id + '-note">' + T('Nota (asiento, agarre, variante…)') + '<input id="' + id + '-note" ' + d + ' data-rf="note" maxlength="140" value="' + esc(e.note || '') + '"></label>' +
+          altEditor(k, i, e) +
           '<div class="acts"><button class="link" data-act="exup" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ ' + T('Subir') + '</button><button class="link" data-act="exdown" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === D.ex.length - 1 ? ' disabled' : '') + '>↓ ' + T('Bajar') + '</button>' +
           '<button class="link" data-act="rswap" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Cambiar ejercicio') + '</button>' + (lib ? '<button class="link" data-act="guide" data-v="r:' + esc(e.n) + '">' + T('Técnica') + '</button>' : '') +
           '<button class="link" data-act="exss" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.ss ? T('Quitar superserie') : T('Superserie')) + '</button><button class="link" data-act="exnf" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.nf ? T('Permitir fallo') : T('Sin fallo')) + '</button><button class="link danger-t" data-act="exdel" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Quitar') + '</button></div>' +
@@ -111,10 +113,10 @@ function subRutina() {
       h += '</div>';
     });
     h += '<div class="row dayacts"><button class="btn ghost small" data-act="exadd" data-d="' + esc(k) + '">+ ' + T('Añadir ejercicio') + '</button></div>';
-    h += '<div class="row dayacts2"><button class="link" data-act="dayup" data-d="' + esc(k) + '"' + (di === 0 ? ' disabled' : '') + '>↑ ' + T('Subir día') + '</button><button class="link" data-act="daydown" data-d="' + esc(k) + '"' + (di === R.order.length - 1 ? ' disabled' : '') + '>↓ ' + T('Bajar día') + '</button><button class="link" data-act="daydup" data-d="' + esc(k) + '">' + T('Duplicar día') + '</button>' +
+    h += '<div class="row dayacts2"><button class="link" data-act="dayup" data-d="' + esc(k) + '"' + (di === 0 ? ' disabled' : '') + '>↑ ' + T('Subir día') + '</button><button class="link" data-act="daydown" data-d="' + esc(k) + '"' + (di === R.order.length - 1 ? ' disabled' : '') + '>↓ ' + T('Bajar día') + '</button><button class="link" data-act="daydup" data-d="' + esc(k) + '">' + T('Duplicar día') + '</button><button class="link" data-act="daycardio" data-d="' + esc(k) + '" aria-pressed="' + !!D.cardio + '">' + (D.cardio ? T('Quitar marca de cardio') : T('Marcar como día de cardio')) + '</button>' +
       (ui.confirm === 'dd:' + k ? '<button class="btn danger small" data-act="daydel-yes" data-d="' + esc(k) + '">' + T('Sí, borrar día') + '</button><button class="btn ghost small" data-act="cancel">' + T('No') + '</button>' : '<button class="link danger-t" data-act="daydel" data-d="' + esc(k) + '">' + T('Borrar día') + '</button>') + '</div></details>';
   });
-  h += '<div class="row"><button class="btn ghost" data-act="dayadd">+ ' + T('Añadir día') + '</button></div>';
+  h += '<div class="row"><button class="btn ghost" data-act="dayadd">+ ' + T('Añadir día') + '</button><button class="btn ghost" data-act="dayadd" data-v="cardio">+ ' + T('Añadir día de cardio') + '</button></div>';
   const wv = Object.entries(routineWeekly(R)).sort((a, b) => b[1] - a[1]);
   if (wv.length) {
     h += '<section class="card"><div class="eyebrow">' + T('Series semanales por grupo') + '</div><p class="small muted">' + T('Estimación con {n} sesiones por semana (lo puedes cambiar en Mi semana).', { n: weeklyGoal() }) + '</p>' + musBars(wv, Math.max(20, ...wv.map(x => x[1]))) +
@@ -122,6 +124,19 @@ function subRutina() {
   }
   h += '<p class="small muted">' + T('Al cambiar o quitar un ejercicio, o al borrar un día, tu historial se conserva.') + '</p>';
   view.innerHTML = h;
+}
+
+/* Alternativas guardadas en la rutina: en el entreno aparecen para cambiar con un toque. */
+function altEditor(k, i, e) {
+  const alts = (e.alts || []).filter(a => exInfo(a)), d = 'data-d="' + esc(k) + '" data-i="' + i + '"';
+  let h = '<div class="fld wide altedit"><span>' + T('Alternativas') + '</span><div class="altlist">' +
+    alts.map(a => '<span class="altchip on">' + esc(exName(a)) + '<button data-act="ralt-del" ' + d + ' data-n="' + esc(a) + '" aria-label="' + T('Quitar {n}', { n: esc(exName(a)) }) + '">×</button></span>').join('') +
+    (alts.length < 4 ? '<button class="altchip add" data-act="ralt-add" ' + d + '>+ ' + T('Elegir') + '</button>' : '') + '</div>';
+  if (alts.length < 4) {
+    const sug = quickAlts({ n: e.n }, [e.n].concat(alts), 3);
+    if (sug.length) h += '<div class="altlist sug"><small>' + T('Sugerencias') + ':</small>' + sug.map(a => '<button class="altchip" data-act="ralt-sug" ' + d + ' data-n="' + esc(a) + '">+ ' + esc(exName(a)) + '<small>' + esc(L(EQUIP[(exInfo(a) || {}).eq] || EQUIP.ot)) + '</small></button>').join('') + '</div>';
+  }
+  return h + '<small class="muted">' + T('Aparecen en el entreno para cambiar con un toque, por ejemplo si la máquina está ocupada.') + '</small></div>';
 }
 
 /* ---------- plantillas ---------- */
