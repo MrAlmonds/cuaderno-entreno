@@ -1,5 +1,5 @@
 'use strict';
-/* Cuaderno de entreno · primera vez (guía de inicio), selector de ejercicios y rutinas compartidas. */
+/* Cuaderno de entreno: guía de inicio, selector de ejercicios (añadir, cambiar, consultar) y rutinas compartidas. */
 
 /* ---------- guía de inicio ---------- */
 function obInit() {
@@ -8,52 +8,54 @@ function obInit() {
     nutri: 'calc', sex: 'f', age: '', h: '', w: '', act: 2, tpl: ui.incoming ? 'incoming' : null };
   return ui.ob;
 }
+function langSwitch() { return '<div class="lang" role="group" aria-label="' + T('Idioma') + '">' + ['es', 'en'].map(l => '<button data-act="lang" data-v="' + l + '" aria-pressed="' + (LANG === l) + '" lang="' + l + '">' + l.toUpperCase() + '</button>').join('') + '</div>'; }
 function vOnboard() {
   const o = obInit(), N = 4;
-  let h = '<div class="onb-top"><span class="eyebrow">Paso ' + o.step + ' de ' + N + '</span><div class="obdots" aria-hidden="true">' + [1, 2, 3, 4].map(i => '<i class="' + (i <= o.step ? 'on' : '') + '"></i>').join('') + '</div></div>';
+  let h = '<div class="onb-top"><span class="eyebrow">' + T('Paso {n} de {t}', { n: o.step, t: N }) + '</span><div class="obdots" aria-hidden="true">' + [1, 2, 3, 4].map(i => '<i class="' + (i <= o.step ? 'on' : '') + '"></i>').join('') + '</div>' + langSwitch() + '</div>';
   if (o.step === 1) {
-    h += '<section class="card"><h2>Bienvenido a tu cuaderno</h2><p class="muted">Apunta tus series y pesos, sigue tu progreso y ten tu rutina siempre a mano. Todo se guarda en tu teléfono, sin cuentas ni conexión.</p>' +
-      '<label class="fld" for="obname">¿Cómo te llamas?<input id="obname" data-ob="name" value="' + esc(o.name) + '" maxlength="30" autocomplete="given-name" placeholder="Tu nombre"></label>' +
-      '<div class="eyebrow">¿Cuál es tu objetivo?</div><div class="opts" role="radiogroup" aria-label="Objetivo">' + Object.keys(GOALS).map(k => '<button class="optcard" role="radio" aria-checked="' + (o.goal === k) + '" data-act="ob-goal" data-v="' + k + '"><b>' + GOALS[k].l + '</b><small>' + GOALS[k].d + '</small></button>').join('') + '</div></section>';
-    if (P.list.length === 1) h += '<section class="card"><div class="eyebrow">¿Ya usabas el cuaderno?</div><p class="small muted">Si tienes una copia de seguridad, impórtala y sigue donde lo dejaste.</p><div class="row"><label class="btn ghost" for="impfile">Importar mi copia</label><input type="file" id="impfile" accept=".json,application/json,text/plain" hidden></div></section>';
+    h += '<section class="card"><h2>' + T('Tu cuaderno de entreno') + '</h2><p class="muted">' + T('Apunta tus series y pesos, sigue tu progreso y ten tu rutina siempre a mano. Todo se guarda en tu teléfono, sin cuentas ni conexión.') + '</p>' +
+      '<label class="fld" for="obname">' + T('¿Cómo te llamas?') + '<input id="obname" data-ob="name" value="' + esc(o.name) + '" maxlength="30" autocomplete="given-name" placeholder="' + T('Tu nombre') + '"></label>' +
+      '<div class="eyebrow">' + T('¿Cuál es tu objetivo?') + '</div><div class="opts" role="radiogroup" aria-label="' + T('Objetivo') + '">' + Object.keys(GOALS).map(k => '<button class="optcard" role="radio" aria-checked="' + (o.goal === k) + '" data-act="ob-goal" data-v="' + k + '"><b>' + T(GOALS[k].l) + '</b><small>' + T(GOALS[k].d) + '</small></button>').join('') + '</div></section>';
+    if (P.list.length === 1) h += '<section class="card"><div class="eyebrow">' + T('¿Ya usabas el cuaderno?') + '</div><p class="small muted">' + T('Si tienes una copia de seguridad, impórtala y sigue donde lo dejaste.') + '</p><div class="row"><label class="btn ghost" for="impfile">' + T('Importar mi copia') + '</label><input type="file" id="impfile" accept=".json,application/json,text/plain" hidden></div></section>';
   } else if (o.step === 2) {
-    h += '<section class="card"><h2>Tu experiencia</h2><div class="opts" role="radiogroup" aria-label="Nivel">' + Object.keys(LEVELS).map(k => '<button class="optcard" role="radio" aria-checked="' + (o.level === k) + '" data-act="ob-level" data-v="' + k + '"><b>' + LEVELS[k] + '</b><small>' + ({ beginner: 'Menos de un año entrenando', intermediate: 'Entre 1 y 3 años', advanced: 'Más de 3 años' })[k] + '</small></button>').join('') + '</div></section>' +
-      '<section class="card"><h2>¿Qué días entrenas?</h2><p class="muted small">Elige los días de la semana en los que quieres ir. Puedes cambiarlo cuando quieras.</p><div class="weekedit" role="group" aria-label="Días de entreno">' + o.days.map((v, i) => '<button data-act="ob-day" data-i="' + i + '" class="' + (v ? 'train' : 'rest') + '" aria-pressed="' + v + '" aria-label="' + DAYLONG[i] + '"><b>' + DAYN[i] + '</b><span>' + (v ? 'Entreno' : 'Libre') + '</span></button>').join('') + '</div><p><b>' + o.days.filter(Boolean).length + '</b> ' + (o.days.filter(Boolean).length === 1 ? 'día' : 'días') + ' por semana</p></section>';
+    const nd = o.days.filter(Boolean).length, hint = weekHint(nd);
+    h += '<section class="card"><h2>' + T('Tu experiencia') + '</h2><div class="opts" role="radiogroup" aria-label="' + T('Nivel') + '">' + Object.keys(LEVELS).map(k => '<button class="optcard" role="radio" aria-checked="' + (o.level === k) + '" data-act="ob-level" data-v="' + k + '"><b>' + T(LEVELS[k]) + '</b><small>' + T(({ beginner: 'Menos de un año entrenando', intermediate: 'Entre 1 y 3 años', advanced: 'Más de 3 años' })[k]) + '</small></button>').join('') + '</div></section>' +
+      '<section class="card"><h2>' + T('¿Qué días entrenas?') + '</h2><p class="muted small">' + T('Elige los días en los que quieres entrenar. Mejor algo que puedas mantener que un plan muy ambicioso.') + '</p><div class="weekedit" role="group" aria-label="' + T('Días de entreno') + '">' + o.days.map((v, i) => '<button data-act="ob-day" data-i="' + i + '" class="' + (v ? 'train' : 'rest') + '" aria-pressed="' + v + '" aria-label="' + DAYLONG()[i] + '"><b>' + DAYN()[i] + '</b><span>' + (v ? T('Entreno') : T('Libre')) + '</span></button>').join('') + '</div><p><b>' + nd + '</b> ' + T(nd === 1 ? 'día por semana' : 'días por semana') + '</p>' + (hint ? '<p class="small note">' + hint + '</p>' : '') + '</section>';
   } else if (o.step === 3) {
-    h += '<section class="card"><h2>Nutrición</h2><p class="muted small">Si quieres, te propongo calorías y macros según tu objetivo. Es solo orientativo y lo puedes cambiar o apagar después.</p><div class="opts" role="radiogroup" aria-label="Nutrición">' +
-      [['calc', 'Calcular mis objetivos', 'Con tu edad, altura y peso'], ['off', 'No quiero seguir la comida', 'Solo entrenamiento']].map(([k, l, d]) => '<button class="optcard" role="radio" aria-checked="' + (o.nutri === k) + '" data-act="ob-nutri" data-v="' + k + '"><b>' + l + '</b><small>' + d + '</small></button>').join('') + '</div></section>';
-    if (o.nutri === 'calc') h += '<section class="card"><div class="calc"><label class="fld" for="o-sex">Sexo' + sel('o-sex', [['f', 'Mujer'], ['m', 'Hombre']], o.sex, 'data-ob="sex"') + '</label><label class="fld" for="o-age">Edad<input id="o-age" data-ob="age" inputmode="numeric" value="' + esc(o.age) + '" placeholder="30"></label><label class="fld" for="o-h">Altura (cm)<input id="o-h" data-ob="h" inputmode="numeric" value="' + esc(o.h) + '" placeholder="170"></label><label class="fld" for="o-w">Peso (kg)<input id="o-w" data-ob="w" inputmode="decimal" value="' + esc(o.w) + '" placeholder="70"></label></div>' +
-      '<label class="fld" for="o-act">Actividad fuera del gimnasio' + sel('o-act', [[1, 'Sedentaria (oficina, poco movimiento)'], [2, 'Ligera (algo de paseo)'], [3, 'Moderada (de pie o caminando mucho)'], [4, 'Alta (trabajo físico)']], o.act, 'data-ob="act"') + '</label></section>';
+    h += '<section class="card"><h2>' + T('Nutrición') + '</h2><p class="muted small">' + T('Si quieres, te propongo calorías y macros según tu objetivo. Es orientativo y lo puedes cambiar o desactivar después.') + '</p><div class="opts" role="radiogroup" aria-label="' + T('Nutrición') + '">' +
+      [['calc', 'Calcular mis objetivos', 'Con tu edad, altura y peso'], ['off', 'No quiero seguir la comida', 'Solo entrenamiento']].map(([k, l, d]) => '<button class="optcard" role="radio" aria-checked="' + (o.nutri === k) + '" data-act="ob-nutri" data-v="' + k + '"><b>' + T(l) + '</b><small>' + T(d) + '</small></button>').join('') + '</div></section>';
+    if (o.nutri === 'calc') h += '<section class="card"><div class="calc"><label class="fld" for="o-sex">' + T('Sexo') + sel('o-sex', [['f', T('Mujer')], ['m', T('Hombre')]], o.sex, 'data-ob="sex"') + '</label><label class="fld" for="o-age">' + T('Edad') + '<input id="o-age" data-ob="age" inputmode="numeric" value="' + esc(o.age) + '" placeholder="30"></label><label class="fld" for="o-h">' + T('Altura (cm)') + '<input id="o-h" data-ob="h" inputmode="numeric" value="' + esc(o.h) + '" placeholder="170"></label><label class="fld" for="o-w">' + T('Peso') + ' (kg)<input id="o-w" data-ob="w" inputmode="decimal" value="' + esc(o.w) + '" placeholder="70"></label></div>' +
+      '<label class="fld" for="o-act">' + T('Actividad fuera del gimnasio') + sel('o-act', ACT_OPTS(), o.act, 'data-ob="act"') + '</label></section>';
   } else {
     const wk = o.days.filter(Boolean).length || 3;
-    h += '<section class="card"><h2>Tu rutina</h2><p class="muted small">Elige una para empezar. Luego puedes cambiar cualquier ejercicio, serie o día.</p><div class="opts one" role="radiogroup" aria-label="Rutina">';
-    if (ui.incoming) h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === 'incoming') + '" data-act="ob-tpl" data-v="incoming"><b>' + esc(ui.incoming.name) + '</b><small>Rutina que te han compartido · ' + ui.incoming.order.length + ' días</small></button>';
-    TEMPLATES.filter(t => !t.original).sort((a, b) => Math.abs(a.perWeek - wk) - Math.abs(b.perWeek - wk)).forEach(t => {
-      h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === t.id) + '" data-act="ob-tpl" data-v="' + t.id + '"><b>' + esc(t.name) + '</b><small>' + esc(t.level) + ' · ' + t.days.length + ' días · ' + esc(t.desc) + '</small></button>';
+    h += '<section class="card"><h2>' + T('Tu rutina') + '</h2><p class="muted small">' + T('Elige una para empezar. Después puedes cambiar cualquier ejercicio, serie o día, y tener otras rutinas.') + '</p><div class="opts one" role="radiogroup" aria-label="' + T('Rutina') + '">';
+    if (ui.incoming) h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === 'incoming') + '" data-act="ob-tpl" data-v="incoming"><b>' + esc(ui.incoming.name) + '</b><small>' + T('Rutina que te han compartido') + ', ' + plural(ui.incoming.order.length, 'día', 'días') + '</small></button>';
+    TEMPLATES.filter(t => !t.original).sort((a, b) => (Math.abs(a.perWeek - wk) + (a.level === o.level ? 0 : 0.5)) - (Math.abs(b.perWeek - wk) + (b.level === o.level ? 0 : 0.5))).forEach(t => {
+      h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === t.id) + '" data-act="ob-tpl" data-v="' + t.id + '"><b>' + esc(L(t.name)) + '</b><small>' + esc(T(LEVELS[t.level])) + '. ' + esc(L(t.desc)) + '</small></button>';
     });
-    h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === 'empty') + '" data-act="ob-tpl" data-v="empty"><b>Crearla yo desde cero</b><small>Empieza vacía y añade tus ejercicios</small></button></div>';
-    if (!ui.incoming) h += '<details class="more"><summary class="link">Tengo un código o enlace de rutina</summary><label class="fld" for="obcode" style="margin-top:8px">Enlace o código<textarea id="obcode" data-ob="code" rows="2">' + esc(o.code || '') + '</textarea></label><div><button class="btn ghost small" data-act="ob-code">Usar este código</button></div></details>';
+    h += '<button class="optcard" role="radio" aria-checked="' + (o.tpl === 'empty') + '" data-act="ob-tpl" data-v="empty"><b>' + T('Crearla yo desde cero') + '</b><small>' + T('Empieza vacía y añade tus ejercicios') + '</small></button></div>';
+    if (!ui.incoming) h += '<details class="more"><summary class="link">' + T('Tengo un código o enlace de rutina') + '</summary><label class="fld" for="obcode" style="margin-top:8px">' + T('Enlace o código') + '<textarea id="obcode" data-ob="code" rows="2">' + esc(o.code || '') + '</textarea></label><div><button class="btn ghost small" data-act="ob-code">' + T('Usar este código') + '</button></div></details>';
     h += '</section>';
   }
-  h += '<div class="obnav">' + (o.step > 1 ? '<button class="btn ghost" data-act="ob-prev">Atrás</button>' : (P.list.length > 1 ? '<button class="btn ghost" data-act="ob-cancel">Cancelar</button>' : '<span></span>')) + (o.step < N ? '<button class="btn" data-act="ob-next">Siguiente</button>' : '<button class="btn" data-act="ob-finish">Empezar</button>') + '</div>';
+  h += '<div class="obnav">' + (o.step > 1 ? '<button class="btn ghost" data-act="ob-prev">' + T('Atrás') + '</button>' : (P.list.length > 1 ? '<button class="btn ghost" data-act="ob-cancel">' + T('Cancelar') + '</button>' : '<span></span>')) + (o.step < N ? '<button class="btn" data-act="ob-next">' + T('Siguiente') + '</button>' : '<button class="btn" data-act="ob-finish">' + T('Empezar') + '</button>') + '</div>';
   view.innerHTML = h;
 }
 function obNext() {
   const o = ui.ob;
-  if (o.step === 1 && !o.name.trim()) { toast('Escribe tu nombre'); $('#obname') && $('#obname').focus(); return; }
-  if (o.step === 2 && !o.days.some(Boolean)) { toast('Elige al menos un día de entreno'); return; }
+  if (o.step === 1 && !o.name.trim()) { toast(T('Escribe tu nombre')); $('#obname') && $('#obname').focus(); return; }
+  if (o.step === 2 && !o.days.some(Boolean)) { toast(T('Elige al menos un día de entreno')); return; }
   if (o.step === 3 && o.nutri === 'calc') {
     const a = num(o.age), hh = num(o.h), w = num(o.w);
-    if (!(a >= 14 && a <= 99) || !(hh >= 120 && hh <= 230) || !(w >= 30 && w <= 250)) { toast('Revisa la edad, la altura y el peso'); return; }
+    if (!(a >= 14 && a <= 99) || !(hh >= 120 && hh <= 230) || !(w >= 30 && w <= 250)) { toast(T('Revisa la edad, la altura y el peso')); return; }
   }
   o.step++; render(); window.scrollTo(0, 0);
 }
 function obFinish() {
   const o = ui.ob; let r = null;
   if (o.tpl === 'incoming' && ui.incoming) r = clone(ui.incoming);
-  else if (o.tpl === 'empty') r = { name: 'Mi rutina', order: [], days: {} };
+  else if (o.tpl === 'empty') r = { name: T('Mi rutina'), order: ['D1'], days: { D1: { name: T('Día {n}', { n: 1 }), ex: [] } } };
   else if (o.tpl) { const t = TEMPLATES.find(x => x.id === o.tpl); if (t) r = templateRoutine(t); }
-  if (!r) { toast('Elige una rutina o empieza desde cero'); return; }
+  if (!r) { toast(T('Elige una rutina o empieza desde cero')); return; }
   S.profile = Object.assign(S.profile, { name: o.name.trim().slice(0, 30), goal: o.goal, level: o.level, onboarded: true });
   S.settings.weekPattern = o.days.map(v => v ? 'train' : 'rest');
   if (o.nutri === 'calc') {
@@ -62,70 +64,155 @@ function obFinish() {
     S.settings.nutrition = true;
     if (num(o.w)) S.metrics.push({ id: today() + '-' + uid(), date: today(), ts: Date.now(), weight: num(o.w) });
   } else S.settings.nutrition = false;
-  S.routine = r; ui.incoming = null; ui.ob = null; ui.tab = 'hoy'; ui.sub = null;
+  const x = addRoutine(r, true); ui.incoming = null; ui.ob = null; ui.tab = 'hoy'; ui.sub = null;
+  if (o.tpl === 'empty') { ui.tab = 'ajustes'; ui.sub = 'rutina'; ui.redit = x.id; ui.rday = 'D1'; }
   const me = P.list.find(p => p.id === P.active); if (me) me.name = S.profile.name;
-  saveIdx(); flush(); render(); window.scrollTo(0, 0); toast('Todo listo, ' + S.profile.name);
+  saveIdx(); flush(); render(); window.scrollTo(0, 0); toast(T('Todo listo, {n}', { n: S.profile.name }));
 }
 
-/* ---------- selector de ejercicios ---------- */
-function openPicker(mode, day) { ui.sheet = { mode, day, q: '', g: '', create: false }; renderSheet(); const q = $('#shq'); if (q) q.focus(); }
-function closeSheet() { ui.sheet = null; ui.incomingModal = false; renderSheet(); }
+/* ---------- selector de ejercicios ----------
+   modos: session (añadir a la sesión), day (añadir a un día de la rutina), swap (cambiar en la sesión),
+   rswap (cambiar en la rutina) y browse (consultar el catálogo). */
+function openPicker(mode, o) { ui.sheet = Object.assign({ mode, q: '', g: '', eq: '', create: false, view: null, to: null }, o || {}); renderSheet(); const q = $('#shq'); if (q && mode !== 'swap' && mode !== 'rswap') q.focus(); }
+function closeSheet() { ui.sheet = null; renderSheet(); }
+function swapFrom() {
+  const sh = ui.sheet;
+  if (sh.mode === 'swap') { const e = ui.cur[sh.i]; return e ? e.n : null; }
+  if (sh.mode === 'rswap') { const R = edR(), e = R && R.days[sh.day] && R.days[sh.day].ex[sh.i]; return e ? e.n : null; }
+  return null;
+}
+function sheetTitle(sh) {
+  if (sh.create) return T('Ejercicio propio');
+  if (sh.to) return T('Cambiar ejercicio');
+  if (sh.view) return T('Cómo se hace');
+  return { session: T('Añadir ejercicio'), day: T('Añadir ejercicio'), swap: T('Cambiar ejercicio'), rswap: T('Cambiar ejercicio'), browse: T('Catálogo de ejercicios') }[sh.mode];
+}
 function renderSheet() {
   const el = $('#sheet'), sh = ui.sheet;
   if (!sh) { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('sheet-open'); return; }
   document.body.classList.add('sheet-open'); el.hidden = false;
   if (sh.mode === 'incoming') {
     const r = ui.incoming;
-    el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">Rutina compartida</h2><button class="x" data-act="sheetclose" aria-label="Cerrar">×</button></div>' +
-      '<p><b>' + esc(r.name) + '</b></p><ul class="inlist">' + r.order.map(k => '<li><b>' + esc(r.days[k].name) + '</b> <span class="muted small">' + r.days[k].ex.length + ' ejercicios</span></li>').join('') + '</ul>' +
-      '<p class="small muted">Se usará como tu rutina activa. La que tienes ahora se guarda por si quieres volver a ella, y tu historial no cambia.</p><div class="row"><button class="btn" data-act="incoming-use">Usar esta rutina</button><button class="btn ghost" data-act="sheetclose">Descartar</button></div></div>';
+    el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Rutina compartida') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
+      '<p><b>' + esc(r.name) + '</b></p><ul class="inlist">' + r.order.map(k => '<li><b>' + esc(r.days[k].name) + '</b> <span class="muted small">' + plural(r.days[k].ex.length, 'ejercicio', 'ejercicios') + '</span></li>').join('') + '</ul>' +
+      '<p class="small muted">' + T('Se añade a Mis rutinas y pasa a ser la activa. Tus otras rutinas y tu historial no cambian.') + '</p><div class="row"><button class="btn" data-act="incoming-use">' + T('Añadir y usar') + '</button><button class="btn ghost" data-act="incoming-keep">' + T('Solo añadir') + '</button><button class="btn ghost" data-act="sheetclose">' + T('Descartar') + '</button></div></div>';
     return;
   }
-  el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + (sh.create ? 'Ejercicio propio' : 'Añadir ejercicio') + '</h2><button class="x" data-act="sheetclose" aria-label="Cerrar">×</button></div>' + (sh.create ? sheetCreate() : sheetBody()) + '</div>';
-  if (!sh.create) renderSheetList();
+  let body;
+  if (sh.create) body = sheetCreate();
+  else if (sh.to) body = sheetSwapConfirm();
+  else if (sh.view) body = sheetView();
+  else body = sheetBody();
+  el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
+  if (!sh.create && !sh.to && !sh.view) renderSheetList();
 }
 function sheetBody() {
-  const sh = ui.sheet;
-  return '<input type="search" id="shq" placeholder="Buscar ejercicio" value="' + esc(sh.q) + '" autocomplete="off" aria-label="Buscar ejercicio"><div class="chips2 scrollx" role="radiogroup" aria-label="Músculo">' +
-    [['', 'Todos']].concat(GROUPS.map(g => [g, g])).map(([v, l]) => '<button class="pill" role="radio" aria-checked="' + (sh.g === v) + '" data-act="shg" data-v="' + esc(v) + '">' + esc(l) + '</button>').join('') +
-    '</div><div class="sheet-list" id="shlist"></div><button class="btn ghost block" data-act="sheetnew">+ Crear ejercicio propio</button>';
+  const sh = ui.sheet, from = swapFrom();
+  let h = '';
+  if (from) h += '<p class="small muted">' + T('Cambiar {n} por:', { n: '<b>' + esc(exName(from)) + '</b>' }) + '</p>';
+  h += '<input type="search" id="shq" placeholder="' + T('Buscar por nombre, músculo o material') + '" value="' + esc(sh.q) + '" autocomplete="off" aria-label="' + T('Buscar ejercicio') + '">';
+  h += '<div class="chips2 scrollx" role="radiogroup" aria-label="' + T('Grupo muscular') + '">' + [['', T('Todos')]].concat(GROUPS.map(g => [g, gLabel(g)])).map(([v, l]) => '<button class="pill" role="radio" aria-checked="' + (sh.g === v) + '" data-act="shg" data-v="' + esc(v) + '">' + esc(l) + '</button>').join('') + '</div>';
+  h += '<div class="chips2 scrollx sm" role="radiogroup" aria-label="' + T('Material') + '">' + [['', T('Cualquier material')]].concat(Object.keys(EQUIP).filter(k => k !== 'ot').map(k => [k, L(EQUIP[k])])).map(([v, l]) => '<button class="pill" role="radio" aria-checked="' + (sh.eq === v) + '" data-act="sheq" data-v="' + esc(v) + '">' + esc(l) + '</button>').join('') + '</div>';
+  h += '<div class="sheet-list" id="shlist"></div>' + (sh.mode === 'browse' ? '' : '<button class="btn ghost block" data-act="sheetnew">+ ' + T('Crear ejercicio propio') + '</button>');
+  return h;
 }
 function sheetCreate() {
   const sh = ui.sheet;
-  return '<label class="fld" for="nexn">Nombre<input id="nexn" maxlength="80" value="' + esc(sh.nn || '') + '" autocomplete="off"></label><label class="fld" for="nexg">Músculo principal' + sel('nexg', GROUPS.map(g => [g, g]), sh.ng || 'Pecho') + '</label><label class="fld" for="next">Cómo lo registras' + sel('next', [['w', 'Peso y repeticiones'], ['reps', 'Solo repeticiones'], ['time', 'Tiempo (segundos)']], sh.nt || 'w') + '</label><div class="row"><button class="btn" data-act="sheetcreate">Crear y añadir</button><button class="btn ghost" data-act="sheetback">Volver</button></div>';
+  return '<label class="fld" for="nexn">' + T('Nombre') + '<input id="nexn" maxlength="80" value="' + esc(sh.nn || '') + '" autocomplete="off"></label><label class="fld" for="nexg">' + T('Grupo muscular') + sel('nexg', GROUPS.map(g => [g, gLabel(g)]), sh.ng || 'chest') + '</label><label class="fld" for="next">' + T('Cómo lo registras') + sel('next', [['w', T('Peso y repeticiones')], ['reps', T('Solo repeticiones')], ['time', T('Tiempo (segundos)')]], sh.nt || 'w') + '</label><div class="row"><button class="btn" data-act="sheetcreate">' + T('Crear y añadir') + '</button><button class="btn ghost" data-act="sheetback">' + T('Volver') + '</button></div>';
+}
+function sheetView() {
+  const sh = ui.sheet, x = exInfo(sh.view); if (!x) return '';
+  const pickLabel = sh.mode === 'browse' ? '' : sh.mode === 'swap' || sh.mode === 'rswap' ? T('Elegir este') : T('Añadir');
+  return '<h3 class="gtitle">' + esc(exName(x.id)) + '</h3>' + (x.custom ? '<p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' : guideHtml(x)) +
+    '<div class="row">' + (pickLabel ? '<button class="btn" data-act="sheetpick" data-n="' + esc(x.id) + '">' + pickLabel + '</button>' : '') + '<button class="btn ghost" data-act="sheetunview">' + T('Volver a la lista') + '</button></div>';
+}
+function sheetSwapConfirm() {
+  const sh = ui.sheet, from = swapFrom(), to = sh.to;
+  let h = '<p>' + T('Vas a cambiar {a} por {b}.', { a: '<b>' + esc(exName(from)) + '</b>', b: '<b>' + esc(exName(to)) + '</b>' }) + '</p>';
+  if (sh.mode === 'rswap') return h + '<p class="small muted">' + T('Se cambia en la rutina. Se conservan las series, el rango y el descanso, y el historial del ejercicio anterior no se borra.') + '</p><div class="row"><button class="btn" data-act="swap-routine">' + T('Cambiar en la rutina') + '</button><button class="btn ghost" data-act="sheetunpick">' + T('Volver') + '</button></div>';
+  const d = S.draft, R = draftRoutine(d), inRoutine = !!(R.days[d.day] && R.days[d.day].ex.some(e => e.n === from || (d.swap || {})[e.n] === from));
+  h += '<div class="swapopts"><button class="optcard" data-act="swap-today"><b>' + T('Solo hoy') + '</b><small>' + T('Tu rutina no cambia. La próxima vez volverá a aparecer {n}.', { n: esc(exName(from)) }) + '</small></button>';
+  if (inRoutine) h += '<button class="optcard" data-act="swap-both"><b>' + T('Hoy y en la rutina') + '</b><small>' + T('A partir de ahora la rutina «{r}» usará {n}.', { r: esc(R.name), n: esc(exName(to)) }) + '</small></button>';
+  return h + '</div><div><button class="btn ghost" data-act="sheetunpick">' + T('Volver') + '</button></div>';
 }
 function sheetItems() {
   const sh = ui.sheet, q = norm(sh.q);
-  return allLib().filter(x => (!sh.g || x.g === sh.g) && (!q || norm(x.n).includes(q) || norm(x.g).includes(q) || norm(x.eq).includes(q)));
+  return allLib().filter(x => (!sh.g || libGroup(x) === sh.g) && (!sh.eq || x.eq === sh.eq) && (!q || [x.es, x.en, gLabel(libGroup(x)), L(EQUIP[x.eq] || EQUIP.ot), x.p ? L(PATTERNS[x.p]) : ''].concat(x.m.map(mLabel)).some(s => norm(s).includes(q))))
+    .sort((a, b) => exName(a.id).localeCompare(exName(b.id), LANG));
 }
 function inTarget(n) {
   const sh = ui.sheet;
-  if (sh.mode === 'day') return !!(S.routine.days[sh.day] && S.routine.days[sh.day].ex.some(e => e.n === n));
-  return !!(S.draft && exList(S.draft).some(e => e.n === n));
+  if (sh.mode === 'day') { const R = edR(); return !!(R && R.days[sh.day] && R.days[sh.day].ex.some(e => e.n === n)); }
+  if (sh.mode === 'session' || sh.mode === 'swap') return !!(S.draft && exList(S.draft).some(e => e.n === n));
+  if (sh.mode === 'rswap') { const R = edR(); return !!(R && R.days[sh.day] && R.days[sh.day].ex.some(e => e.n === n)); }
+  return false;
+}
+function itemHtml(x) {
+  const has = inTarget(x.id), meta = [gLabel(libGroup(x)), L(EQUIP[x.eq] || EQUIP.ot)].join(', ');
+  return '<div class="shitem"><button class="shmain" data-act="' + (ui.sheet.mode === 'browse' ? 'sheetview' : 'sheetpick') + '" data-n="' + esc(x.id) + '"' + (has ? ' disabled' : '') + '><span><b>' + esc(exName(x.id)) + '</b><small>' + esc(meta) + '</small></span>' + (has ? '<em class="chip up">' + T('Ya está') + '</em>' : ui.sheet.mode === 'browse' ? '<i aria-hidden="true">›</i>' : '<i aria-hidden="true">+</i>') + '</button>' +
+    (ui.sheet.mode !== 'browse' && !x.custom ? '<button class="shinfo" data-act="sheetview" data-n="' + esc(x.id) + '" aria-label="' + T('Cómo se hace: {n}', { n: esc(exName(x.id)) }) + '">?</button>' : '') + '</div>';
 }
 function renderSheetList() {
   const box = $('#shlist'); if (!box) return;
-  const items = sheetItems();
-  box.innerHTML = items.length ? items.slice(0, 80).map(x => { const has = inTarget(x.n); return '<button class="shitem" data-act="sheetpick" data-n="' + esc(x.n) + '"' + (has ? ' aria-describedby="shhas"' : '') + '><span><b>' + esc(x.n) + '</b><small>' + esc(x.g) + ' · ' + esc(x.eq) + '</small></span>' + (has ? '<em class="chip up">Ya está</em>' : '<i aria-hidden="true">+</i>') + '</button>'; }).join('') + (items.length > 80 ? '<p class="small muted">Hay más resultados: sigue escribiendo para acotar.</p>' : '') + '<span id="shhas" hidden>Este ejercicio ya está en la lista</span>'
-    : '<p class="empty">No hay ejercicios con esa búsqueda. Puedes crear uno propio.</p>';
+  const sh = ui.sheet, from = swapFrom(), items = sheetItems();
+  let h = '';
+  if (from && !sh.q && !sh.g && !sh.eq) {
+    const alt = alternatives(from, [from]);
+    if (alt.length) h += '<div class="eyebrow shsec">' + T('Alternativas con el mismo patrón o músculo') + '</div>' + alt.map(itemHtml).join('') + '<div class="eyebrow shsec">' + T('Todo el catálogo') + '</div>';
+  }
+  h += items.length ? items.slice(0, 150).map(itemHtml).join('') + (items.length > 150 ? '<p class="small muted">' + T('Hay más resultados: sigue escribiendo para acotar.') + '</p>' : '')
+    : '<p class="empty">' + T('No hay ejercicios con esa búsqueda.') + (sh.mode === 'browse' ? '' : ' ' + T('Puedes crear uno propio.')) + '</p>';
+  box.innerHTML = h;
 }
-function pickExercise(name) {
-  const sh = ui.sheet, item = allLib().find(x => x.n === name); if (!item) return;
+function pickExercise(id) {
+  const sh = ui.sheet, item = allLib().find(x => x.id === id); if (!item) return;
+  if (sh.mode === 'swap' || sh.mode === 'rswap') { if (id === swapFrom()) return; sh.to = id; sh.view = null; renderSheet(); return; }
   if (sh.mode === 'day') {
-    const D = S.routine.days[sh.day]; if (!D) return;
-    if (D.ex.some(e => e.n === name)) { toast('Ese ejercicio ya está en el día'); return; }
-    D.ex.push(newEx(item)); ui.rday = sh.day; ui.rex = sh.day + '|' + (D.ex.length - 1); save(); closeSheet(); render(); toast('Añadido: ' + name);
-  } else {
+    const R = edR(), D = R && R.days[sh.day]; if (!D) return;
+    if (D.ex.some(e => e.n === id)) { toast(T('Ese ejercicio ya está en el día')); return; }
+    D.ex.push(newEx(item)); ui.rday = sh.day; ui.rex = sh.day + '|' + (D.ex.length - 1); savedRoutine(R); closeSheet(); render(); toast(T('Añadido: {n}', { n: exName(id) }));
+  } else if (sh.mode === 'session') {
     const d = S.draft; if (!d) return;
-    if (exList(d).some(e => e.n === name)) { toast('Ese ejercicio ya está en la sesión'); return; }
-    if (d.skip) delete d.skip[name];
-    d.extra = d.extra || []; d.extra.push(newEx(item)); save(); closeSheet(); render(); toast('Añadido: ' + name);
+    if (exList(d).some(e => e.n === id)) { toast(T('Ese ejercicio ya está en la sesión')); return; }
+    if (d.skip) delete d.skip[id];
+    d.extra = d.extra || []; d.extra.push(newEx(item)); save(); closeSheet(); render(); toast(T('Añadido: {n}', { n: exName(id) }));
   }
 }
 function createExercise() {
   const sh = ui.sheet, n = ($('#nexn').value || '').trim().slice(0, 80);
   sh.nn = n; sh.ng = $('#nexg').value; sh.nt = $('#next').value;
-  if (!n) { toast('Escribe el nombre del ejercicio'); return; }
-  if (allLib().some(x => norm(x.n) === norm(n))) { toast('Ya existe un ejercicio con ese nombre'); return; }
+  if (!n) { toast(T('Escribe el nombre del ejercicio')); return; }
+  if (allLib().some(x => norm(x.es) === norm(n) || norm(x.en) === norm(n) || x.id === n)) { toast(T('Ya existe un ejercicio con ese nombre')); return; }
   S.customEx.push({ n, g: sh.ng, t: sh.nt }); save(); sh.create = false; pickExercise(n);
+}
+/* Cambio de ejercicio en la sesión: solo hoy (d.swap) o también en la rutina. */
+function moveDraftData(d, from, to) {
+  ['vals', 'rows'].forEach(f => { if (d[f] && d[f][from] != null) { if (d[f][to] == null) d[f][to] = d[f][from]; delete d[f][from]; } });
+  if (d.vals[to]) { const t = exInfo(to), tt = t ? t.t : 'w'; if (tt !== 'w') d.vals[to].forEach(v => { if (v) delete v.w; }); }
+}
+function applySwap(both) {
+  const sh = ui.sheet, d = S.draft, from = swapFrom(), to = sh.to; if (!d || !from || !to) return;
+  const R = draftRoutine(d), day = R.days[d.day];
+  d.swap = d.swap || {};
+  const origKey = Object.keys(d.swap).find(k => d.swap[k] === from);
+  const baseName = origKey || from, inDay = day && day.ex.find(e => e.n === baseName);
+  moveDraftData(d, from, to);
+  if (inDay) {
+    if (both) { const i = day.ex.indexOf(inDay); day.ex[i] = swapped(inDay, to); if (inDay.note) day.ex[i].note = inDay.note; delete d.swap[baseName]; savedRoutine(R); }
+    else { if (to === baseName) delete d.swap[baseName]; else d.swap[baseName] = to; }
+  } else {
+    const ex = (d.extra || []).find(e => e.n === from);
+    if (ex) { const i = d.extra.indexOf(ex); d.extra[i] = swapped(ex, to); }
+    else { d.extra = d.extra || []; d.extra.push(newEx(exInfo(to) || { id: to })); }
+  }
+  if (d.skip) delete d.skip[to];
+  if (ui.guide === 'c:' + from) ui.guide = null;
+  save(); closeSheet(); render();
+  toast(both ? T('Cambiado hoy y en la rutina') : T('Cambiado solo para hoy'));
+}
+function applyRoutineSwap() {
+  const sh = ui.sheet, R = edR(), D = R && R.days[sh.day], e = D && D.ex[sh.i]; if (!e || !sh.to) return;
+  if (D.ex.some((x, j) => j !== sh.i && x.n === sh.to)) { toast(T('Ese ejercicio ya está en el día')); return; }
+  const nx = swapped(e, sh.to); if (e.note) nx.note = e.note;
+  D.ex[sh.i] = nx; ui.rday = sh.day; ui.rex = sh.day + '|' + sh.i; savedRoutine(R); closeSheet(); render(); toast(T('Ejercicio cambiado en la rutina'));
 }
