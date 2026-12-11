@@ -29,22 +29,22 @@ function saveSession() {
   const d = S.draft, list = exList(d), ex = [];
   list.forEach(e => {
     const t = tType(e), rows = d.rows[e.n] || e.s || 1;
-    const sets = (d.vals[e.n] || []).slice(0, rows).filter(Boolean).map(v => ({ w: t === 'w' || t === 'dist' ? num(v.w) : null, r: num(v.r) })).filter(z => z.r != null && z.r > 0);
+    const sets = (d.vals[e.n] || []).slice(0, rows).filter(Boolean).map(v => Object.assign({ w: t === 'w' || t === 'dist' ? num(v.w) : null, r: num(v.r) }, SET_KINDS[v.k] ? { k: v.k } : {})).filter(z => z.r != null && z.r > 0);
     if (sets.length) ex.push({ n: e.n, sets });
   });
   if (!ex.length) { toast(T('Apunta al menos una serie con repeticiones')); return; }
   const prs = [];
-  ex.forEach(e => { const t = exType(e.n), prev = bestFor(e.n, d.editingId); let cur = null, cs = null; e.sets.forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } }); if (prev != null && cur > prev + 1e-9) prs.push({ n: e.n, txt: setTxt(t, cs) + (t === 'w' && cs.w ? ' (' + T('1RM est.') + ' ' + fmt(cur) + ' kg)' : '') }); });
+  ex.forEach(e => { const t = exType(e.n), prev = bestFor(e.n, d.editingId); let cur = null, cs = null; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } }); if (prev != null && cur > prev + 1e-9) prs.push({ n: e.n, txt: setTxt(t, cs) + (t === 'w' && cs.w ? ' (' + T('1RM est.') + ' ' + fmt(cur) + ' kg)' : '') }); });
   const old = d.editingId ? S.sessions.find(x => x.id === d.editingId) : null;
   const dur = old ? old.dur || null : Math.max(1, Math.round(elapsed(d) / 60000));
-  const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
+  const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : d.dn || dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
   if (d.rid) sess.rid = d.rid;
   if (old) S.sessions = S.sessions.map(x => x.id === old.id ? sess : x); else S.sessions.push(sess);
   /* un día de cardio cuenta como día activo; si ese día ya hubo fuerza, se queda como entreno */
   const dR = d.rid ? routineById(d.rid) : null, cardio = (ex.length && ex.every(e => groupOf(e.n) === 'cardio')) || !!(dR && isCardioDay(dR.days[d.day]));
   if (cardio) sess.cardio = true;
   S.dayTypes[sess.date] = cardio && S.dayTypes[sess.date] !== 'train' ? 'bike' : 'train';
-  ui.summary = { day: sess.day, name: sess.day === 'LIBRE' ? T('Sesión libre') : sess.day + '  ' + sess.dn, sets: nSets(sess), vol: vol(sess), dur: sess.dur, prs };
+  ui.summary = { id: sess.id, day: sess.day, name: sess.day === 'LIBRE' ? (d.dn || T('Sesión libre')) : sess.day + '  ' + sess.dn, sets: nSets(sess), vol: vol(sess), dur: sess.dur, prs };
   S.draft = null; ui.timer = null; ui.confirm = null; ui.tab = 'hoy'; ui.sub = null; ui.guide = null;
   stopTimer(); flush(); render(); window.scrollTo(0, 0);
 }
@@ -107,7 +107,8 @@ function importData(o) {
     if (!any) return;
     if (mkeys.has(c.id) || mvals.has(key(c))) return; S.metrics.push(c); mkeys.add(c.id); mvals.add(key(c)); nm++;
   });
-  (Array.isArray(o.customEx) ? o.customEx : []).forEach(x => { if (x && x.n && !S.customEx.some(y => y.n === x.n) && !EXI[canon(x.n)]) S.customEx.push({ n: String(x.n).slice(0, 80), g: GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other', t: ['w', 'reps', 'time'].includes(x.t) ? x.t : 'w' }); });
+  (Array.isArray(o.customEx) ? o.customEx : []).forEach(x => { if (x && x.n && !S.customEx.some(y => y.n === x.n) && !EXI[canon(x.n)]) S.customEx.push({ n: String(x.n).slice(0, 80), g: GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other', t: ['w', 'reps', 'time', 'dist'].includes(x.t) ? x.t : 'w' }); });
+  if (o.videos) mergeVideos(o.videos);
   if (restore) {
     if (o.profile && typeof o.profile === 'object') { if (o.profile.name && !S.profile.name) S.profile.name = String(o.profile.name).slice(0, 30); if (GOALS[o.profile.goal]) S.profile.goal = o.profile.goal; if (LEVELS[o.profile.level]) S.profile.level = o.profile.level; }
     const st = o.settings || {};
@@ -131,10 +132,40 @@ function download(name, text) {
   const blob = new Blob([text], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
+async function shareOut(text, title) {
+  try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(ta); ta.select(); try { done = document.execCommand('copy'); } catch (e2) { done = false; } ta.remove();
+  }
+  toast(done ? T('Copiado. Pégalo en WhatsApp o donde quieras.') : T('No se ha podido compartir'));
+}
+/* Hoja de cálculo con todas las series (separador ; y coma decimal en español, para abrir en Excel). */
+function exportCsv() {
+  const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
+  const q = x => { x = String(x == null ? '' : x); return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)')]];
+  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '']))));
+  const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
+  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'cuaderno-entreno-' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast(T('Hoja de cálculo exportada'));
+}
+/* Pantalla encendida durante el entreno (si el navegador lo permite). */
+let wakeLock = null;
+async function keepAwake() {
+  const d = S.draft, want = !!(d && !d.editingId && !d.pausedAt && S.settings.wake !== false && document.visibilityState === 'visible' && 'wakeLock' in navigator);
+  try {
+    if (want && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
+  } catch (e) { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => keepAwake());
 async function exportData() {
   flush();
   const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics,
-    routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx,
+    routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos,
     settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition }, dayTypes: S.dayTypes };
   const who = norm(S.profile.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name = 'cuaderno-entreno-' + (who ? who + '-' : '') + today() + '.json', text = JSON.stringify(payload, null, 1);
   const mark = () => { S.settings.lastExport = new Date().toISOString(); flush(); render(); toast(T('Copia exportada')); };
@@ -217,10 +248,10 @@ function alarm() {
     [0, 0.25, 0.5].forEach(o => { const os = ac.createOscillator(), g = ac.createGain(); os.frequency.value = 880; os.connect(g); g.connect(ac.destination); const t0 = ac.currentTime + o; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18); os.start(t0); os.stop(t0 + 0.2); });
   } catch (e) { /* sin audio */ }
 }
-function restFor(i) {
+function restFor(i, sec) {
   const ex = ui.cur[i]; if (!ex || !ex.rest) return;
   const d = S.draft, cur = d && currentEx(d, ui.cur);
-  startTimer(ex.rest, exName(ex.n), cur ? exName(cur.e.n) + ', ' + T('serie {j} de {n}', { j: cur.j + 1, n: cur.rows }) : '');
+  startTimer(sec || ex.rest, exName(ex.n), cur ? exName(cur.e.n) + ', ' + T('serie {j} de {n}', { j: cur.j + 1, n: cur.rows }) : '');
 }
 setInterval(() => {
   if (ui.timer) {
@@ -275,6 +306,7 @@ view.addEventListener('change', e => {
   if (t.id === 'impfile') { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => doImport(String(r.result)); r.onerror = () => toast(T('No se pudo leer el archivo')); r.readAsText(f); t.value = ''; return; }
   if (t.id === 'imprfile') { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { showIncoming(parseShared(String(r.result))); } catch (err) { toast(err.message); } }; r.onerror = () => toast(T('No se pudo leer el archivo')); r.readAsText(f); t.value = ''; return; }
   if (t.id === 'snd') { S.settings.sound = t.checked; save(); return; }
+  if (t.id === 'wake') { S.settings.wake = t.checked; save(); keepAwake(); return; }
   if (t.id === 'nutri') { S.settings.nutrition = t.checked; save(); return; }
   if (t.id === 'defrest') { const v = num(t.value); if (v == null || v < 10 || v > 900) { toast(T('Escribe los segundos (10-900)')); render(); return; } S.settings.defaultRest = Math.round(v); save(); return; }
   if (t.id === 'pname') { S.profile.name = t.value.trim().slice(0, 30); save(); render(); return; }
@@ -312,6 +344,40 @@ async function act(b) {
     case 'startfree': startDraft('LIBRE'); break;
     case 'go': ui.tab = b.dataset.tab; ui.sub = null; render(); window.scrollTo(0, 0); break;
     case 'dismiss': ui.summary = null; render(); break;
+    case 'setkind': {
+      const ex = ui.cur[+b.dataset.i], j = +b.dataset.j; if (!ex || !d) return;
+      d.vals[ex.n] = d.vals[ex.n] || []; const v = d.vals[ex.n][j] = d.vals[ex.n][j] || {};
+      const nk = KIND_ORDER[(KIND_ORDER.indexOf(v.k || '') + 1) % KIND_ORDER.length]; if (nk) v.k = nk; else delete v.k;
+      save(); render(); toast(nk ? T(SET_KINDS[nk][0]) + (nk === 'w' ? '. ' + T('No cuenta en récords ni en volumen.') : '') : T('Serie normal')); break;
+    }
+    case 'warmup': {
+      const ex = ui.cur[+b.dataset.i]; if (!ex || !d) return;
+      const rows = d.rows[ex.n] || ex.s || 1, cur = d.vals[ex.n] || [], last = lastFor(ex.n, d.editingId), sg = suggest(ex, last);
+      const typed = cur.map(v => v && num(v.w)).find(x => x > 0), w = typed || (sg ? sg.w : 0) || (last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0);
+      if (!(w > 0)) { toast(T('Escribe primero el peso de trabajo en la serie 1')); return; }
+      const xi = exInfo(ex.n), ws = warmupSets(w, !!(xi && xi.eq === 'bb'));
+      if (!ws.length) { toast(T('Con ese peso no hace falta calentamiento aparte')); return; }
+      d.vals[ex.n] = ws.map(z => ({ w: fmtIn(z.w), r: String(z.r), k: 'w' })).concat(Array.from({ length: rows }, (_, j) => cur[j] || null));
+      d.rows[ex.n] = rows + ws.length; save(); render(); toast(T('Añadidas {n} series de calentamiento', { n: ws.length })); break;
+    }
+    case 'plates': { const ex = ui.cur[+b.dataset.i]; if (!ex) return; ui.plates = ui.plates === ex.n ? null : ex.n; render(); break; }
+    case 'sharesess': { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) shareOut(shareText(s), T('Mi entreno')); break; }
+    case 'repeat': {
+      const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return;
+      if (S.draft && !S.draft.editingId && doneSets(S.draft) > 0) { ui.tab = 'entreno'; render(); toast(T('Termina o descarta antes la sesión en curso')); return; }
+      const extra = s.ex.map(e => { const x = exDefaults(e.n); x.s = Math.max(1, work(e.sets).length); delete x.alts; return x; });
+      S.draft = { day: 'LIBRE', dn: dayName(s.day, s), rid: null, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra, swap: {}, note: '', editingId: null };
+      ui.summary = null; ui.tab = 'entreno'; ui.sub = null; save(); render(); window.scrollTo(0, 0); toast(T('Sesión iniciada con los mismos ejercicios')); break;
+    }
+    case 'sess2routine': {
+      const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return;
+      const nm = dayName(s.day, s), ex = s.ex.map(e => { const x = exDefaults(e.n); x.s = Math.max(1, work(e.sets).length); return x; });
+      const r = addRoutine({ name: nm, order: ['D1'], days: { D1: { name: nm, ex } } }, false);
+      ui.redit = r.id; ui.rday = 'D1'; ui.rex = null; ui.savedAt = Date.now(); ui.tab = 'ajustes'; ui.sub = 'rutina'; flush(); render(); window.scrollTo(0, 0); toast(T('Rutina creada a partir de la sesión')); break;
+    }
+    case 'calm': ui.calM = b.dataset.v; ui.hday = null; render(); break;
+    case 'calday': ui.hday = b.dataset.v && ui.hday !== b.dataset.v ? b.dataset.v : null; render(); break;
+    case 'csv': exportCsv(); break;
     case 'gorutinas': ui.tab = 'ajustes'; ui.sub = 'rutinas'; ui.confirm = null; render(); window.scrollTo(0, 0); break;
     case 'gonutri': ui.tab = 'ajustes'; ui.sub = 'nutri'; render(); window.scrollTo(0, 0); break;
     case 'sub': ui.sub = b.dataset.v; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); break;
@@ -339,12 +405,12 @@ async function act(b) {
         const last = lastFor(ex.n, d.editingId), w = num(v.w);
         const lastTop = last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0;
         let note = '';
-        if (tType(ex) === 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
+        if (tType(ex) === 'w' && v.k !== 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
         let runStart = i; while (runStart > 0 && ui.cur[runStart - 1].ss && ex.ss) runStart--;
         const next = ui.cur[i + 1], pairFirst = !!(ex.ss && next && next.ss && (i - runStart) % 2 === 0);
         save(); render();
         if (pairFirst) toast(T('Superserie: pasa a {n}', { n: exName(next.n) }));
-        else { if (ex.rest && !d.editingId) restFor(i); if (note) toast(note); }
+        else { if (ex.rest && !d.editingId) restFor(i, v.k === 'w' ? Math.min(60, ex.rest) : null); if (note) toast(note); }
         return;
       } else v.done = false;
       save(); render(); break;
@@ -353,6 +419,19 @@ async function act(b) {
     case 'delset': { const ex = ui.cur[+b.dataset.i], r = (d.rows[ex.n] || ex.s || 1) - 1; if (r < 1) return; d.rows[ex.n] = r; if (d.vals[ex.n]) d.vals[ex.n].length = Math.min(d.vals[ex.n].length, r); save(); render(); break; }
     case 'rest': restFor(+b.dataset.i); break;
     case 'swap': openPicker('swap', { i: +b.dataset.i }); break;
+    case 'vidplay': {
+      const id = ytId(b.dataset.v); if (!id) return;
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.title = T('Vídeo');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'vframe';
+      b.replaceWith(f); break;
+    }
+    case 'vidsave': {
+      const inp = b.closest('.vsave') && b.closest('.vsave').querySelector('input'), id = ytId(inp && inp.value);
+      if (!id) { toast(T('Ese enlace no parece de YouTube')); if (inp) inp.focus(); return; }
+      S.videos[b.dataset.n] = id; save(); render(); if (ui.sheet) renderSheet(); toast(T('Vídeo guardado')); break;
+    }
+    case 'viddel': delete S.videos[b.dataset.n]; save(); render(); if (ui.sheet) renderSheet(); toast(T('Vídeo quitado')); break;
     case 'altpick': { const e = ui.cur[+b.dataset.i]; if (!e || !d) return; if (exList(d).some(x => x.n === b.dataset.n)) { toast(T('Ese ejercicio ya está en la sesión')); return; } doSwap(e.n, b.dataset.n, false); break; }
     case 'exmove': {
       if (!d) return; const list = exList(d).map(e => e.n), i = +b.dataset.i, j = i + (+b.dataset.v);

@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -76,7 +76,7 @@ const METRICS = [
 
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], metrics: [], routines: [], activeRoutine: null, customEx: [],
+    sessions: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -120,6 +120,7 @@ function migrate(s) {
   out.metrics = Array.isArray(out.metrics) ? out.metrics : [];
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
   out.dayTypes = out.dayTypes || {};
+  out.videos = cleanVideos(out.videos);
   if (out.draft && (!out.draft.vals || !out.draft.day)) out.draft = null;
   if (out.draft) {
     const d = out.draft, rk = o => { const r = {}; Object.keys(o || {}).forEach(k => { r[canon(k)] = o[k]; }); return r; };
@@ -309,17 +310,45 @@ function exType(name) {
 }
 function metric(t, s) { return t === 'w' && s.w > 0 ? s.w * (1 + s.r / 30) : s.r; }
 function setTxt(t, s) { return t === 'dist' ? fmt(s.r, 0) + ' min' + (s.w > 0 ? ' (' + fmt(s.w) + ' km)' : '') : t === 'time' ? fmt(s.r, 0) + ' s' : t === 'reps' ? fmt(s.r, 0) : s.w != null ? fmt(s.w) + '×' + fmt(s.r, 0) : fmt(s.r, 0) + ' reps'; }
-function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<span>' + esc(setTxt(t, z)) + '</span>').join('') + '</span>'; }
-function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return; e.sets.forEach(z => { if (z.w && z.r) v += z.w * z.r; }); }); return v; }
-function nSets(s) { return s.ex.reduce((a, e) => a + e.sets.length, 0); }
+function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<span' + (SET_KINDS[z.k] ? ' class="sk sk-' + z.k + '"' : '') + '>' + (SET_KINDS[z.k] ? '<i>' + kindLetter(z.k) + '</i>' : '') + esc(setTxt(t, z)) + '</span>').join('') + '</span>'; }
+/* Tipos de serie: calentamiento (no cuenta en récords, volumen ni series), al fallo y drop set. */
+const SET_KINDS = { w: ['Calentamiento', 'C'], f: ['Al fallo', 'F'], d: ['Drop set', 'D'] };
+const KIND_ORDER = ['', 'w', 'f', 'd'];
+function kindLetter(k) { return SET_KINDS[k] ? T(SET_KINDS[k][1]) : ''; }
+function work(sets) { return (sets || []).filter(z => z && z.k !== 'w'); }
+/* Series de aproximación hasta el peso de trabajo (aprox. 50, 70 y 85 %), redondeadas a 2,5 kg. */
+function warmupSets(w, bar) {
+  const out = [], min = bar ? 20 : 0;
+  [[0.5, 8], [0.7, 5], [0.85, 3]].forEach(([p, r]) => { const x = Math.max(min, Math.round(w * p / 2.5) * 2.5); if (x > 0 && x < w && !out.some(o => o.w === x)) out.push({ w: x, r }); });
+  if (bar && w > 30 && !out.some(o => o.w === 20)) out.unshift({ w: 20, r: 10 });
+  return out.slice(-3);
+}
+/* Discos por lado para un peso total con barra. */
+function plateSplit(total, bar) {
+  let side = (total - bar) / 2; const out = [];
+  if (!(side > 0)) return null;
+  [25, 20, 15, 10, 5, 2.5, 1.25].forEach(p => { const n = Math.floor(side / p + 1e-9); if (n > 0) { out.push(n + ' × ' + fmt(p, 2)); side -= n * p; } });
+  return { out, rest: side > 0.01 ? side * 2 : 0 };
+}
+/* Texto para compartir una sesión con amigos. */
+function shareText(s) {
+  const dn = s.day === 'LIBRE' && !s.dn ? T('una sesión libre') : dayName(s.day, s);
+  const lines = [(S.profile.name ? T('{n} ha completado {d}', { n: S.profile.name, d: dn }) : T('He completado {d}', { d: dn })) + ' (' + flong(s.date) + ')'];
+  const parts = [plural(nSets(s), 'serie', 'series')]; if (s.dur) parts.push(s.dur + ' min'); const v = vol(s); if (v) parts.push(fmt(v, 0) + ' kg ' + T('levantados'));
+  lines.push(parts.join(', '));
+  s.ex.forEach(e => { const t = exType(e.n), ws = work(e.sets); if (ws.length) lines.push('- ' + exName(e.n) + ': ' + ws.map(z => setTxt(t, z)).join(', ')); });
+  return lines.join('\n');
+}
+function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return; work(e.sets).forEach(z => { if (z.w && z.r) v += z.w * z.r; }); }); return v; }
+function nSets(s) { return s.ex.reduce((a, e) => a + work(e.sets).length, 0); }
 function lastFor(name, exclude) {
   const s = sortedSessions();
-  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude) continue; const e = s[i].ex.find(x => x.n === name); if (e && e.sets.length) return { date: s[i].date, sets: e.sets }; }
+  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
   return null;
 }
 function bestFor(name, exclude) {
   const t = exType(name); let b = null;
-  S.sessions.forEach(s => { if (s.id === exclude) return; s.ex.forEach(e => { if (e.n !== name) return; e.sets.forEach(z => { const m = metric(t, z); if (m != null && (b == null || m > b)) b = m; }); }); });
+  S.sessions.forEach(s => { if (s.id === exclude) return; s.ex.forEach(e => { if (e.n !== name) return; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (b == null || m > b)) b = m; }); }); });
   return b;
 }
 function sessionsOf(R) { return sortedSessions().filter(x => x.rid ? x.rid === R.id : R.legacy && R.order.includes(x.day)); }
@@ -350,6 +379,7 @@ function loadStep(top) {
 }
 function suggest(e, last) {
   if (!last || tType(e) !== 'w' || !e.hi) return null;
+  last = { date: last.date, sets: work(last.sets) };
   const ws = last.sets.filter(z => z.w != null && z.w > 0); if (!ws.length) return null;
   const top = Math.max(...ws.map(z => z.w));
   const need = Math.max(1, e.s || 1);
@@ -417,7 +447,7 @@ function streak() {
 }
 function muscleSets(from, to) {
   const m = {};
-  S.sessions.forEach(s => { if (s.date < from || s.date > to) return; s.ex.forEach(e => { const g = groupOf(e.n); m[g] = (m[g] || 0) + e.sets.length; }); });
+  S.sessions.forEach(s => { if (s.date < from || s.date > to) return; s.ex.forEach(e => { const g = groupOf(e.n); m[g] = (m[g] || 0) + work(e.sets).length; }); });
   return m;
 }
 /* Series semanales que planifica una rutina por grupo muscular, según las sesiones por semana. */
@@ -445,7 +475,7 @@ function prEvents() {
   const best = {}, out = [];
   sortedSessions().forEach(s => s.ex.forEach(e => {
     const t = exType(e.n); let cur = null, cs = null;
-    e.sets.forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } });
+    work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } });
     if (cur == null) return;
     if (best[e.n] != null && cur > best[e.n] + 1e-9) out.push({ n: e.n, date: s.date, txt: setTxt(t, cs) + (t === 'w' && cs.w ? ', ' + T('1RM est.') + ' ' + fmt(cur) + ' kg' : '') });
     if (best[e.n] == null || cur > best[e.n]) best[e.n] = cur;
@@ -456,7 +486,7 @@ function bestList() {
   const m = {};
   sortedSessions().forEach(s => s.ex.forEach(e => {
     const t = exType(e.n);
-    e.sets.forEach(z => { const v = metric(t, z); if (v != null && (!m[e.n] || v > m[e.n].v)) m[e.n] = { n: e.n, v, date: s.date, z, t }; });
+    work(e.sets).forEach(z => { const v = metric(t, z); if (v != null && (!m[e.n] || v > m[e.n].v)) m[e.n] = { n: e.n, v, date: s.date, z, t }; });
   }));
   return Object.values(m);
 }
@@ -504,15 +534,34 @@ function cleanRoutine(r) {
   });
   return out.order.length ? out : null;
 }
-function routinePayload(r) { return { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; }
+function routinePayload(r) {
+  const videos = {}; r.order.forEach(k => r.days[k].ex.forEach(e => [e.n].concat(e.alts || []).forEach(n => { if (S.videos[n]) videos[n] = S.videos[n]; })));
+  const o = { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; if (Object.keys(videos).length) o.videos = videos; return o;
+}
 function shareCode(r) { return b64e(routinePayload(r)); }
 function shareLink(r) { return location.href.split('#')[0] + '#r=' + shareCode(r); }
+/* ---------- vídeos ---------- */
+/* Id de YouTube a partir de un enlace (watch, youtu.be, shorts, embed) o del id suelto. */
+function ytId(u) {
+  u = String(u || '').trim();
+  const m = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || u.match(/^([A-Za-z0-9_-]{11})$/);
+  return m ? m[1] : null;
+}
+function cleanVideos(o) { const r = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 600).forEach(k => { const id = ytId(o[k]); if (id) r[canon(String(k).slice(0, 120))] = id; }); return r; }
+/* Añade vídeos recibidos sin pisar los que ya tengas elegidos. */
+function mergeVideos(o) { const v = cleanVideos(o); let n = 0; Object.keys(v).forEach(k => { if (!S.videos[k]) { S.videos[k] = v[k]; n++; } }); return n; }
+function videoSearchUrl(n) {
+  const q = LANG === 'en' ? exName(n) + ' exercise proper form' : exName(n) + ' ejercicio técnica correcta';
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+}
 function parseShared(txt) {
   let t = String(txt || '').trim(); if (!t) throw new Error(T('Pega un código o un enlace'));
   const m = t.match(/#r=([A-Za-z0-9_-]+)/); if (m) t = m[1];
   let o; try { o = t[0] === '{' ? JSON.parse(t) : b64d(t); } catch (e) { throw new Error(T('El código no es válido')); }
+  const vids = o && o.videos;
   if (o && o.routine) o = o.routine;
-  const r = cleanRoutine(o); if (!r) throw new Error(T('No he encontrado ninguna rutina en ese código'));
+  const r = cleanRoutine(o);
+  if (r && vids) mergeVideos(vids); if (!r) throw new Error(T('No he encontrado ninguna rutina en ese código'));
   return r;
 }
 

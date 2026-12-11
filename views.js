@@ -39,6 +39,7 @@ function macroTiles(tg) {
 
 /* ---------- barra de sesión en curso (visible fuera de la pestaña Entreno) ---------- */
 function renderLive() {
+  if (typeof keepAwake === 'function') keepAwake();
   const el = $('#livebar'), d = S.draft;
   const show = !!d && !d.editingId && ui.tab !== 'entreno' && !document.body.classList.contains('onb');
   el.hidden = !show; document.body.classList.toggle('has-live', show);
@@ -57,7 +58,7 @@ function vHoy() {
     const m = ui.summary;
     h += '<section class="card ok"><div class="eyebrow">' + T('Sesión guardada') + '</div><h2>' + esc(m.name) + '</h2><div class="stats">' + stat(m.sets, T('series')) + stat(fmt(m.vol, 0) + ' kg', T('volumen')) + stat(m.dur ? m.dur + ' min' : '—', T('duración')) + '</div>';
     if (m.prs.length) h += '<ul class="prs">' + m.prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span></li>').join('') + '</ul>';
-    h += '<div><button class="btn ghost small" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
+    h += '<div class="row">' + (m.id ? '<button class="btn small" data-act="sharesess" data-id="' + esc(m.id) + '">' + T('Compartir con amigos') + '</button>' : '') + '<button class="btn ghost small" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
   }
   if (needsBackup()) {
     h += '<section class="card warn"><p><b>' + T('Haz una copia de seguridad.') + '</b> ' + T('Tus datos solo están en este teléfono.') + ' ' + (S.settings.lastExport ? T('La última es de hace {n} días.', { n: daysBetween(S.settings.lastExport.slice(0, 10), t) }) : T('Aún no has hecho ninguna.')) + '</p><div><button class="btn small" data-act="export">' + T('Exportar copia') + '</button></div></section>';
@@ -116,7 +117,7 @@ function vEntreno() {
   }
   const list = exList(d); ui.cur = list;
   const done = doneSets(d), plan = plannedSets(d, list), cur = currentEx(d, list), paused = !!d.pausedAt;
-  const title = d.day === 'LIBRE' ? T('Sesión libre') : d.day + '  ' + dayName(d.day);
+  const title = d.dn || (d.day === 'LIBRE' ? T('Sesión libre') : d.day + '  ' + dayName(d.day));
   let h;
   if (d.editingId) {
     h = '<section class="card live-edit"><div class="eyebrow">' + T('Editando sesión guardada') + '</div><h2>' + esc(title) + '</h2><label class="fld" for="sdate">' + T('Fecha') + '<input type="date" id="sdate" value="' + esc(d.date) + '"></label></section>';
@@ -159,25 +160,41 @@ function exCard(e, i, d, isCur, n) {
   if (ui.guide === 'c:' + e.n && info) h += guideHtml(info);
   h += '<div class="sets">';
   for (let j = 0; j < rows; j++) {
-    const v = vals[j] || {}, ls = last && last.sets[j];
+    const v = vals[j] || {}; let wb = 0; for (let q = 0; q < j; q++) if (vals[q] && vals[q].k === 'w') wb++;
+    const ls = v.k === 'w' ? null : last && last.sets[j - wb];
     const phW = sg && sg.kind === 'up' ? sg.w : ls && ls.w != null ? ls.w : sg ? sg.w : null;
     const phR = ls ? ls.r : '';
-    h += '<div class="set' + (t !== 'w' && t !== 'dist' ? ' nw' : '') + (v.done ? ' done' : '') + '"><span class="sn">' + (j + 1) + '</span>';
+    h += '<div class="set' + (t !== 'w' && t !== 'dist' ? ' nw' : '') + (v.done ? ' done' : '') + '"><button class="sn' + (v.k ? ' k-' + v.k : '') + '" data-act="setkind" data-i="' + i + '" data-j="' + j + '" aria-label="' + T('Serie {n}', { n: j + 1 }) + ': ' + (SET_KINDS[v.k] ? T(SET_KINDS[v.k][0]) : T('normal')) + '. ' + T('Toca para cambiar el tipo') + '">' + (v.k ? kindLetter(v.k) : j + 1 - wb) + '</button>';
     if (t === 'dist') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Kilómetros (opcional), serie {n}', { n: j + 1 }) + '" placeholder="' + (ls && ls.w != null ? fmtIn(ls.w) : '') + '" value="' + esc(v.w ?? '') + '"><em>km</em></div>';
     if (t === 'w') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Peso, serie {n}', { n: j + 1 }) + '" placeholder="' + fmtIn(phW) + '" value="' + esc(v.w ?? '') + '"><em>kg</em></div>';
     h += '<div class="unit"><input id="r-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="r" inputmode="numeric" autocomplete="off" aria-label="' + (t === 'time' ? T('Segundos, serie {n}', { n: j + 1 }) : t === 'dist' ? T('Minutos, serie {n}', { n: j + 1 }) : T('Repeticiones, serie {n}', { n: j + 1 })) + '" placeholder="' + esc(phR) + '" value="' + esc(v.r ?? '') + '"><em>' + (t === 'time' ? 's' : t === 'dist' ? 'min' : 'reps') + '</em></div>';
     h += '<button class="check" data-act="check" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + !!v.done + '" aria-label="' + T('Serie {n} hecha', { n: j + 1 }) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>';
   }
-  h += '</div><div class="exfoot"><button class="link" data-act="addset" data-i="' + i + '">+ ' + T('Serie') + '</button>' + (rows > 1 ? '<button class="link" data-act="delset" data-i="' + i + '">− ' + T('Serie') + '</button>' : '') + (e.rest ? '<button class="link" data-act="rest" data-i="' + i + '">' + T('Descanso') + ' ' + mmss(e.rest) + '</button>' : '') +
-    '<span class="sp"></span><button class="link" data-act="swap" data-i="' + i + '">' + T('Cambiar') + '</button>' + (info && !info.custom ? '<button class="link" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
+  const x = exInfo(e.n), barbell = !!(x && x.eq === 'bb');
+  if (t === 'w' && ui.plates === e.n) {
+    const cj = vals.findIndex((v, j) => j < rows && !(v && v.done)), jj = cj < 0 ? 0 : cj, el = vals[jj] || {};
+    const w = num(el.w) || (sg ? sg.w : null) || (last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0), ps = w ? plateSplit(w, 20) : null;
+    h += '<div class="line plates">' + (ps ? T('{w} kg con barra de 20: por lado {p}', { w: fmt(w), p: '<b>' + (ps.out.join(' + ') || '—') + '</b>' }) + (ps.rest ? ' ' + T('(faltan {v} kg)', { v: fmt(ps.rest, 2) }) : '') : T('Escribe el peso de la serie para ver los discos.')) + '</div>';
+  }
+  h += '</div><div class="exfoot"><button class="link" data-act="addset" data-i="' + i + '">+ ' + T('Serie') + '</button>' + (rows > 1 ? '<button class="link" data-act="delset" data-i="' + i + '">− ' + T('Serie') + '</button>' : '') + (t === 'w' && !d.editingId && !vals.some(v => v && v.k === 'w') && !vals.some(v => v && v.done) ? '<button class="link" data-act="warmup" data-i="' + i + '">+ ' + T('Calentamiento') + '</button>' : '') + (t === 'w' && barbell ? '<button class="link" data-act="plates" data-i="' + i + '" aria-expanded="' + (ui.plates === e.n) + '">' + T('Discos') + '</button>' : '') + (e.rest ? '<button class="link" data-act="rest" data-i="' + i + '">' + T('Descanso') + ' ' + mmss(e.rest) + '</button>' : '') +
+    '<span class="sp"></span><button class="link" data-act="swap" data-i="' + i + '">' + T('Cambiar') + '</button>' + (info ? '<button class="link" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
     '<button class="link danger-t" data-act="exskip" data-i="' + i + '">' + (ui.confirm === 'xs:' + e.n ? T('Sí, quitar') : T('Quitar')) + '</button></div></article>';
   return h;
 }
+function videoHtml(n) {
+  const v = S.videos[n];
+  let h = '<div class="vid">';
+  if (v) h += '<button class="vthumb" data-act="vidplay" data-v="' + esc(v) + '" aria-label="' + T('Reproducir vídeo de {n}', { n: esc(exName(n)) }) + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v) + '/hqdefault.jpg"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>';
+  h += '<div class="vacts"><a class="btn ghost small" href="' + esc(videoSearchUrl(n)) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15l5-3-5-3z"/><rect x="2.5" y="5" width="19" height="14" rx="4"/></svg>' + (v ? T('Ver más vídeos') : T('Ver vídeos en YouTube')) + '</a>' + (v ? '<button class="link danger-t" data-act="viddel" data-n="' + esc(n) + '">' + T('Quitar vídeo') + '</button>' : '') + '</div>';
+  if (!v) h += '<details class="vsave"><summary>' + T('Guardar un vídeo aquí') + '</summary><p class="small muted">' + T('Busca uno que te guste, copia el enlace y pégalo. Se verá aquí sin salir de la app, y si compartes la rutina, tus amigos también lo verán.') + '</p><div class="row"><input type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="' + T('Enlace del vídeo') + '"><button class="btn small" data-act="vidsave" data-n="' + esc(n) + '">' + T('Guardar') + '</button></div></details>';
+  return h + '</div>';
+}
 function guideHtml(x) {
+  if (x.custom || !x.guide) return '<div class="guide"><p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' + videoHtml(x.id) + '</div>';
   const g = x.guide[LANG] || x.guide.es;
   const mus = x.m.map(mLabel).join(', ') + (x.s.length ? '. ' + T('También') + ': ' + x.s.map(mLabel).join(', ') : '');
   return '<div class="guide"><div class="gmeta"><span class="chip ss">' + esc(L(PATTERNS[x.p])) + '</span><span class="chip">' + esc(L(EQUIP[x.eq])) + '</span></div><p class="small muted">' + esc(mus) + '</p>' +
-    '<dl><dt>' + T('Posición inicial') + '</dt><dd>' + esc(g.setup) + '</dd><dt>' + T('Ejecución') + '</dt><dd>' + esc(g.exec) + '</dd><dt>' + T('Claves') + '</dt><dd>' + esc(g.cues) + '</dd><dt>' + T('Errores frecuentes') + '</dt><dd>' + esc(g.errors) + '</dd></dl></div>';
+    '<dl><dt>' + T('Posición inicial') + '</dt><dd>' + esc(g.setup) + '</dd><dt>' + T('Ejecución') + '</dt><dd>' + esc(g.exec) + '</dd><dt>' + T('Claves') + '</dt><dd>' + esc(g.cues) + '</dd><dt>' + T('Errores frecuentes') + '</dt><dd>' + esc(g.errors) + '</dd></dl>' + videoHtml(x.id) + '</div>';
 }
 
 /* ---------- Progreso ---------- */
@@ -258,21 +275,37 @@ function progRecords() {
 }
 
 /* ---------- Historial ---------- */
+function calendarHtml(all) {
+  const t = today(), ym = ui.calM || t.slice(0, 7), [y, mo] = ym.split('-').map(Number), first = new Date(y, mo - 1, 1), days = new Date(y, mo, 0).getDate();
+  const byDate = {}; all.forEach(x => { (byDate[x.date] = byDate[x.date] || []).push(x); });
+  const pad = (first.getDay() + 6) % 7, monthSess = all.filter(x => x.date.slice(0, 7) === ym);
+  const label = first.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }), prev = new Date(y, mo - 2, 1), next = new Date(y, mo, 1);
+  const k = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+  let h = '<section class="card cal"><div class="row between calh"><button class="link" data-act="calm" data-v="' + k(prev) + '" aria-label="' + T('Mes anterior') + '">‹</button><b>' + esc(label) + '</b><button class="link" data-act="calm" data-v="' + k(next) + '"' + (k(next) > t.slice(0, 7) ? ' disabled' : '') + ' aria-label="' + T('Mes siguiente') + '">›</button></div>';
+  h += '<div class="calg" role="grid">' + DAYN().map(n => '<span class="cdn">' + n + '</span>').join('') + '<span></span>'.repeat(pad);
+  for (let d = 1; d <= days; d++) {
+    const ds = ym + '-' + String(d).padStart(2, '0'), ss = byDate[ds] || [], c = ss.length ? (ss.every(x => x.cardio) ? ' cardio' : ' tr') : '';
+    h += ss.length ? '<button class="cd' + c + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + plural(ss.length, 'sesión', 'sesiones') + '">' + d + '</button>' : '<span class="cd' + (ds === t ? ' today' : '') + '">' + d + '</span>';
+  }
+  const sk = streak();
+  h += '</div><div class="calf small muted"><span>' + plural(monthSess.length, 'sesión este mes', 'sesiones este mes') + '</span>' + (sk > 0 ? '<span>' + T('Racha') + ': ' + plural(sk, 'semana', 'semanas') + '</span>' : '') + '</div></section>';
+  return h;
+}
 function vHist() {
   const all = sortedSessions().reverse();
   if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>'; return; }
-  const q = norm(ui.hq), s = q ? all.filter(x => norm(dayName(x.day, x)).includes(q) || x.ex.some(e => norm(exName(e.n)).includes(q) || norm(e.n).includes(q)) || norm(x.note).includes(q)) : all;
-  let h = '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
+  const q = norm(ui.hq), byDay = ui.hday ? all.filter(x => x.date === ui.hday) : all, s = q ? byDay.filter(x => norm(dayName(x.day, x)).includes(q) || x.ex.some(e => norm(exName(e.n)).includes(q) || norm(e.n).includes(q)) || norm(x.note).includes(q)) : byDay;
+  let h = calendarHtml(all) + (ui.hday ? '<div class="row between"><b>' + esc(flong(ui.hday)) + '</b><button class="link" data-act="calday" data-v="">' + T('Ver todas') + '</button></div>' : '') + '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
   if (!s.length) h += '<p class="empty">' + T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) + '</p>';
   const mo = x => parseD(x.date).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
   s.forEach(x => {
     const m = mo(x);
     if (m !== curM) { curM = m; const cnt = s.filter(y => mo(y) === m).length; h += '<div class="row between month"><span class="eyebrow">' + esc(m) + '</span><span class="small muted">' + plural(cnt, 'sesión', 'sesiones') + '</span></div>'; }
-    h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q ? ' open' : '') + '><summary><span class="d' + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
+    h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q || ui.hday ? ' open' : '') + '><summary><span class="d' + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
     x.ex.forEach(e => { const t = exType(e.n); h += '<tr><td>' + esc(exName(e.n)) + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; });
     h += '</tbody></table></div>' + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '');
     h += ui.confirm === 's:' + x.id ? '<div class="row"><button class="btn danger small" data-act="dels" data-id="' + esc(x.id) + '">' + T('Confirmar borrado') + '</button><button class="btn ghost small" data-act="cancel">' + T('Cancelar') + '</button></div>'
-      : '<div class="row"><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="btn ghost small" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';
+      : '<div class="row"><button class="btn small" data-act="repeat" data-id="' + esc(x.id) + '">' + T('Repetir') + '</button><button class="btn ghost small" data-act="sharesess" data-id="' + esc(x.id) + '">' + T('Compartir') + '</button><button class="btn ghost small" data-act="sess2routine" data-id="' + esc(x.id) + '">' + T('Guardar como rutina') + '</button><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="link danger-t" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';
     h += '</div></details>';
   });
   view.innerHTML = h;

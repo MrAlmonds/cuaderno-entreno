@@ -131,7 +131,7 @@ function sheetCreate() {
 function sheetView() {
   const sh = ui.sheet, x = exInfo(sh.view); if (!x) return '';
   const pickLabel = sh.mode === 'browse' ? '' : sh.mode === 'swap' || sh.mode === 'rswap' ? T('Elegir este') : T('Añadir');
-  return '<h3 class="gtitle">' + esc(exName(x.id)) + '</h3>' + (x.custom ? '<p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' : guideHtml(x)) +
+  return '<h3 class="gtitle">' + esc(exName(x.id)) + '</h3>' + (x.custom ? '<p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' + videoHtml(x.id) : guideHtml(x)) +
     '<div class="row">' + (pickLabel ? '<button class="btn" data-act="sheetpick" data-n="' + esc(x.id) + '">' + pickLabel + '</button>' : '') + '<button class="btn ghost" data-act="sheetunview">' + T('Volver a la lista') + '</button></div>';
 }
 function sheetSwapConfirm() {
@@ -166,6 +166,11 @@ function renderSheetList() {
   const sh = ui.sheet, from = swapFrom(), items = sheetItems();
   let h = '';
   const base = altBase();
+  if (!base && !sh.q && !sh.g && !sh.eq && (sh.mode === 'session' || sh.mode === 'day')) {
+    const seen = new Set(), rec = [];
+    sortedSessions().reverse().forEach(s => s.ex.forEach(e => { if (rec.length < 8 && !seen.has(e.n)) { seen.add(e.n); const x = exInfo(e.n); if (x) rec.push(x); } }));
+    if (rec.length) h += '<div class="eyebrow shsec">' + T('Recientes') + '</div>' + rec.map(itemHtml).join('') + '<div class="eyebrow shsec">' + T('Todo el catálogo') + '</div>';
+  }
   if (base && !sh.q && !sh.g && !sh.eq) {
     const mine = sh.mode === 'ralt' ? [] : (base.alts || []).map(exInfo).filter(Boolean);
     if (mine.length) h += '<div class="eyebrow shsec">' + T('Tus alternativas') + '</div>' + mine.map(itemHtml).join('');
