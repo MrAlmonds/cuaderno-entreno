@@ -127,7 +127,7 @@ function vEntreno() {
       '<button class="live-pause" data-act="pause" aria-pressed="' + paused + '">' + (paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' + T('Seguir') : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' + T('Pausar')) + '</button></div>' +
       '<div class="pbar"><i style="width:' + Math.min(100, plan ? done / plan * 100 : 0) + '%"></i></div>' +
       '<p class="live-now">' + (cur ? T('Ahora') + ': <b>' + esc(exName(cur.e.n)) + '</b>, ' + T('serie {j} de {n}', { j: cur.j + 1, n: cur.rows }) : plan ? '<b>' + T('Todas las series hechas.') + '</b> ' + T('Pulsa Terminar y guardar.') : T('Añade el primer ejercicio.')) + '</p></section>';
-    h += '<section class="card sessmeta"><h2>' + esc(title) + '</h2><label class="fld" for="sdate">' + T('Fecha') + '<input type="date" id="sdate" value="' + esc(d.date) + '"></label></section>';
+    h += '<section class="card sessmeta"><h2>' + esc(title) + '</h2><label class="fld" for="sdate"><span class="sr">' + T('Fecha') + '</span><input type="date" id="sdate" value="' + esc(d.date) + '"></label></section>';
   }
   list.forEach((e, i) => { h += exCard(e, i, d, cur && cur.i === i && !d.editingId, list.length); });
   if (!list.length) h += '<p class="empty">' + T('Aún no hay ejercicios. Añade el primero.') + '</p>';
@@ -176,9 +176,9 @@ function exCard(e, i, d, isCur, n) {
     const w = num(el.w) || (sg ? sg.w : null) || (last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0), ps = w ? plateSplit(w, 20) : null;
     h += '<div class="line plates">' + (ps ? T('{w} kg con barra de 20: por lado {p}', { w: fmt(w), p: '<b>' + (ps.out.join(' + ') || '—') + '</b>' }) + (ps.rest ? ' ' + T('(faltan {v} kg)', { v: fmt(ps.rest, 2) }) : '') : T('Escribe el peso de la serie para ver los discos.')) + '</div>';
   }
-  h += '</div><div class="exfoot"><button class="link" data-act="addset" data-i="' + i + '">+ ' + T('Serie') + '</button>' + (rows > 1 ? '<button class="link" data-act="delset" data-i="' + i + '">− ' + T('Serie') + '</button>' : '') + (t === 'w' && !d.editingId && !vals.some(v => v && v.k === 'w') && !vals.some(v => v && v.done) ? '<button class="link" data-act="warmup" data-i="' + i + '">+ ' + T('Calentamiento') + '</button>' : '') + (t === 'w' && barbell ? '<button class="link" data-act="plates" data-i="' + i + '" aria-expanded="' + (ui.plates === e.n) + '">' + T('Discos') + '</button>' : '') + (e.rest ? '<button class="link" data-act="rest" data-i="' + i + '">' + T('Descanso') + ' ' + mmss(e.rest) + '</button>' : '') +
-    '<span class="sp"></span><button class="link" data-act="swap" data-i="' + i + '">' + T('Cambiar') + '</button>' + (info ? '<button class="link" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
-    '<button class="link danger-t" data-act="exskip" data-i="' + i + '">' + (ui.confirm === 'xs:' + e.n ? T('Sí, quitar') : T('Quitar')) + '</button></div></article>';
+  h += '</div><div class="exfoot"><div class="tools"><button class="link" data-act="addset" data-i="' + i + '">+ ' + T('Serie') + '</button>' + (rows > 1 ? '<button class="link" data-act="delset" data-i="' + i + '">− ' + T('Serie') + '</button>' : '') + (t === 'w' && !d.editingId && !vals.some(v => v && v.k === 'w') && !vals.some(v => v && v.done) ? '<button class="link" data-act="warmup" data-i="' + i + '">+ ' + T('Calentamiento') + '</button>' : '') + (t === 'w' && barbell ? '<button class="link" data-act="plates" data-i="' + i + '" aria-expanded="' + (ui.plates === e.n) + '">' + T('Discos') + '</button>' : '') + '</div><div class="row2">' + (e.rest ? '<button class="link sec" data-act="rest" data-i="' + i + '">' + T('Descanso') + ' ' + mmss(e.rest) + '</button>' : '') +
+    '<span class="sp"></span><button class="link sec" data-act="swap" data-i="' + i + '">' + T('Cambiar') + '</button>' + (info ? '<button class="link sec" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
+    '<button class="link sec danger-t" data-act="exskip" data-i="' + i + '">' + (ui.confirm === 'xs:' + e.n ? T('Sí, quitar') : T('Quitar')) + '</button></div></div></article>';
   return h;
 }
 function videoHtml(n) {

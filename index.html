@@ -469,6 +469,31 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 .calg .cd.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .calg .cd.sel{outline:3px solid var(--accent-soft);outline-offset:1px}
 .calf{display:flex;justify-content:space-between;gap:8px}
+/* ---- jerarquía del entreno v3.3.1 ---- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sessmeta{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px}
+.sessmeta h2{font-size:19px;line-height:1.1}
+.sessmeta .fld{flex:none;margin:0}
+.sessmeta input[type=date]{min-height:44px;width:auto;padding:6px 10px;font-size:14px;background:var(--surface-2)}
+.ex{box-shadow:none}
+.ex.cur{box-shadow:0 0 0 2px var(--accent-soft),var(--sh)}
+.ex:not(.cur):not(.alldone) header h3{font-size:15px}
+.ex.cur header h3{font-size:19px;letter-spacing:-.005em}
+.ex.alldone header h3{color:var(--muted);font-weight:600}
+.ex .target{font-weight:500}
+.ex header .mv{gap:2px;margin-left:0}
+.mv button{background:none;color:var(--muted);width:32px;height:26px;border-radius:8px}
+.mv button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.exfoot{border-top:0;padding-top:0;flex-direction:column;align-items:stretch;gap:2px}
+.exfoot .tools{display:flex;flex-wrap:wrap;gap:6px}
+.exfoot .tools .link{background:var(--accent-soft);border-radius:99px;padding:0 12px;min-height:40px;font-size:13.5px}
+.exfoot .tools .link[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+.exfoot>.link.sec,.exfoot>.sp{display:none}
+.exfoot .sec{color:var(--muted);font-weight:600;font-size:13px}
+.exfoot .sec.danger-t{color:var(--bad);font-weight:600}
+.exfoot .row2{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:6px}
+.exfoot .row2 .sp{flex:1;display:block}
+.exfoot .row2 .link.sec{display:inline-flex}
 </style>
 </head>
 <body>
