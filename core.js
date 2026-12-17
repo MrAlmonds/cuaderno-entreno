@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.4.1';
+const APP_VERSION = '3.5.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -181,7 +181,7 @@ function flush() {
 }
 function saveIdx() { Store.wr('profiles', 'cuaderno_profiles', clone(P)); }
 
-const ui = { tab: 'hoy', sub: null, prog: 'fuerza', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, wake: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
+const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, wake: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -622,12 +622,12 @@ function barChart(data, o = {}) {
   const max = Math.max(1, ...data.map(d => d.y)), sc = niceScale(0, max);
   const bw = (W - L - R) / data.length, Y = v => T + (sc.hi - v) / (sc.hi - sc.lo) * (H - T - B);
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || '') + '">';
-  for (let v = 0; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v, 0) + '</text>'; }
+  for (let v = 0; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v, o.dec || 0) + '</text>'; }
   data.forEach((d, i) => {
     const x = L + i * bw + bw * 0.18, w = bw * 0.64, y = Y(d.y), h = Y(0) - y, cur = i === data.length - 1;
     if (d.y > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (cur ? 'var(--accent)' : 'var(--accent-soft)') + '" stroke="var(--accent)" stroke-width="' + (cur ? 0 : 1) + '"/>';
-    if (d.y > 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="' + FONT + '" font-weight="600">' + fmt(d.y, 0) + '</text>';
-    g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + esc(d.label) + '</text>';
+    if (d.y > 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="' + FONT + '" font-weight="600">' + fmt(d.y, o.dec || 0) + '</text>';
+    if (data.length <= 8 || (data.length - 1 - i) % 2 === 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + esc(d.label) + '</text>';
   });
   return g + '</svg>';
 }

@@ -392,6 +392,7 @@ async function act(b) {
     case 'daytype': S.dayTypes[today()] = b.dataset.v; save(); render(); break;
     case 'pper': ui.pper = b.dataset.v; render(); break;
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;
+    case 'pex': ui.progEx = b.dataset.v; ui.prog = 'fuerza'; render(); window.scrollTo(0, 0); break;
     case 'pmet': ui.pmet = b.dataset.v; render(); break;
     case 'theme': S.settings.theme = b.dataset.v; save(); render(); break;
     case 'guide': ui.guide = ui.guide === b.dataset.v ? null : b.dataset.v; render(); break;
