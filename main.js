@@ -128,6 +128,7 @@ function doImport(text) {
   try { const r = importData(JSON.parse(text)); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
   catch (e) { toast(e instanceof SyntaxError ? T('El texto no es un JSON válido') : e.message); }
 }
+function undoDraft(snap) { if (!S.draft) return; S.draft = JSON.parse(snap); ui.confirm = null; save(); render(); toast(T('Deshecho')); }
 function download(name, text) {
   const blob = new Blob([text], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -341,9 +342,13 @@ async function act(b) {
   switch (a) {
     case 'lang': setLanguage(b.dataset.v); break;
     case 'start': startDraft(b.dataset.day); break;
+    case 'pday': ui.pday = b.dataset.day; render(); break;
     case 'startfree': startDraft('LIBRE'); break;
     case 'go': ui.tab = b.dataset.tab; ui.sub = null; render(); window.scrollTo(0, 0); break;
     case 'dismiss': ui.summary = null; render(); break;
+    case 'hidebackup': S.settings.backupSnooze = addDays(today(), 3); flush(); render(); break;
+    case 'tipsdone': S.settings.tipsSeen = true; flush(); render(); break;
+    case 'nutri': ui.nutriOpen = !ui.nutriOpen; render(); break;
     case 'setkind': {
       const ex = ui.cur[+b.dataset.i], j = +b.dataset.j; if (!ex || !d) return;
       d.vals[ex.n] = d.vals[ex.n] || []; const v = d.vals[ex.n][j] = d.vals[ex.n][j] || {};
@@ -385,6 +390,7 @@ async function act(b) {
     case 'catalog': openPicker('browse'); break;
     case 'export': await exportData(); break;
     case 'daytype': S.dayTypes[today()] = b.dataset.v; save(); render(); break;
+    case 'pper': ui.pper = b.dataset.v; render(); break;
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;
     case 'pmet': ui.pmet = b.dataset.v; render(); break;
     case 'theme': S.settings.theme = b.dataset.v; save(); render(); break;
@@ -416,7 +422,11 @@ async function act(b) {
       save(); render(); break;
     }
     case 'addset': { const ex = ui.cur[+b.dataset.i]; d.rows[ex.n] = (d.rows[ex.n] || ex.s || 1) + 1; save(); render(); break; }
-    case 'delset': { const ex = ui.cur[+b.dataset.i], r = (d.rows[ex.n] || ex.s || 1) - 1; if (r < 1) return; d.rows[ex.n] = r; if (d.vals[ex.n]) d.vals[ex.n].length = Math.min(d.vals[ex.n].length, r); save(); render(); break; }
+    case 'delset': {
+      const ex = ui.cur[+b.dataset.i], r = (d.rows[ex.n] || ex.s || 1) - 1; if (r < 1) return;
+      const snap = JSON.stringify(d); d.rows[ex.n] = r; if (d.vals[ex.n]) d.vals[ex.n].length = Math.min(d.vals[ex.n].length, r); save(); render();
+      toast(T('Serie quitada'), { label: T('Deshacer'), fn: () => undoDraft(snap) }); break;
+    }
     case 'rest': restFor(+b.dataset.i); break;
     case 'swap': openPicker('swap', { i: +b.dataset.i }); break;
     case 'vidplay': {
@@ -440,11 +450,10 @@ async function act(b) {
     }
     case 'exskip': {
       const ex = ui.cur[+b.dataset.i]; if (!ex || !d) return;
-      const has = (d.vals[ex.n] || []).some(v => v && (v.done || v.w || v.r));
-      if (has && ui.confirm !== 'xs:' + ex.n) { ui.confirm = 'xs:' + ex.n; render(); toast(T('Toca «Sí, quitar» para borrar sus series de hoy')); break; }
+      const snap = JSON.stringify(d);
       d.skip = d.skip || {}; d.skip[ex.n] = true; delete d.vals[ex.n]; delete d.rows[ex.n]; d.extra = (d.extra || []).filter(x => x.n !== ex.n);
       const k = Object.keys(d.swap || {}).find(x => d.swap[x] === ex.n); if (k) { d.skip[k] = true; delete d.swap[k]; }
-      ui.confirm = null; save(); render(); toast(T('Quitado de la sesión de hoy. La rutina no cambia.')); break;
+      ui.confirm = null; save(); render(); toast(T('Quitado de la sesión de hoy. La rutina no cambia.'), { label: T('Deshacer'), fn: () => undoDraft(snap) }); break;
     }
     case 'pickex': openPicker('session'); break;
     case 'save': saveSession(); break;

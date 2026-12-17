@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.3.1';
+const APP_VERSION = '3.4.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -202,7 +202,11 @@ function flong(s) { return parseD(s).toLocaleDateString(LOC(), { weekday: 'long'
 function daysBetween(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
 function mmss(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = String(sec % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; }
 function hhmm(ts) { return new Date(ts).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3000); }
+function toast(msg, act) {
+  const t = $('#toast'); t.textContent = ''; const m = document.createElement('span'); m.textContent = msg; t.appendChild(m);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tundo'; b.textContent = act.label; b.addEventListener('click', () => { clearTimeout(toast.t); t.hidden = true; act.fn(); }); t.appendChild(b); }
+  t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), act ? 7000 : 3000);
+}
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function b64e(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function b64d(t) { t = String(t).trim().replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return JSON.parse(decodeURIComponent(escape(atob(t)))); }
@@ -603,13 +607,14 @@ function lineChart(series, o = {}) {
     const Pt = s.pts.map(p => [X(p.d), Y(p.y)]); if (!Pt.length) return;
     if (s.area && Pt.length > 1) g += '<path d="M' + Pt[0][0] + ' ' + (H - B) + ' L' + Pt.map(p => p.join(' ')).join(' L') + ' L' + Pt[Pt.length - 1][0] + ' ' + (H - B) + ' Z" fill="var(--accent-soft)" opacity=".75"/>';
     if (Pt.length > 1 && s.w !== 0) g += '<polyline points="' + Pt.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w ?? 2.25) + '" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
-    if (s.dots) Pt.forEach((p, i) => { const end = i === Pt.length - 1; g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (end ? 5 : 3) + '" fill="' + (end ? s.color : 'var(--surface)') + '" stroke="' + s.color + '" stroke-width="2"/>'; });
+    if (s.dots) Pt.forEach((p, i) => { const end = i === Pt.length - 1, pr = s.pts[i].pr && !end; g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (end ? 5 : pr ? 4.5 : 3) + '" fill="' + (end ? s.color : pr ? 'var(--warn)' : 'var(--surface)') + '" stroke="' + (pr ? 'var(--warn)' : s.color) + '" stroke-width="2"/>'; });
   });
   const main = series[0], lp = main.pts[main.pts.length - 1];
   if (lp) { const px = X(lp.d), py = Y(lp.y); g += '<text x="' + Math.min(px, W - R) + '" y="' + Math.max(12, py - 11) + '" text-anchor="' + (main.pts.length > 1 ? 'end' : 'middle') + '" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="' + FONT + '">' + fmt(lp.y) + '</text>'; }
   const f = all.reduce((a, p) => p.d < a ? p.d : a, all[0].d), l = all.reduce((a, p) => p.d > a ? p.d : a, all[0].d);
   g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(f) + '</text>';
   if (l !== f) g += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(l) + '</text>';
+  if (x1 - x0 >= 20 * 86400000) { const md = new Date((x0 + x1) / 2), mi = md.getFullYear() + '-' + String(md.getMonth() + 1).padStart(2, '0') + '-' + String(md.getDate()).padStart(2, '0'); g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(mi) + '</text>'; }
   return g + '</svg>';
 }
 function barChart(data, o = {}) {
