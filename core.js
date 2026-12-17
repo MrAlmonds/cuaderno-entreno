@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.4.1';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
