@@ -494,6 +494,32 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 .exfoot .row2{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:6px}
 .exfoot .row2 .sp{flex:1;display:block}
 .exfoot .row2 .link.sec{display:inline-flex}
+.toast{display:flex;align-items:center;gap:14px}
+.toast[hidden]{display:none}.toast{pointer-events:none}.toast .tundo{pointer-events:auto;flex:none;border:0;background:none;color:inherit;font:800 14px var(--f-body);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 4px}
+.strip{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));border-radius:16px;padding:6px 6px 6px 14px;font-size:13px;line-height:1.35}
+.strip span{flex:1;min-width:0}.strip .btn{flex:none;min-height:40px;padding:0 14px;width:auto}
+.strip .x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:50%}
+.strip .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tips ol{margin:0;padding:0;list-style:none;counter-reset:t;display:flex;flex-direction:column;gap:12px}
+.tips li{counter-increment:t;display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:start}
+.tips li::before{content:counter(t);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 14px var(--f-body)}
+.tips li b{font-size:14.5px}.tips li span{font-size:13px;color:var(--muted);line-height:1.4}
+.nutri-sum .nk{margin:2px 0 0;font-size:15px}.nutri-sum .nk b{font:700 22px var(--f-display);letter-spacing:.01em}
+.daychip small{font:500 12px var(--f-body);color:var(--muted)}
+.daychip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft)}
+.daychip.sel b{color:var(--accent)}
+.daychip.next:not(.sel){border-color:var(--line);background:var(--surface-2)}.daychip.next:not(.sel) b{color:var(--ink)}
+.prev h2{margin:2px 0 0;font-size:22px}
+.prev .pl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.prev .pl li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600}
+.prev .pl li:last-child{border-bottom:0}.prev .pl em{font:500 12.5px var(--f-body);color:var(--muted);white-space:nowrap}
+.plain{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;padding:4px 6px}
+.seg.small{margin:2px 0 4px}.seg.small button{min-height:38px;font-size:13px;padding:0 8px}
+.legend{display:flex;align-items:center;gap:8px;color:var(--muted);margin:0}
+.lg-pr{width:10px;height:10px;border-radius:50%;background:var(--warn);display:inline-block}
+.t .bestrow td{background:color-mix(in srgb,var(--warn-soft) 60%,transparent)}
+.t .bestrow td:first-child{border-radius:10px 0 0 10px}.t .bestrow td:last-child{border-radius:0 10px 10px 0}
+.t td .chip.pr{margin-left:6px;font-size:10.5px;vertical-align:1px}
 </style>
 </head>
 <body>

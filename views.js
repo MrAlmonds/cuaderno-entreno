@@ -60,8 +60,15 @@ function vHoy() {
     if (m.prs.length) h += '<ul class="prs">' + m.prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span></li>').join('') + '</ul>';
     h += '<div class="row">' + (m.id ? '<button class="btn small" data-act="sharesess" data-id="' + esc(m.id) + '">' + T('Compartir con amigos') + '</button>' : '') + '<button class="btn ghost small" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
   }
-  if (needsBackup()) {
-    h += '<section class="card warn"><p><b>' + T('Haz una copia de seguridad.') + '</b> ' + T('Tus datos solo están en este teléfono.') + ' ' + (S.settings.lastExport ? T('La última es de hace {n} días.', { n: daysBetween(S.settings.lastExport.slice(0, 10), t) }) : T('Aún no has hecho ninguna.')) + '</p><div><button class="btn small" data-act="export">' + T('Exportar copia') + '</button></div></section>';
+  if (needsBackup() && !(S.settings.backupSnooze && S.settings.backupSnooze > t)) {
+    h += '<div class="strip" role="status"><span><b>' + T('Copia de seguridad') + '</b> ' + (S.settings.lastExport ? T('La última es de hace {n} días.', { n: daysBetween(S.settings.lastExport.slice(0, 10), t) }) : T('Tus datos solo están en este teléfono.')) + '</span><button class="btn small" data-act="export">' + T('Exportar') + '</button><button class="x" data-act="hidebackup" aria-label="' + T('Ocultar tres días') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }
+  if (!S.settings.tipsSeen && S.sessions.length < 2 && !S.draft) {
+    h += '<section class="card tips"><div class="eyebrow">' + T('Cómo funciona') + '</div><ol>' +
+      '<li><b>' + T('Empieza y apunta') + '</b><span>' + T('Pulsa Empezar entreno. Escribe peso y repeticiones y marca el check de cada serie.') + '</span></li>' +
+      '<li><b>' + T('Toca el número de la serie') + '</b><span>' + T('Cambia entre normal, calentamiento, al fallo y drop set.') + '</span></li>' +
+      '<li><b>' + T('El descanso va solo') + '</b><span>' + T('Al marcar una serie arranca el temporizador. Al final, Terminar y guardar.') + '</span></li></ol>' +
+      '<button class="btn ghost small" data-act="tipsdone">' + T('Entendido') + '</button></section>';
   }
   if (S.draft) {
     const d = S.draft, list = exList(d), dn = doneSets(d), pl = plannedSets(d, list);
@@ -72,8 +79,10 @@ function vHoy() {
     const nx = nextDay(), D = R.days[nx];
     h += '<section class="card hero"><div class="row between"><div class="eyebrow">' + T('Siguiente sesión') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + '</p></div></div><button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button><div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
-  if (S.settings.nutrition) {
-    h += '<section class="card"><div class="eyebrow">' + esc(flong(t)) + '</div><div class="seg" role="radiogroup" aria-label="' + T('Tipo de día') + '">' +
+  if (S.settings.nutrition && !ui.nutriOpen) {
+    h += '<section class="card nutri-sum"><div class="row between"><div><div class="eyebrow">' + esc(flong(t)) + '</div><p class="nk"><b>' + fmt(tg.kcal, 0) + ' kcal</b> <span class="muted">' + esc(tLabel(type)) + '</span></p></div><button class="link" data-act="nutri" aria-expanded="false">' + T('Ver macros') + '</button></div></section>';
+  } else if (S.settings.nutrition) {
+    h += '<section class="card"><div class="row between"><div class="eyebrow">' + esc(flong(t)) + '</div><button class="link" data-act="nutri" aria-expanded="true">' + T('Ocultar') + '</button></div><div class="seg" role="radiogroup" aria-label="' + T('Tipo de día') + '">' +
       ['train', 'bike', 'rest'].map(k => '<button role="radio" aria-checked="' + (k === type) + '" data-act="daytype" data-v="' + k + '">' + esc(tLabel(k)) + '</button>').join('') +
       '</div><div class="kcal"><b>' + fmt(tg.kcal, 0) + '</b><span>' + T('kcal objetivo') + '</span></div><div class="macros">' + macroTiles(tg) + '</div><p class="muted small">' + T(TIPS[type]) + '</p></section>';
   } else {
@@ -108,11 +117,13 @@ function vEntreno() {
     let h = '<section class="card"><div class="row between"><div class="eyebrow">' + T('Elige el día') + '</div>' + (R.order.length ? '<button class="link" data-act="gorutinas">' + esc(R.name) + ' ›</button>' : '') + '</div>';
     if (!R.order.length) h += '<p>' + T('Todavía no tienes rutina. Elige una o entrena sin plan y añade los ejercicios sobre la marcha.') + '</p><div class="row"><button class="btn" data-act="gorutinas">' + T('Elegir rutina') + '</button></div>';
     else {
+      const sel = R.order.includes(ui.pday) ? ui.pday : nx, SD = R.days[sel];
       h += '<div class="daychips">';
-      R.order.forEach(k => { h += '<button class="daychip' + (k === nx ? ' next' : '') + '" data-act="start" data-day="' + esc(k) + '"><b>' + esc(k) + '</b><span>' + esc(R.days[k].name) + '</span>' + (isCardioDay(R.days[k]) ? '<i class="tag cardio">' + T('Cardio') + '</i>' : '') + (k === nx ? '<i class="tag">' + T('Toca') + '</i>' : '') + '</button>'; });
-      h += '</div><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p>';
+      R.order.forEach(k => { h += '<button class="daychip' + (k === sel ? ' sel' : '') + (k === nx ? ' next' : '') + '" data-act="pday" data-day="' + esc(k) + '" aria-pressed="' + (k === sel) + '"><b>' + esc(k) + '</b><span>' + esc(R.days[k].name) + '</span><small>' + plural(R.days[k].ex.length, 'ejercicio', 'ejercicios') + '</small>' + (isCardioDay(R.days[k]) ? '<i class="tag cardio">' + T('Cardio') + '</i>' : '') + (k === nx ? '<i class="tag">' + T('Toca') + '</i>' : '') + '</button>'; });
+      h += '</div></section><section class="card prev"><div class="row between"><div><div class="eyebrow">' + T('Vista previa') + '</div><h2>' + esc(sel) + ' ' + esc(SD.name) + '</h2></div></div><ol class="pl">' +
+        SD.ex.map(e => '<li><span>' + esc(exName(e.n)) + '</span><em>' + esc(targetTxt(e, e.s || 1)) + '</em></li>').join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p>';
     }
-    h += '</section><section class="card"><div class="eyebrow">' + T('Sin plan') + '</div><p>' + T('Entrena lo que quieras: añades los ejercicios sobre la marcha y todo queda en tu historial.') + '</p><div><button class="btn ghost" data-act="startfree">' + T('Empezar sesión libre') + '</button></div></section>';
+    h += '</section><div class="plain"><span>' + T('Entrena lo que quieras, sin plan, y todo queda en tu historial.') + '</span><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div>';
     view.innerHTML = h; return;
   }
   const list = exList(d); ui.cur = list;
@@ -162,8 +173,9 @@ function exCard(e, i, d, isCur, n) {
   for (let j = 0; j < rows; j++) {
     const v = vals[j] || {}; let wb = 0; for (let q = 0; q < j; q++) if (vals[q] && vals[q].k === 'w') wb++;
     const ls = v.k === 'w' ? null : last && last.sets[j - wb];
-    const phW = sg && sg.kind === 'up' ? sg.w : ls && ls.w != null ? ls.w : sg ? sg.w : null;
-    const phR = ls ? ls.r : '';
+    const pv = j > 0 && v.k !== 'w' ? vals[j - 1] : null, pvOk = pv && pv.k !== 'w' && pv.done;
+    const phW = sg && sg.kind === 'up' ? sg.w : ls && ls.w != null ? ls.w : pvOk && num(pv.w) ? num(pv.w) : sg ? sg.w : null;
+    const phR = ls ? ls.r : pvOk && num(pv.r) ? pv.r : '';
     h += '<div class="set' + (t !== 'w' && t !== 'dist' ? ' nw' : '') + (v.done ? ' done' : '') + '"><button class="sn' + (v.k ? ' k-' + v.k : '') + '" data-act="setkind" data-i="' + i + '" data-j="' + j + '" aria-label="' + T('Serie {n}', { n: j + 1 }) + ': ' + (SET_KINDS[v.k] ? T(SET_KINDS[v.k][0]) : T('normal')) + '. ' + T('Toca para cambiar el tipo') + '">' + (v.k ? kindLetter(v.k) : j + 1 - wb) + '</button>';
     if (t === 'dist') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Kilómetros (opcional), serie {n}', { n: j + 1 }) + '" placeholder="' + (ls && ls.w != null ? fmtIn(ls.w) : '') + '" value="' + esc(v.w ?? '') + '"><em>km</em></div>';
     if (t === 'w') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Peso, serie {n}', { n: j + 1 }) + '" placeholder="' + fmtIn(phW) + '" value="' + esc(v.w ?? '') + '"><em>kg</em></div>';
@@ -214,14 +226,19 @@ function progFuerza() {
   if (extra.length) { h += '<optgroup label="' + T('Fuera de la rutina') + '">'; extra.forEach(n => { h += '<option value="' + esc(n) + '"' + (n === ui.progEx ? ' selected' : '') + '>' + esc(exName(n)) + '</option>'; }); h += '</optgroup>'; }
   h += '</select></label>';
   const t = exType(ui.progEx), pts = [], rowsT = [];
-  sortedSessions().forEach(s => { const e = s.ex.find(x => x.n === ui.progEx); if (!e) return; let best = null, bs = null; e.sets.forEach(z => { const m = metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; } }); if (best != null) { pts.push({ d: s.date, y: best }); rowsT.push({ date: s.date, sets: e.sets, best: bs }); } });
+  sortedSessions().forEach(s => { const e = s.ex.find(x => x.n === ui.progEx); if (!e) return; let best = null, bs = null; e.sets.forEach(z => { const m = metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; } }); if (best != null) { pts.push({ d: s.date, y: best }); rowsT.push({ date: s.date, sets: e.sets, best: bs, y: best }); } });
+  let run = -Infinity; pts.forEach(p => { if (p.y > run) { p.pr = true; run = p.y; } });
+  const per = ui.pper || 'all', from = per === '1m' ? addDays(today(), -30) : per === '3m' ? addDays(today(), -91) : per === '6m' ? addDays(today(), -182) : '';
+  const allN = pts.length; if (from) { for (let q = pts.length - 1; q >= 0; q--) if (pts[q].d < from) { pts.splice(q, 1); rowsT.splice(q, 1); } }
+  h += '<div class="seg small" role="radiogroup" aria-label="' + T('Periodo') + '">' + [['1m', '1 mes'], ['3m', '3 meses'], ['6m', '6 meses'], ['all', 'Todo']].map(([k, l]) => '<button role="radio" aria-checked="' + (per === k) + '" data-act="pper" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
   const unit = t === 'w' ? 'kg' : t === 'time' ? 's' : t === 'dist' ? 'min' : 'reps';
-  if (!pts.length) { h += '<p class="empty">' + T('Todavía no hay series de este ejercicio.') + '</p></section>'; return h; }
+  if (!pts.length) { h += '<p class="empty">' + (allN ? T('No hay sesiones de este ejercicio en este periodo.') : T('Todavía no hay series de este ejercicio.')) + '</p></section>'; return h; }
   const first = pts[0].y, lastp = pts[pts.length - 1].y, max = Math.max(...pts.map(p => p.y));
-  h += '<div class="stats">' + stat(fmt(lastp) + ' ' + unit, t === 'w' ? T('1RM est. último') : T('Mejor serie, última')) + stat(fmt(max) + ' ' + unit, T('Mejor marca')) + stat((lastp >= first ? '+' : '') + fmt(first ? (lastp - first) / first * 100 : 0) + ' %', T('Desde el inicio')) + '</div>';
+  h += '<div class="stats">' + stat(fmt(lastp) + ' ' + unit, t === 'w' ? T('1RM est. último') : T('Mejor serie, última')) + stat(fmt(max) + ' ' + unit, T('Mejor marca')) + stat((lastp >= first ? '+' : '') + fmt(first ? (lastp - first) / first * 100 : 0) + ' %', per === 'all' ? T('Desde el inicio') : T('En el periodo')) + '</div>';
   h += '<div class="chart">' + lineChart([{ pts, color: 'var(--accent)', area: true, dots: true }], { label: T('Evolución de {n}', { n: exName(ui.progEx) }) }) + '</div>';
+  if (pts.some(p => p.pr)) h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + '</p>';
   if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
-  h += '<div class="tablewrap"><table class="t"><thead><tr><th>' + T('Fecha') + '</th><th style="text-align:right">' + T('Series') + '</th></tr></thead><tbody>' + rowsT.slice(-8).reverse().map(r => '<tr><td>' + fdate(r.date) + '</td><td class="m">' + setsHtml(t, r.sets) + '</td></tr>').join('') + '</tbody></table></div></section>';
+  h += '<div class="tablewrap"><table class="t"><thead><tr><th>' + T('Fecha') + '</th><th style="text-align:right">' + T('Series') + '</th></tr></thead><tbody>' + rowsT.slice(-8).reverse().map(r => '<tr' + (r.y === max ? ' class="bestrow"' : '') + '><td>' + fdate(r.date) + (r.y === max ? ' <span class="chip pr">' + T('Mejor') + '</span>' : '') + '</td><td class="m">' + setsHtml(t, r.sets) + '</td></tr>').join('') + '</tbody></table></div></section>';
   return h;
 }
 function progVolumen() {
