@@ -1,8 +1,8 @@
 /* Service worker: la app funciona sin conexión.
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
-const CACHE = 'cuaderno-v3.4.1';
-const ASSETS = ['./', './index.html', './i18n.js', './exercises.js', './core.js', './views.js', './settings.js', './flow.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/barlow-condensed-600.woff2', './fonts/barlow-condensed-700.woff2', './fonts/figtree-400-700.woff2'];
+const CACHE = 'cuaderno-v3.5.0';
+const ASSETS = ['./', './index.html', './i18n.js', './exercises.js', './core.js', './views.js', './progress.js', './settings.js', './flow.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/barlow-condensed-600.woff2', './fonts/barlow-condensed-700.woff2', './fonts/figtree-400-700.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -120,8 +120,7 @@ function vEntreno() {
       const sel = R.order.includes(ui.pday) ? ui.pday : nx, SD = R.days[sel];
       h += '<div class="daychips">';
       R.order.forEach(k => { h += '<button class="daychip' + (k === sel ? ' sel' : '') + (k === nx ? ' next' : '') + '" data-act="pday" data-day="' + esc(k) + '" aria-pressed="' + (k === sel) + '"><b>' + esc(k) + '</b><span>' + esc(R.days[k].name) + '</span><small>' + plural(R.days[k].ex.length, 'ejercicio', 'ejercicios') + '</small>' + (isCardioDay(R.days[k]) ? '<i class="tag cardio">' + T('Cardio') + '</i>' : '') + (k === nx ? '<i class="tag">' + T('Toca') + '</i>' : '') + '</button>'; });
-      h += '</div></section><section class="card prev"><div class="row between"><div><div class="eyebrow">' + T('Vista previa') + '</div><h2>' + esc(sel) + ' ' + esc(SD.name) + '</h2></div></div><ol class="pl">' +
-        SD.ex.map(e => '<li><span>' + esc(exName(e.n)) + '</span><em>' + esc(targetTxt(e, e.s || 1)) + '</em></li>').join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p>';
+      h += '</div></section>' + previewCard(R, sel, SD);
     }
     h += '</section><div class="plain"><span>' + T('Entrena lo que quieras, sin plan, y todo queda en tu historial.') + '</span><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div>';
     view.innerHTML = h; return;
@@ -148,6 +147,22 @@ function vEntreno() {
   if (ui.confirm === 'discard') h += '<div class="savebar"><button class="btn danger" data-act="discard-yes">' + (d.editingId ? T('Descartar cambios') : T('Borrar esta sesión')) + '</button><button class="btn ghost" data-act="cancel">' + T('Seguir') + '</button></div>';
   else h += '<div class="savebar"><button class="btn ghost" data-act="discard" style="flex:0 0 auto">' + T('Descartar') + '</button><button class="btn" data-act="save">' + (d.editingId ? T('Guardar cambios') : T('Terminar y guardar')) + '</button></div>';
   view.innerHTML = h;
+}
+/* Vista previa del día elegido: una fila por ejercicio, con el nombre y su pauta (series, repeticiones, RIR, descanso) separados. */
+function previewCard(R, sel, SD) {
+  const ex = SD.ex, sets = ex.reduce((a, e) => a + (e.s || 0), 0), cardio = isCardioDay(SD);
+  const secs = ex.reduce((a, e) => a + (e.s || 1) * (45 + (e.rest != null ? e.rest : 75)), 0), mins = Math.max(5, Math.round(secs / 300) * 5);
+  const grp = []; ex.forEach(e => { const g = groupOf(e.n, e); if (g !== 'other' && !grp.includes(g)) grp.push(g); });
+  let h = '<section class="card prev"><div class="prevhead"><span class="pbadge' + (sel.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(sel)) + '</span><div><div class="eyebrow">' + T('Vista previa') + '</div><h2>' + esc(SD.name) + '</h2></div></div>' +
+    '<div class="pmeta"><span><b>' + ex.length + '</b> ' + T(ex.length === 1 ? 'ejercicio' : 'ejercicios') + '</span>' + (sets ? '<span><b>' + sets + '</b> ' + T(sets === 1 ? 'serie' : 'series') + '</span>' : '') + (cardio || !sets ? '' : '<span><b>~' + mins + '</b> min</span>') + '</div>' +
+    (grp.length ? '<div class="pgroups">' + grp.slice(0, 6).map(g => '<span>' + esc(gLabel(g)) + '</span>').join('') + '</div>' : '') + '<ol class="pl">' +
+    ex.map((e, i) => {
+      const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : '', unit = t === 'time' ? ' s' : t === 'dist' ? ' min' : '';
+      const bits = []; if (e.per) bits.push(T(e.per)); if (e.rir && e.rir !== '—') bits.push('RIR ' + e.rir); if (e.rest) bits.push(T('Descanso') + ' ' + mmss(e.rest));
+      return '<li><span class="pn">' + (i + 1) + '</span><div class="pt"><b>' + esc(exName(e.n)) + '</b><span class="ps"><span class="sx">' + (e.s || 1) + ' × ' + range + unit + '</span>' + bits.map(x => '<span>' + esc(x) + '</span>').join('') + '</span></div>' +
+        (e.ss || e.nf ? '<span class="ptags">' + (e.ss ? '<span class="chip ss">' + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + '</span>' : '') + '</li>';
+    }).join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p></section>';
+  return h;
 }
 function targetTxt(e, rows) {
   const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : '';
@@ -207,88 +222,6 @@ function guideHtml(x) {
   const mus = x.m.map(mLabel).join(', ') + (x.s.length ? '. ' + T('También') + ': ' + x.s.map(mLabel).join(', ') : '');
   return '<div class="guide"><div class="gmeta"><span class="chip ss">' + esc(L(PATTERNS[x.p])) + '</span><span class="chip">' + esc(L(EQUIP[x.eq])) + '</span></div><p class="small muted">' + esc(mus) + '</p>' +
     '<dl><dt>' + T('Posición inicial') + '</dt><dd>' + esc(g.setup) + '</dd><dt>' + T('Ejecución') + '</dt><dd>' + esc(g.exec) + '</dd><dt>' + T('Claves') + '</dt><dd>' + esc(g.cues) + '</dd><dt>' + T('Errores frecuentes') + '</dt><dd>' + esc(g.errors) + '</dd></dl>' + videoHtml(x.id) + '</div>';
-}
-
-/* ---------- Progreso ---------- */
-function vProg() {
-  let h = '<div class="seg" role="radiogroup" aria-label="' + T('Vista') + '">' + [['fuerza', 'Fuerza'], ['volumen', 'Volumen'], ['cuerpo', 'Cuerpo'], ['records', 'Récords']].map(([k, l]) => '<button role="radio" aria-checked="' + (ui.prog === k) + '" data-act="prog" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
-  if (ui.prog === 'fuerza') h += progFuerza(); else if (ui.prog === 'volumen') h += progVolumen(); else if (ui.prog === 'cuerpo') h += progCuerpo(); else h += progRecords();
-  view.innerHTML = h;
-}
-function progFuerza() {
-  const names = allExerciseNames(), R = AR();
-  if (!names.length) return '<section class="card"><p class="empty">' + T('Cuando guardes sesiones verás aquí la evolución de cada ejercicio.') + '</p></section>';
-  const withData = names.filter(n => S.sessions.some(s => s.ex.some(e => e.n === n)));
-  if (!ui.progEx || !names.includes(ui.progEx)) ui.progEx = withData[0] || names[0];
-  let h = '<section class="card"><label class="fld" for="psel">' + T('Ejercicio') + '<select id="psel">';
-  R.order.forEach(k => { h += '<optgroup label="' + esc(k + '  ' + R.days[k].name) + '">'; R.days[k].ex.forEach(e => { h += '<option value="' + esc(e.n) + '"' + (e.n === ui.progEx ? ' selected' : '') + '>' + esc(exName(e.n)) + '</option>'; }); h += '</optgroup>'; });
-  const extra = names.filter(n => !routineEx(n));
-  if (extra.length) { h += '<optgroup label="' + T('Fuera de la rutina') + '">'; extra.forEach(n => { h += '<option value="' + esc(n) + '"' + (n === ui.progEx ? ' selected' : '') + '>' + esc(exName(n)) + '</option>'; }); h += '</optgroup>'; }
-  h += '</select></label>';
-  const t = exType(ui.progEx), pts = [], rowsT = [];
-  sortedSessions().forEach(s => { const e = s.ex.find(x => x.n === ui.progEx); if (!e) return; let best = null, bs = null; e.sets.forEach(z => { const m = metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; } }); if (best != null) { pts.push({ d: s.date, y: best }); rowsT.push({ date: s.date, sets: e.sets, best: bs, y: best }); } });
-  let run = -Infinity; pts.forEach(p => { if (p.y > run) { p.pr = true; run = p.y; } });
-  const per = ui.pper || 'all', from = per === '1m' ? addDays(today(), -30) : per === '3m' ? addDays(today(), -91) : per === '6m' ? addDays(today(), -182) : '';
-  const allN = pts.length; if (from) { for (let q = pts.length - 1; q >= 0; q--) if (pts[q].d < from) { pts.splice(q, 1); rowsT.splice(q, 1); } }
-  h += '<div class="seg small" role="radiogroup" aria-label="' + T('Periodo') + '">' + [['1m', '1 mes'], ['3m', '3 meses'], ['6m', '6 meses'], ['all', 'Todo']].map(([k, l]) => '<button role="radio" aria-checked="' + (per === k) + '" data-act="pper" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
-  const unit = t === 'w' ? 'kg' : t === 'time' ? 's' : t === 'dist' ? 'min' : 'reps';
-  if (!pts.length) { h += '<p class="empty">' + (allN ? T('No hay sesiones de este ejercicio en este periodo.') : T('Todavía no hay series de este ejercicio.')) + '</p></section>'; return h; }
-  const first = pts[0].y, lastp = pts[pts.length - 1].y, max = Math.max(...pts.map(p => p.y));
-  h += '<div class="stats">' + stat(fmt(lastp) + ' ' + unit, t === 'w' ? T('1RM est. último') : T('Mejor serie, última')) + stat(fmt(max) + ' ' + unit, T('Mejor marca')) + stat((lastp >= first ? '+' : '') + fmt(first ? (lastp - first) / first * 100 : 0) + ' %', per === 'all' ? T('Desde el inicio') : T('En el periodo')) + '</div>';
-  h += '<div class="chart">' + lineChart([{ pts, color: 'var(--accent)', area: true, dots: true }], { label: T('Evolución de {n}', { n: exName(ui.progEx) }) }) + '</div>';
-  if (pts.some(p => p.pr)) h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + '</p>';
-  if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
-  h += '<div class="tablewrap"><table class="t"><thead><tr><th>' + T('Fecha') + '</th><th style="text-align:right">' + T('Series') + '</th></tr></thead><tbody>' + rowsT.slice(-8).reverse().map(r => '<tr' + (r.y === max ? ' class="bestrow"' : '') + '><td>' + fdate(r.date) + (r.y === max ? ' <span class="chip pr">' + T('Mejor') + '</span>' : '') + '</td><td class="m">' + setsHtml(t, r.sets) + '</td></tr>').join('') + '</tbody></table></div></section>';
-  return h;
-}
-function progVolumen() {
-  const cur = monday(today()), weeks = [];
-  for (let i = 9; i >= 0; i--) { const m = addDays(cur, -7 * i); weeks.push({ m, sets: 0, vol: 0, n: 0 }); }
-  S.sessions.forEach(s => { const w = weeks.find(x => x.m === monday(s.date)); if (!w) return; w.sets += nSets(s); w.vol += vol(s); w.n++; });
-  const has = weeks.some(w => w.n);
-  let h = '<section class="card"><div class="eyebrow">' + T('Series por semana, últimas 10') + '</div>';
-  if (!has) return h + '<p class="empty">' + T('Cuando guardes sesiones verás aquí el volumen semanal.') + '</p></section>';
-  h += '<div class="chart">' + barChart(weeks.map(w => ({ label: +w.m.slice(8) + '/' + +w.m.slice(5, 7), y: w.sets })), { label: T('Series por semana') }) + '</div>';
-  const cw = weeks[weeks.length - 1], act = weeks.filter(w => w.n);
-  h += '<div class="stats">' + stat(cw.n + '/' + weeklyGoal(), T('sesiones esta semana')) + stat(fmt(act.reduce((a, w) => a + w.n, 0) / act.length), T('sesiones por semana de media')) + stat(fmt(cw.vol / 1000, 1) + ' t', T('tonelaje esta semana')) + '</div>';
-  /* aviso suave si el volumen sube de golpe respecto a las 4 semanas anteriores */
-  const prev = weeks.slice(-5, -1).filter(w => w.n), pavg = prev.length ? prev.reduce((a, w) => a + w.sets, 0) / prev.length : 0;
-  if (pavg >= 10 && cw.sets > pavg * 1.5) h += '<p class="small note">' + T('Esta semana llevas bastantes más series que tu media reciente ({a} frente a {b}). Si notas más fatiga de la habitual, es normal: sube el volumen poco a poco.', { a: cw.sets, b: fmt(pavg, 0) }) + '</p>';
-  h += '</section>';
-  const ms = muscleSets(addDays(today(), -6), today()), ent = Object.entries(ms).filter(([g]) => g !== 'mobility' && g !== 'cardio').sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...ent.map(x => x[1]));
-  h += '<section class="card"><div class="eyebrow">' + T('Series por músculo, últimos 7 días') + '</div>';
-  if (!ent.length) h += '<p class="empty">' + T('No hay series en los últimos 7 días.') + '</p>';
-  else h += musBars(ent, mx) + '<p class="muted small">' + T('Como referencia general, entre 10 y 20 series semanales por grupo muscular funcionan bien para la mayoría de personas.') + '</p>';
-  return h + '</section>';
-}
-function musBars(ent, mx) { return '<div class="mus">' + ent.map(([g, n]) => '<div class="mu"><span>' + esc(gLabel(g)) + '</span><div class="mbar" aria-hidden="true"><i style="width:' + Math.round(n / mx * 100) + '%"></i></div><b>' + fmt(n, 0) + '</b></div>').join('') + '</div>'; }
-function progCuerpo() {
-  const ms = S.metrics.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.ts || 0) - (b.ts || 0));
-  let h = '<section class="card"><div class="eyebrow">' + T('Nueva medida') + '</div>' + measureForm() + '</section>';
-  const avail = METRICS.filter(m => ms.some(x => x[m.k] != null));
-  if (!avail.length) return h + '<p class="empty">' + T('Apunta tu peso, tu cintura o lo que quieras seguir. Con unas cuantas medidas verás aquí la tendencia.') + '</p>';
-  if (!avail.some(m => m.k === ui.pmet)) ui.pmet = avail[0].k;
-  const M = METRICS.find(m => m.k === ui.pmet), pts = ms.filter(x => x[M.k] != null).map(x => ({ d: x.date, y: x[M.k] }));
-  h += '<section class="card"><div class="chips2" role="radiogroup" aria-label="' + T('Medida') + '">' + avail.map(m => '<button class="pill" role="radio" aria-checked="' + (m.k === ui.pmet) + '" data-act="pmet" data-v="' + m.k + '">' + T(m.l) + '</button>').join('') + '</div>';
-  const goal = M.k === 'waist' ? S.settings.waistGoal : M.k === 'weight' ? S.settings.weightGoal : null;
-  const d0 = pts[0].y, dl = pts[pts.length - 1].y;
-  h += '<div class="row between"><div class="eyebrow">' + T(M.l) + ' (' + M.u + ')</div><span class="small muted">' + (pts.length > 1 ? T('{s}{v} {u} desde el {d}', { s: dl <= d0 ? '−' : '+', v: fmt(Math.abs(dl - d0)), u: M.u, d: fdate(pts[0].d) }) : '') + '</span></div>';
-  const series = [];
-  if (M.k === 'weight') { const wsAll = ms.filter(x => x.weight != null), dates = [...new Set(pts.map(p => p.d))]; series.push({ pts: dates.map(d => ({ d, y: avg7(wsAll, d) })), color: 'var(--accent)', w: 2.5 }, { pts, color: 'var(--muted)', dots: true, w: 0 }); }
-  else series.push({ pts, color: 'var(--accent)', area: true, dots: true });
-  h += '<div class="chart">' + lineChart(series, { ref: goal, refLabel: goal != null ? T('Objetivo') + ' ' + fmt(goal) + ' ' + M.u : '', label: T(M.l) }) + '</div>';
-  if (M.k === 'weight') h += '<p class="muted small">' + T('La línea es la media de 7 días; los puntos grises son cada pesada.') + '</p>';
-  h += '</section>';
-  h += '<section class="card"><div class="eyebrow">' + T('Registros') + '</div><div class="mlist">' + ms.slice().reverse().slice(0, 30).map(m => '<div><span>' + fdate(m.date) + '</span><span class="vals">' + METRICS.filter(x => m[x.k] != null).map(x => '<span>' + esc(T(x.l) + ' ' + fmt(m[x.k]) + ' ' + x.u) + '</span>').join('') + '</span>' + (ui.confirm === 'm:' + m.id ? '<button class="x" data-act="delm" data-id="' + esc(m.id) + '" aria-label="' + T('Confirmar borrado') + '" style="color:var(--bad)">✓</button>' : '<button class="x" data-act="askm" data-id="' + esc(m.id) + '" aria-label="' + T('Borrar medida del {d}', { d: fdate(m.date) }) + '">×</button>') + '</div>').join('') + '</div></section>';
-  return h;
-}
-function progRecords() {
-  const prs = prEvents().slice(0, 8), best = bestList().sort((a, b) => exName(a.n).localeCompare(exName(b.n), LANG));
-  if (!best.length) return '<section class="card"><p class="empty">' + T('Aquí verás tus mejores marcas y cada vez que batas un récord.') + '</p></section>';
-  let h = '<section class="card"><div class="eyebrow">' + T('Récords recientes') + '</div>';
-  h += prs.length ? '<ul class="prs">' + prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span> <span class="muted small">' + fdate(p.date) + '</span></li>').join('') + '</ul>' : '<p class="empty">' + T('Todavía no has batido ningún récord. Se registran cuando superas una marca anterior.') + '</p>';
-  h += '</section><section class="card"><div class="eyebrow">' + T('Mejor marca de cada ejercicio') + '</div><div class="tablewrap"><table class="t"><tbody>' + best.map(b => '<tr><td>' + esc(exName(b.n)) + '<br><span class="muted small">' + fdate(b.date) + '</span></td><td class="m">' + esc(setTxt(b.t, b.z)) + (b.t === 'w' && b.z.w ? '<br>' + T('1RM est.') + ' ' + fmt(b.v) + ' kg' : '') + '</td></tr>').join('') + '</tbody></table></div></section>';
-  return h;
 }
 
 /* ---------- Historial ---------- */
