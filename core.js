@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.6.1';
+const APP_VERSION = '3.7.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -221,7 +221,7 @@ function exInfo(n) {
   if (c) return { id: n, custom: true, es: n, en: n, p: null, m: [], s: [], eq: 'ot', t: c.t || 'w', g: c.g || 'other' };
   return null;
 }
-function exName(n) { const x = EXI[n]; return x ? (LANG === 'en' ? x.en : x.es) : String(n); }
+function exName(n) { const x = EXI[n], a = ALIAS_NAMES[n]; return x ? (LANG === 'en' ? x.en : x.es) : a ? a[LANG === 'en' ? 1 : 0] : String(n); }
 function allLib() { return EX.concat(S.customEx.map(x => ({ id: x.n, es: x.n, en: x.n, p: null, m: [], s: [], eq: 'ot', t: x.t || 'w', g: x.g || 'other', custom: true }))); }
 function libGroup(x) { if (!x) return 'other'; if (x.custom) return x.g || 'other'; if (x.p === 'mo') return 'mobility'; return MUSCLES[x.m[0]] ? MUSCLES[x.m[0]][2] : 'other'; }
 function groupOf(n, e) {
@@ -519,9 +519,12 @@ function cleanRoutine(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.order) || !r.days || typeof r.days !== 'object') return null;
   const out = { name: String(r.name || 'Rutina').slice(0, 60), order: [], days: {} };
   if (pair(r.i18n)) out.i18n = pair(r.i18n);
-  r.order.slice(0, 14).forEach((k, i) => {
+  r.order.slice(0, 14).forEach(k => {
     const d = r.days[k]; if (!d || !Array.isArray(d.ex)) return;
-    const key = 'D' + (i + 1); out.order.push(key);
+    /* La clave del día se conserva porque el historial la usa; solo se cambia si no es válida o está repetida. */
+    let key = /^D\d{1,3}$/.test(k) && !out.days[k] ? k : '';
+    for (let n = 1; !key; n++) if (!out.days['D' + n] && !r.order.includes('D' + n)) key = 'D' + n;
+    out.order.push(key);
     const c = x => Math.max(0, Math.min(900, Math.round(+x) || 0));
     out.days[key] = { name: String(d.name || key).slice(0, 60), ...(pair(d.i18n) ? { i18n: pair(d.i18n) } : {}), ...(d.cardio ? { cardio: true } : {}), ex: d.ex.slice(0, 40).map(e => {
       if (!e || !e.n) return null;
