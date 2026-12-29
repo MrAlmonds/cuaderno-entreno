@@ -89,6 +89,7 @@ function altBase() {
   return null;
 }
 function sheetTitle(sh) {
+  if (sh.mode === 'coach') return exName(sh.e.n);
   if (sh.mode === 'opts') { const e = ui.cur[sh.i]; return e ? exName(e.n) : ''; }
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
@@ -119,12 +120,13 @@ function renderSheet() {
   }
   let body;
   if (sh.mode === 'opts') body = optsSheet();
+  else if (sh.mode === 'coach') body = coachSheet();
   else if (sh.create) body = sheetCreate();
   else if (sh.to) body = sheetSwapConfirm();
   else if (sh.view) body = sheetView();
   else body = sheetBody();
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
-  if (sh.mode !== 'opts' && !sh.create && !sh.to && !sh.view) renderSheetList();
+  if (sh.mode !== 'opts' && sh.mode !== 'coach' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();

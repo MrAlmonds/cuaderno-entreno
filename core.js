@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.4.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -76,7 +76,7 @@ const METRICS = [
 
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
+    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -137,6 +137,9 @@ function migrate(s) {
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
   out.dayTypes = out.dayTypes || {};
   out.videos = cleanVideos(out.videos);
+  out.gyms = (Array.isArray(out.gyms) ? out.gyms : []).map(cleanGym).filter(Boolean);
+  if (!out.gyms.some(g => g.id === out.gym)) out.gym = null;
+  out.coach = out.coach && typeof out.coach === 'object' ? out.coach : {};
   if (out.draft && (!out.draft.vals || !out.draft.day)) out.draft = null;
   if (out.draft) {
     const d = out.draft, rk = o => { const r = {}; Object.keys(o || {}).forEach(k => { r[canon(k)] = o[k]; }); return r; };
@@ -354,10 +357,10 @@ function warmupSets(w, bar) {
   return out.slice(-3);
 }
 /* Discos por lado para un peso total con barra. */
-function plateSplit(total, bar) {
+function plateSplit(total, bar, plates) {
   let side = (total - bar) / 2; const out = [];
   if (!(side > 0)) return null;
-  [25, 20, 15, 10, 5, 2.5, 1.25].forEach(p => { const n = Math.floor(side / p + 1e-9); if (n > 0) { out.push(n + ' × ' + fmt(p, 2)); side -= n * p; } });
+  (plates || [25, 20, 15, 10, 5, 2.5, 1.25]).forEach(p => { const n = Math.floor(side / p + 1e-9); if (n > 0) { out.push(n + ' × ' + fmt(p, 2)); side -= n * p; } });
   return { out, rest: side > 0.01 ? side * 2 : 0 };
 }
 /* Texto para compartir una sesión con amigos. */
@@ -373,7 +376,7 @@ function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return
 function nSets(s) { return s.ex.reduce((a, e) => a + work(e.sets).length, 0); }
 function lastFor(name, exclude) {
   const s = sortedSessions();
-  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
+  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude || !sameGym(s[i], name)) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
   return null;
 }
 function bestFor(name, exclude) {
@@ -412,7 +415,12 @@ function loadStep(top) {
 function suggest(e, last) {
   if (!last || tType(e) !== 'w' || !e.hi) return null;
   last = { date: last.date, sets: work(last.sets) };
-  const ws = last.sets.filter(z => z.w != null && z.w > 0); if (!ws.length) return null;
+  if (!last.sets.some(z => z.w > 0)) return null;
+  return coachSuggest(e, last, doubleProg(e, last));
+}
+/* Doble progresión, el modelo por defecto. */
+function doubleProg(e, last) {
+  const ws = last.sets.filter(z => z.w != null && z.w > 0);
   const top = Math.max(...ws.map(z => z.w));
   const need = Math.max(1, e.s || 1);
   /* solo se sube si las series previstas se hicieron con el peso más alto; los drop sets no cuentan */
@@ -570,6 +578,7 @@ function cleanRoutine(r) {
       if (e.note) o.note = String(e.note).slice(0, 140);
       if (Array.isArray(e.alts)) { const al = e.alts.map(a => canon(String(a).slice(0, 120))).filter(a => a && a !== o.n); if (al.length) o.alts = [...new Set(al)].slice(0, 4); }
       if (e.nf) o.nf = true; if (e.ss) o.ss = true;
+      if (Object.hasOwn(PROGS, e.prog)) o.prog = e.prog;
       const g = GROUP_L[e.g] ? e.g : GROUP_FROM_ES[e.g]; if (g) o.g = g;
       return o;
     }).filter(Boolean) };

@@ -174,10 +174,10 @@ function barLoad(d, list) {
 /* Barra olímpica de 20 kg con los discos de un lado, en los colores de competición. */
 const PLATE_LOOK = [[25, '#c9202a', 60], [20, '#1656b0', 60], [15, '#f4c20d', 54], [10, '#16784a', 46], [5, '#e9e9e6', 34], [2.5, '#c9202a', 28], [1.25, '#8d8d86', 22]];
 function loadedBar(w) {
-  const ps = plateSplit(w, 20); let side = (w - 20) / 2, x = 22, g = '';
-  PLATE_LOOK.forEach(([kg, col, h]) => { while (side >= kg - 1e-9 && x < 118) { const wd = kg >= 10 ? 11 : 7; g += '<rect x="' + x + '" y="' + (32 - h / 2) + '" width="' + wd + '" height="' + h + '" rx="1.5" fill="' + col + '" stroke="#14140f" stroke-opacity=".35"/>'; x += wd + 1.5; side -= kg; } });
+  const bar = gymBar(), ps = plateSplit(w, bar, gymPlates()); let side = (w - bar) / 2, x = 22, g = '';
+  PLATE_LOOK.forEach(([kg, col, h]) => { if (gymPlates() && !gymPlates().includes(kg)) return; while (side >= kg - 1e-9 && x < 118) { const wd = kg >= 10 ? 11 : 7; g += '<rect x="' + x + '" y="' + (32 - h / 2) + '" width="' + wd + '" height="' + h + '" rx="1.5" fill="' + col + '" stroke="#14140f" stroke-opacity=".35"/>'; x += wd + 1.5; side -= kg; } });
   return '<div class="loaded"><svg viewBox="0 0 132 64" aria-hidden="true"><path fill="#9a9a93" d="M0 29h132v6H0z"/><path fill="#6f6f69" d="M14 22h6v20h-6z"/>' + g + '</svg><p>' +
-    (ps ? T('{w} kg con barra de 20: por lado {p}', { w: fmt(w), p: '<b>' + (ps.out.join(' + ') || '—') + '</b>' }) + (ps.rest ? ' ' + T('(faltan {v} kg)', { v: fmt(ps.rest, 2) }) : '') : T('{w} kg: la barra sola.', { w: fmt(w) })) + '</p></div>';
+    (ps ? T('{w} kg con barra de {b}: por lado {p}', { b: fmt(bar), w: fmt(w), p: '<b>' + (ps.out.join(' + ') || '—') + '</b>' }) + (ps.rest ? ' ' + T('(faltan {v} kg)', { v: fmt(ps.rest, 2) }) : '') : T('{w} kg: la barra sola.', { w: fmt(w) })) + '</p></div>';
 }
 /* Vista previa del día elegido: una fila por ejercicio, con el nombre y su pauta (series, repeticiones, RIR, descanso) separados. */
 function previewCard(R, sel, SD) {
@@ -217,6 +217,7 @@ function exCard(e, i, d, isCur) {
     '</header>';
   if (e.note) h += '<div class="line exnote">' + esc(e.note) + '</div>';
   h += '<div class="line sg' + (sg && sg.kind === 'up' ? '' : ' hold') + '">' + (last ? T('Última vez ({d})', { d: fdate(last.date) }) + ': ' + setsHtml(t, last.sets) : T('Sin registros todavía')) + (sg ? '<br><b>' + esc(sg.txt) + '</b>' : '') + '</div>';
+  h += '<button class="link whybtn" data-act="why" data-i="' + i + '" aria-haspopup="dialog">' + (sg ? T('Por qué y opciones de progresión') : T('Progresión')) + '</button>';
   if (ui.guide === 'c:' + e.n && info) h += guideHtml(info);
   const barbell = !!(info && info.eq === 'bb');
   if (t === 'w' && barbell) {
@@ -224,7 +225,7 @@ function exCard(e, i, d, isCur) {
     const el = vals[cj] || {};
     const jj = cj, prevW = sg && sg.kind === 'up' ? sg.w : last && last.sets[jj] && last.sets[jj].w;
     const w = num(el.w) || prevW || (sg ? sg.w : null) || 0;
-    if (w >= 20) h += loadedBar(w);
+    if (w >= gymBar()) h += loadedBar(w);
   }
   h += '<div class="sets"><div class="sethead' + (t !== 'w' && t !== 'dist' ? ' nw' : '') + '" aria-hidden="true"><span>' + T('Serie') + '</span>' + (t === 'w' ? '<span>kg</span>' : t === 'dist' ? '<span>km</span>' : '') + '<span>' + (t === 'time' ? T('segundos') : t === 'dist' ? 'min' : 'reps') + '</span><span></span></div>';
   for (let j = 0; j < rows; j++) {

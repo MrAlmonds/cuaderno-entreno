@@ -1,6 +1,6 @@
 'use strict';
 /* Cuaderno de entreno: Ajustes (perfiles, rutinas y su editor, plantillas, nutrición, semana, datos, herramientas y preferencias). */
-const SUBTITLES = { perfil: 'Perfiles', rutinas: 'Mis rutinas', rutina: 'Editar rutina', plantillas: 'Plantillas', nutri: 'Nutrición', semana: 'Mi semana', datos: 'Copia y datos', tools: 'Herramientas', prefs: 'Preferencias' };
+const SUBTITLES = { perfil: 'Perfiles', rutinas: 'Mis rutinas', rutina: 'Editar rutina', plantillas: 'Plantillas', nutri: 'Nutrición', semana: 'Mi semana', datos: 'Copia y datos', tools: 'Herramientas', gym: 'Gimnasios', prefs: 'Preferencias' };
 const BACK_TO = { rutina: 'rutinas', plantillas: 'rutinas' };
 const back = () => { const to = BACK_TO[ui.sub]; return '<button class="back" data-act="back"' + (to ? ' data-v="' + to + '"' : '') + '>‹ ' + T(to ? SUBTITLES[to] : 'Ajustes') + '</button>'; };
 const mrow = (v, t, s, act) => '<button class="mrow" data-act="' + (act || 'sub') + '" data-v="' + v + '"><span><b>' + t + '</b><small>' + s + '</small></span><i aria-hidden="true">›</i></button>';
@@ -9,7 +9,7 @@ const sel = (id, opts, cur, attrs) => '<select id="' + id + '" ' + (attrs || '')
 function vAjustes() {
   if (!ui.sub) return subMenu();
   if (ui.sub === 'rutina' && !edR()) ui.sub = 'rutinas';
-  ({ perfil: subPerfil, rutinas: subRutinas, rutina: subRutina, plantillas: subPlantillas, nutri: subNutri, semana: subSemana, datos: subDatos, tools: subTools, prefs: subPrefs })[ui.sub]();
+  ({ perfil: subPerfil, rutinas: subRutinas, rutina: subRutina, plantillas: subPlantillas, nutri: subNutri, semana: subSemana, datos: subDatos, tools: subTools, gym: subGym, prefs: subPrefs })[ui.sub]();
 }
 function subMenu() {
   const R = AR(), le = S.settings.lastExport, pat = S.settings.weekPattern.filter(x => x === 'train').length, others = S.routines.length - (R.id ? 1 : 0);
@@ -19,6 +19,7 @@ function subMenu() {
     mrow('catalog', T('Catálogo de ejercicios'), T('{n} ejercicios con guía de ejecución', { n: EX.length }), 'catalog') +
     mrow('semana', T('Mi semana'), plural(pat, 'sesión por semana', 'sesiones por semana')) +
     mrow('nutri', T('Nutrición'), S.settings.nutrition ? T('Calorías y macros activados') : T('Desactivada')) +
+    mrow('gym', T('Gimnasios'), theGym() ? esc(theGym().name) : T('Barra, discos y mancuernas que tienes')) +
     mrow('tools', T('Herramientas'), T('Calculadora de 1RM y de discos')) +
     mrow('datos', T('Copia y datos'), le ? T('Última copia: {d}', { d: fdate(le.slice(0, 10)) }) : T('Aún sin copia de seguridad')) +
     mrow('prefs', T('Preferencias'), T('Idioma, tema, sonido, instalar y compartir la app')) + '</section>';

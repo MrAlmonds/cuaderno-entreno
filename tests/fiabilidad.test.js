@@ -142,3 +142,28 @@ test('el RIR y el descanso real se conservan al guardar y al editar', () => {
   run('loadForEdit(S.sessions[0].id); saveSession()');
   assert.deepStrictEqual(sets(run), want);
 });
+
+const past = (sets, extra) => `S.sessions = [{ id: 'a', date: addDays(today(), -3), ts: 1, day: 'D1', ex: [{ n: 'Prueba', sets: ${sets} }]${extra || ''} }];`;
+const sug = (run, prog) => json(run, `suggest({ n: 'Prueba', s: 2, lo: 8, hi: 12, rir: '1-2', prog: '${prog || ''}' }, lastFor('Prueba'))`);
+
+test('entrenador: doble progresión con esfuerzo, lineal y manual', () => {
+  const run = app();
+  run(past("[{ w: 60, r: 12, rir: 0 }, { w: 60, r: 12, rir: 0 }]"));
+  assert.strictEqual(sug(run).kind, 'hold');
+  run(past("[{ w: 60, r: 12, rir: 2 }, { w: 60, r: 12, rir: 1 }]"));
+  assert.strictEqual(sug(run).w, 62.5);
+  run(past("[{ w: 60, r: 9 }, { w: 60, r: 8 }]"));
+  assert.strictEqual(sug(run, 'linear').kind, 'up');
+  assert.strictEqual(sug(run, 'manual'), null);
+});
+
+test('entrenador: decir que no mantiene el peso y las cargas salen del gimnasio', () => {
+  const run = app();
+  run(past("[{ w: 60, r: 12 }, { w: 60, r: 12 }]"));
+  run("S.coach = { Prueba: { date: today(), why: 'pain' } }");
+  const r = sug(run);
+  assert.strictEqual(r.w, 60);
+  assert.ok(r.declined);
+  run("S.coach = {}; S.customEx = []; S.gyms = [cleanGym({ id: 'g1', name: 'G', dbStep: 4 })]; S.gym = 'g1'");
+  assert.strictEqual(run("loadable(21, 'bench-db', 1)"), 24);
+});

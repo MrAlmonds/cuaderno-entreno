@@ -13,7 +13,7 @@ function focusOpen() { const d = S.draft; return !!(S.settings.focus && ui.tab =
 function setHints(vals, j, ls, sg) {
   const v = vals[j] || {}, pv = j > 0 && v.k !== 'w' ? vals[j - 1] : null, pvOk = pv && pv.k !== 'w' && pv.done;
   return {
-    w: sg && sg.kind === 'up' ? sg.w : ls && ls.w != null ? ls.w : pvOk && num(pv.w) ? num(pv.w) : sg ? sg.w : null,
+    w: sg && (sg.kind === 'up' || sg.force) ? sg.w : ls && ls.w != null ? ls.w : pvOk && num(pv.w) ? num(pv.w) : sg ? sg.w : null,
     r: ls ? ls.r : pvOk && num(pv.r) ? pv.r : ''
   };
 }
@@ -65,7 +65,7 @@ function renderFocus() {
 
   h += '<div class="fbody' + (changed ? ' enter' : '') + '"><h2 class="fname">' + esc(exName(e.n)) + '</h2><div class="fhead">' + (muscles ? '<p class="muted fmus">' + esc(muscles) + '</p>' : '') +
     '<p class="ftarget"><b>' + esc(target) + '</b>' + (e.rir && e.rir !== '—' ? '<span>RIR ' + esc(e.rir) + '</span>' : '') + (e.rest ? '<span>' + T('Descanso') + ' ' + mmss(e.rest) + '</span>' : '') + (e.ss ? '<span>' + T('Superserie') + '</span>' : '') + '</p>' +
-    (e.note ? '<p class="line exnote">' + esc(e.note) + '</p>' : '') + (s.sg ? '<p class="line sg' + (s.sg.kind === 'up' ? '' : ' hold') + '"><b>' + esc(s.sg.txt) + '</b></p>' : '') + '</div>';
+    (e.note ? '<p class="line exnote">' + esc(e.note) + '</p>' : '') + (s.sg ? '<button class="fwhy line sg' + (s.sg.kind === 'up' ? '' : ' hold') + '" data-act="why" data-i="' + i + '" aria-haspopup="dialog"><b>' + esc(s.sg.txt) + '</b><span>' + T('Por qué') + '</span></button>' : '') + '</div>';
   h += '<div class="fsets"><div class="fsh' + (s.fields.length === 1 ? ' one' : '') + '" aria-hidden="true"><span>' + T('Serie') + '</span><span>' + T('Anterior') + '</span>' + s.fields.map(f => '<span>' + unitOf(t, f) + '</span>').join('') + '<span></span></div>';
   for (let q = 0; q < rows; q++) {
     const a = vals[q] || {}, ls = s.lastOf(q), ph = setHints(vals, q, ls, s.sg);
@@ -121,7 +121,7 @@ function focusRest(s) {
   if (s.effort && done >= 0 && s.vals[done].k !== 'w') h += '<div class="fask"><span>' + T('¿Cuántas más podrías haber hecho en la serie {n}?', { n: done + 1 }) + '</span>' + rirChips(done, s.vals[done].rir) + '</div>';
   if (up != null) h += '<div class="fup"><span>' + T('Ahora toca') + ': ' + T('serie {j} de {n}', { j: j + 1, n: s.rows }) + '</span><b>' + esc(next) + '</b>' + (ls ? '<small>' + T('Última vez ({d})', { d: fdate(s.last.date) }) + ': ' + esc(setTxt(t, ls)) + '</small>' : '') + '</div>';
   else if (cur) h += '<div class="fup"><span>' + T('Ahora toca') + '</span><b>' + esc(exName(cur.e.n)) + '</b></div>';
-  if (w >= 20) h += loadedBar(w);
+  if (w >= gymBar()) h += loadedBar(w);
   if (g && g.cues) h += '<p class="small fcue"><b>' + T('Clave') + ':</b> ' + esc(g.cues) + '</p>';
   h += '<div class="ftbtns"><button data-f="adj" data-v="-15">−15</button><button data-f="adj" data-v="15">+15</button><button class="skip" data-f="skip">' + T('Saltar') + '</button></div>';
   return h + '<button class="link" data-f="pad">' + T('Apuntar') + '</button></div>';

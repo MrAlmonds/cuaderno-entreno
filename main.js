@@ -49,6 +49,7 @@ function saveSession(unchecked) {
   const dur = old ? old.dur || null : Math.max(1, Math.round(elapsed(d) / 60000));
   const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : d.dn || dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
   if (d.rid) sess.rid = d.rid;
+  const gym = old ? old.gym : S.gym; if (gym) sess.gym = gym;
   if (old) S.sessions = S.sessions.map(x => x.id === old.id ? sess : x); else S.sessions.push(sess);
   /* un día de cardio cuenta como día activo; si ese día ya hubo fuerza, se queda como entreno */
   const dR = d.rid ? routineById(d.rid) : null, cardio = (ex.length && ex.every(e => groupOf(e.n) === 'cardio')) || !!(dR && isCardioDay(dR.days[d.day]));
@@ -122,6 +123,7 @@ function importData(o, dry) {
       ex: s.ex.map(e => ({ n: canon(String(e && e.n || '').slice(0, 120)), sets: (e && Array.isArray(e.sets) ? e.sets : []).map(z => Object.assign({ w: z && z.w != null && isFinite(+z.w) ? +z.w : null, r: +(z && z.r) }, setExtras(z))).filter(z => z.r > 0 && isFinite(z.r)) })).filter(e => e.n && e.sets.length),
       note: String(s.note || '').slice(0, 2000), dur: s.dur ? +s.dur : null };
     if (s.dn) clean.dn = String(s.dn).slice(0, 60);
+    if (typeof s.gym === 'string') clean.gym = s.gym.slice(0, 20);
     if (s.rid && ridMap[s.rid]) clean.rid = ridMap[s.rid];
     if (!clean.ex.length) return;
     if (ids.has(clean.id) || sigs.has(sessSig(clean))) { if (restoreKinds(S.sessions.find(x => x.id === clean.id), clean)) fixed++; else dup++; return; }
@@ -138,6 +140,9 @@ function importData(o, dry) {
   });
   (Array.isArray(o.customEx) ? o.customEx : []).forEach(x => { if (x && x.n && !S.customEx.some(y => y.n === x.n) && !EXI[canon(x.n)]) S.customEx.push({ n: String(x.n).slice(0, 80), g: GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other', t: ['w', 'reps', 'time', 'dist'].includes(x.t) ? x.t : 'w' }); });
   if (o.videos) mergeVideos(o.videos);
+  (Array.isArray(o.gyms) ? o.gyms : []).map(cleanGym).forEach(g => { if (g && !(S.gyms || []).some(x => x.id === g.id)) S.gyms = (S.gyms || []).concat(g); });
+  if (restore && (S.gyms || []).some(g => g.id === o.gym)) S.gym = o.gym;
+  if (restore && o.coach && typeof o.coach === 'object') S.coach = Object.assign({}, o.coach);
   if (restore) {
     if (o.profile && typeof o.profile === 'object') { if (o.profile.name && !S.profile.name) S.profile.name = String(o.profile.name).slice(0, 30); if (GOALS[o.profile.goal]) S.profile.goal = o.profile.goal; if (LEVELS[o.profile.level]) S.profile.level = o.profile.level; }
     const st = o.settings || {};
@@ -202,7 +207,7 @@ document.addEventListener('visibilitychange', () => keepAwake());
 async function exportData() {
   flush();
   const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics,
-    routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos,
+    routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos, gyms: S.gyms, gym: S.gym, coach: S.coach,
     settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition }, dayTypes: S.dayTypes };
   const who = norm(S.profile.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name = 'cuaderno-entreno-' + (who ? who + '-' : '') + today() + '.json', text = JSON.stringify(payload, null, 1);
   const mark = () => { S.settings.lastExport = new Date().toISOString(); flush(); render(); toast(T('Copia exportada')); };
@@ -432,6 +437,7 @@ function markDone(i, j) {
 
 async function act(b) {
   const a = b.dataset.act, d = S.draft;
+  if (/^(why|decline|undecline|gym)/.test(a)) return coachAct(a, b);
   switch (a) {
     case 'lang': setLanguage(b.dataset.v); break;
     case 'start': startDraft(b.dataset.day); break;

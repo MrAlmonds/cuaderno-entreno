@@ -629,3 +629,8 @@ body.focusing .toast{top:calc(env(safe-area-inset-top,0px) + 92px)}
 .fask{display:flex;flex-direction:column;gap:6px;flex:none}.fask>span{font-size:13px;font-weight:750;color:#d6d6cf}
 .frest .frirs button{background:#2c2c29;color:#fff}.frest .frirs button[aria-pressed="true"]{background:var(--yellow);color:#14140f}
 .frest{max-height:66%}
+
+/* ---------- entrenador ---------- */
+.whybtn{align-self:flex-start;margin:-8px 0 -6px;font-size:13px}
+button.fwhy{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;min-height:32px}
+.fwhy span{font-weight:750;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
