@@ -37,14 +37,14 @@ function exSeries(n) {
   /* un ejercicio 'con peso' que nunca se ha hecho con carga se sigue por repeticiones */
   const t0 = exType(n), t = t0 === 'w' && !S.sessions.some(s => s.ex.some(e => e.n === n && work(e.sets).some(z => z.w > 0))) ? 'reps' : t0, pts = [];
   sortedSessions().forEach(s => {
-    const e = s.ex.find(x => x.n === n); if (!e) return;
+    const e = s.ex.find(x => x.n === n); if (!e || !sameGym(s, n)) return;
     const ws = work(e.sets); let best = null, bs = null, tv = 0;
     ws.forEach(z => {
       /* en ejercicios con peso, las series sin carga no comparten escala con el 1RM */
       const m = t === 'w' && !(z.w > 0) ? null : metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; }
       tv += t === 'w' && z.w && z.r ? z.w * z.r : (t === 'w' || t === 'reps' ? z.r || 0 : 0);
     });
-    if (best != null) pts.push({ d: s.date, y: best, v: tv, n: ws.length, z: bs });
+    if (best != null) pts.push({ d: s.date, y: best, v: tv, n: ws.length, z: bs, deload: !!(s.wk && s.wk.k === 'deload') });
   });
   let run = -Infinity; pts.forEach((p, i) => { if (p.y > run + 1e-9) { if (i > 0) p.pr = true; run = p.y; } });
   return { n, t, pts };

@@ -36,7 +36,7 @@ function senTrend(pts) {
 /* Sesiones de la ventana que termina en el último registro. */
 function recentPts(pts) { if (!pts.length) return []; const lim = addDays(pts[pts.length - 1].d, -ANA.window); return pts.filter(p => p.d >= lim); }
 function exTrend(se) {
-  const r = recentPts(se.pts), t = r.length >= ANA.minN ? senTrend(r) : null;
+  const r = recentPts(se.pts.filter(p => !p.deload)), t = r.length >= ANA.minN ? senTrend(r) : null;
   return t && t.span >= ANA.minSpan ? Object.assign(t, { from: r[0].d, to: r[r.length - 1].d }) : null;
 }
 function exStatus(se) {
@@ -66,8 +66,8 @@ function levels(pts) {
 function strengthIndex() {
   const lifts = liftList().filter(se => se.t === 'w');
   const act = lifts.filter(se => se.pts[se.pts.length - 1].d >= addDays(today(), -ANA.fresh));
-  const ls = lifts.map(se => levels(se.pts)).filter(l => l.length);
-  const res = { pts: [], used: act.filter(se => levels(se.pts).length).length, total: act.length, need: ANA.skip + ANA.base };
+  const ls = lifts.map(se => levels(se.pts.filter(p => !p.deload))).filter(l => l.length);
+  const res = { pts: [], used: act.filter(se => levels(se.pts.filter(p => !p.deload)).length).length, total: act.length, need: ANA.skip + ANA.base };
   if (!ls.length) return res;
   const start = monday(ls.reduce((a, l) => l[0].d < a ? l[0].d : a, ls[0][0].d)), end = monday(today()), prev = [];
   let log = 0;

@@ -143,7 +143,7 @@ function progressCard(t) {
   if (!S.sessions.length) return '';
   const cur = periodStats(addDays(t, -6), t), prev = periodStats(addDays(t, -13), addDays(t, -7));
   const first = sortedSessions()[0].date, full = daysBetween(first, t) >= 13;
-  const idx = strengthIndex(), now = idx[idx.length - 1], before = idx[idx.length - 2];
+  const idx = strengthIndex().pts, now = idx[idx.length - 1], before = idx[idx.length - 2];
   const prs = prEvents().filter(p => daysBetween(p.date, t) < 7).length;
   const row = (l, v, d) => '<li><span>' + l + '</span><b>' + v + '</b>' + (d || '<small></small>') + '</li>';
   return '<section class="card"><div class="row between"><div class="eyebrow">' + T('Últimos 7 días') + '</div><button class="link" data-act="go" data-tab="progreso">' + T('Ver progreso') + '</button></div><ul class="wkrows">' +
