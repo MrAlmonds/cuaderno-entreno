@@ -664,6 +664,20 @@ const ALIAS = {
   'Chest high-to-low flys': 'cable-crossover', 'DB lateral raise': 'lateral-raise-db', 'Rotación externa con banda a 90°': 'band-external-rotation', 'Preacher machine bicep curl': 'preacher-curl',
   'Tricep straight bar pushdown': 'bar-pushdown', 'Leg press': 'leg-press', 'Bulgarian split squat': 'bulgarian', 'Lying leg curl': 'lying-leg-curl', 'Leg extension': 'leg-extension'
 };
+/* Cómo se muestran esos nombres en cada idioma [es, en]. Lo guardado no cambia, así que el historial se mantiene. */
+const ALIAS_NAMES = {
+  'Pronated Lat Pulldown': ['Jalón al pecho en pronación', 'Pronated lat pulldown'], 'Technogym Chest Press': ['Press de pecho Technogym', 'Technogym chest press'],
+  'Bilateral Cable Rows': ['Remo en polea a dos manos', 'Bilateral cable row'], 'Pullover en polea alta': ['Pullover en polea alta', 'High cable pullover'],
+  'Chest supported DB lateral raise': ['Elevaciones laterales con pecho apoyado', 'Chest-supported DB lateral raise'], 'Face pull con cuerda': ['Face pull con cuerda', 'Rope face pull'],
+  'Cable bicep curl': ['Curl de bíceps en polea', 'Cable biceps curl'], 'Tricep rope extension': ['Extensión de tríceps con cuerda', 'Triceps rope extension'],
+  'RDL': ['Peso muerto rumano', 'Romanian deadlift'], 'Single leg press': ['Prensa a una pierna', 'Single-leg press'], 'Seated leg curl': ['Curl femoral sentado', 'Seated leg curl'],
+  'Abductors': ['Abductores', 'Abductors'], 'Adductors': ['Aductores', 'Adductors'], 'Calves of choice': ['Gemelo a elegir', 'Calves of choice'],
+  'Incline DB press': ['Press inclinado con mancuernas', 'Incline DB press'], 'Single arm neutral lat pulldown': ['Jalón neutro a una mano', 'Single-arm neutral lat pulldown'],
+  'Single arm machine row': ['Remo en máquina a una mano', 'Single-arm machine row'], 'Chest high-to-low flys': ['Aperturas de arriba abajo', 'High-to-low chest fly'],
+  'DB lateral raise': ['Elevaciones laterales con mancuernas', 'DB lateral raise'], 'Rotación externa con banda a 90°': ['Rotación externa con banda a 90°', 'Band external rotation at 90°'],
+  'Preacher machine bicep curl': ['Curl predicador en máquina', 'Machine preacher curl'], 'Tricep straight bar pushdown': ['Extensión de tríceps con barra recta', 'Straight-bar triceps pushdown'],
+  'Bulgarian split squat': ['Sentadilla búlgara', 'Bulgarian split squat'], 'Lying leg curl': ['Curl femoral tumbado', 'Lying leg curl']
+};
 /* grupos de la versión anterior (texto en español) */
 const GROUP_FROM_ES = { 'Pecho': 'chest', 'Espalda': 'back', 'Hombro': 'shoulders', 'Bíceps': 'biceps', 'Tríceps': 'triceps', 'Cuádriceps': 'quads', 'Isquios': 'hamstrings', 'Glúteo y cadera': 'glutes', 'Gemelo': 'calves', 'Core': 'core', 'Cardio y HIIT': 'cardio', 'Otros': 'other' };
 

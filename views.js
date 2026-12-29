@@ -104,9 +104,10 @@ function vHoy() {
   view.innerHTML = h;
 }
 function measureForm() {
-  const more = METRICS.slice(2).map(m => '<label class="fld" for="m-' + m.k + '">' + T(m.l) + ' (' + m.u + ')<input id="m-' + m.k + '" inputmode="decimal" autocomplete="off"></label>').join('');
-  return '<form class="mform" id="mform"><label class="fld" for="mdate">' + T('Fecha') + '<input type="date" id="mdate" value="' + today() + '"></label><label class="fld" for="mw">' + T('Peso') + ' (kg)<input id="mw" inputmode="decimal" placeholder="' + fmtIn(70.5) + '" autocomplete="off"></label><label class="fld" for="mc">' + T('Cintura') + ' (cm)<input id="mc" inputmode="decimal" placeholder="80" autocomplete="off"></label>' +
-    '<details class="more"><summary class="link">' + T('Más medidas') + '</summary><div class="mgrid">' + more + '</div></details><button class="btn ghost" type="submit">' + T('Guardar medida') + '</button></form>';
+  const dr = ui.mdraft || {}, val = id => ' value="' + esc(dr[id] || '') + '"';
+  const more = METRICS.slice(2).map(m => '<label class="fld" for="m-' + m.k + '">' + T(m.l) + ' (' + m.u + ')<input id="m-' + m.k + '" inputmode="decimal" autocomplete="off"' + val('m-' + m.k) + '></label>').join('');
+  return '<form class="mform" id="mform"><label class="fld" for="mdate">' + T('Fecha') + '<input type="date" id="mdate" value="' + esc(dr.mdate || today()) + '"></label><label class="fld" for="mw">' + T('Peso') + ' (kg)<input id="mw"' + val('mw') + ' inputmode="decimal" placeholder="' + fmtIn(70.5) + '" autocomplete="off"></label><label class="fld" for="mc">' + T('Cintura') + ' (cm)<input id="mc"' + val('mc') + ' inputmode="decimal" placeholder="80" autocomplete="off"></label>' +
+    '<details class="more"' + (METRICS.slice(2).some(m => dr['m-' + m.k]) ? ' open' : '') + '><summary class="link">' + T('Más medidas') + '</summary><div class="mgrid">' + more + '</div></details><button class="btn ghost" type="submit">' + T('Guardar medida') + '</button></form>';
 }
 
 /* ---------- Entreno ---------- */

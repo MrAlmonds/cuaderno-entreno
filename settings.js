@@ -95,7 +95,7 @@ function subRutina() {
       const id = 'r-' + k + '-' + i, o = ui.rex === k + '|' + i, d = 'data-rd="' + esc(k) + '" data-ri="' + i + '"', info = exInfo(e.n), lib = info && !info.custom && EXI[e.n];
       h += '<div class="rexrow' + (o ? ' open' : '') + '"><button class="rexsum" data-act="rexopen" data-d="' + esc(k) + '" data-i="' + i + '" aria-expanded="' + o + '"><span class="rnum">' + (i + 1) + '</span><span class="rtx"><b>' + esc(exName(e.n)) + '</b><small>' + esc(exSummary(e)) + '</small>' + (e.note ? '<small class="rnote">' + esc(e.note) + '</small>' : '') + '</span><i aria-hidden="true">' + (o ? '⌃' : '⌄') + '</i></button>';
       if (o) {
-        h += '<div class="rex">' + (lib ? '' : '<label class="fld wide" for="' + id + '-n">' + T('Nombre del ejercicio') + '<input id="' + id + '-n" ' + d + ' data-rf="n" value="' + esc(e.n) + '"></label>') +
+        h += '<div class="rex">' + (lib ? '' : '<label class="fld wide" for="' + id + '-n">' + T('Nombre del ejercicio') + '<input id="' + id + '-n" ' + d + ' data-rf="n" value="' + esc(exName(e.n)) + '"></label>') +
           '<label class="fld" for="' + id + '-s">' + T('Series') + '<input id="' + id + '-s" ' + d + ' data-rf="s" inputmode="numeric" value="' + esc(e.s) + '"></label>' +
           '<label class="fld" for="' + id + '-lo">' + T('Reps mín.') + '<input id="' + id + '-lo" ' + d + ' data-rf="lo" inputmode="numeric" value="' + esc(e.lo) + '"></label>' +
           '<label class="fld" for="' + id + '-hi">' + T('Reps máx.') + '<input id="' + id + '-hi" ' + d + ' data-rf="hi" inputmode="numeric" value="' + esc(e.hi) + '"></label>' +

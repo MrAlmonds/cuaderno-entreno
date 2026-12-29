@@ -58,7 +58,7 @@ function addMeasure() {
     m[M.k] = v; any = true;
   }
   if (!any) { toast(T('Escribe al menos una medida')); return; }
-  S.metrics.push(m); flush(); toast(T('Medida guardada')); render();
+  S.metrics.push(m); ui.mdraft = null; flush(); toast(T('Medida guardada')); render();
 }
 
 /* ---------- rutinas ---------- */
@@ -74,7 +74,7 @@ function importData(o) {
   let ns = 0, dup = 0, nm = 0;
   /* rutinas de la copia: formato nuevo (routines) o antiguo (routine + savedRoutines) */
   const inc = [];
-  if (Array.isArray(o.routines)) o.routines.forEach(r => { const c = cleanRoutine(r); if (c) { c.oldId = r.id; inc.push(c); } });
+  if (Array.isArray(o.routines)) o.routines.forEach(r => { const c = cleanRoutine(r); if (c) { c.oldId = r.id; if (r.legacy) c.legacy = true; inc.push(c); } });
   else {
     if (validRoutine(o.routine)) { const c = cleanRoutine(o.routine); if (c) { c.legacy = true; c.wasActive = true; inc.push(c); } }
     (Array.isArray(o.savedRoutines) ? o.savedRoutines : []).forEach(x => { if (x && validRoutine(x.routine)) { const c = cleanRoutine(Object.assign({}, x.routine, { name: x.name || x.routine.name })); if (c) inc.push(c); } });
@@ -200,7 +200,7 @@ function showIncoming(r) { ui.incoming = r; if (S.profile.onboarded && !ui.ob) {
 function checkHash() {
   const m = location.hash.match(/^#r=([A-Za-z0-9_-]+)/); if (!m) return;
   try { showIncoming(parseShared(m[1])); } catch (e) { toast(T('El enlace de la rutina no es válido')); }
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sin historial */ }
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* sin historial */ }
 }
 
 /* ---------- perfiles ---------- */
@@ -208,14 +208,14 @@ async function loadProfile(id) {
   P.active = id; saveIdx();
   const raw = await Store.rd(skey(id), lkey(id));
   S = raw ? migrate(raw) : freshState(); if (relabel()) save();
-  stopTimer(); ui.tab = S.draft ? 'entreno' : 'hoy'; ui.sub = null; ui.progEx = null; ui.confirm = null; ui.summary = null; ui.ob = null; ui.shareText = null; ui.calcRes = null; ui.calc = null; ui.hq = ''; ui.redit = null; ui.guide = null;
+  restoreTimer(); ui.mdraft = null; ui.tab = S.draft ? 'entreno' : 'hoy'; ui.sub = null; ui.progEx = null; ui.confirm = null; ui.summary = null; ui.ob = null; ui.shareText = null; ui.calcRes = null; ui.calc = null; ui.hq = ''; ui.redit = null; ui.guide = null;
   render(); window.scrollTo(0, 0);
 }
 async function switchProfile(id) { if (id === P.active) return; flush(); await loadProfile(id); }
 function addProfile() {
   flush(); const prev = P.active, id = 'p' + uid().slice(0, 5);
   P.list.push({ id, name: '' }); P.active = id; saveIdx(); S = freshState(); stopTimer();
-  ui.prevProfile = prev; ui.ob = null; ui.sub = null; ui.tab = 'hoy'; render(); window.scrollTo(0, 0);
+  ui.prevProfile = prev; ui.mdraft = null; ui.ob = null; ui.sub = null; ui.tab = 'hoy'; render(); window.scrollTo(0, 0);
 }
 async function removeProfile(id) {
   if (P.list.length < 2) return;
@@ -226,11 +226,18 @@ async function removeProfile(id) {
 }
 
 /* ---------- temporizador de descanso ---------- */
-function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; document.body.classList.add('timing'); renderTimer(); closeRestNotification(); }
-function stopTimer() { ui.timer = null; document.body.classList.remove('timing'); renderTimer(); if (document.visibilityState === 'visible') closeRestNotification(); }
+function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; S.timer = ui.timer; save(); document.body.classList.add('timing'); renderTimer(); closeRestNotification(); }
+/* Recupera el descanso en curso si la app se ha recargado o al cambiar de perfil. */
+function restoreTimer() {
+  const t = S.timer;
+  ui.timer = S.draft && t && t.end > Date.now() ? Object.assign({}, t, { fired: false }) : null;
+  S.timer = ui.timer;
+  document.body.classList.toggle('timing', !!ui.timer); renderTimer();
+}
+function stopTimer() { ui.timer = null; if (S.timer) { S.timer = null; save(); } document.body.classList.remove('timing'); renderTimer(); if (document.visibilityState === 'visible') closeRestNotification(); }
 function adjustTimer(delta) {
   const t = ui.timer; if (!t) return;
-  t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; renderTimer();
+  t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; S.timer = t; save(); renderTimer();
 }
 function renderTimer() {
   const el = $('#timer'), t = ui.timer;
@@ -260,6 +267,37 @@ setInterval(() => {
 }, 250);
 function setLanguage(l) { if (l !== 'es' && l !== 'en') return; setLang(l); if (S && relabel()) save(); render(); if (ui.sheet) renderSheet(); }
 
+/* ---------- botón Atrás del móvil ----------
+   Cada nivel abierto (pestaña, subpantalla, hoja, paso del inicio) añade una entrada al historial al tocarlo,
+   y Atrás cierra un nivel. Desde Hoy, Atrás sale de la app como siempre. */
+function navDepth() {
+  const sh = ui.sheet, onb = !S.profile.onboarded || !!ui.ob;
+  let n = sh ? (sh.view || sh.to || sh.create ? 2 : 1) : 0;
+  if (onb) return n + (ui.ob ? ui.ob.step - 1 : 0);
+  if (ui.tab !== 'hoy') n++;
+  if (ui.tab === 'ajustes' && ui.sub) n += BACK_TO[ui.sub] ? 2 : 1;
+  return n;
+}
+function syncNav() {
+  for (let d = (history.state && history.state.d) || 0; d < navDepth(); d++) history.pushState({ d: d + 1 }, '');
+}
+function goBack() {
+  const sh = ui.sheet;
+  if (sh) { if (sh.view || sh.to || sh.create) { sh.view = null; sh.to = null; sh.create = false; renderSheet(); } else closeSheet(); return; }
+  if (!S.profile.onboarded || ui.ob) ui.ob.step--;
+  else if (ui.tab === 'ajustes' && ui.sub) ui.sub = BACK_TO[ui.sub] || null;
+  else ui.tab = 'hoy';
+  ui.confirm = null; ui.shareText = null; ui.guide = null; render(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => {
+  const d = (e.state && e.state.d) || 0;
+  /* entrada que sobró porque ese nivel ya se cerró desde la propia app: se salta */
+  if (navDepth() <= d) { history.back(); return; }
+  while (navDepth() > d) goBack();
+});
+/* va después de los demás manejadores de clic, porque los eventos suben hasta document */
+document.addEventListener('click', syncNav);
+
 /* ---------- eventos ---------- */
 document.querySelector('.tabbar').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; ui.sub = null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
 $('#hsub').addEventListener('click', () => { if (P.list.length > 1) { ui.tab = 'ajustes'; ui.sub = 'perfil'; render(); window.scrollTo(0, 0); } });
@@ -274,6 +312,7 @@ document.addEventListener('pointerdown', () => { if (!ui.ac) { try { const AC = 
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
 
 function liveField(t) {
+  if (t.form && t.form.id === 'mform') { ui.mdraft = ui.mdraft || {}; ui.mdraft[t.id] = t.value; return true; }
   if (t.dataset.ob && ui.ob) { ui.ob[t.dataset.ob] = t.value; return true; }
   if (t.dataset.calc && ui.calc) { ui.calc[t.dataset.calc] = t.value; return true; }
   if (t.dataset.tool && ui.tools) { ui.tools[t.dataset.tool] = t.value; updateTools(); return true; }
@@ -566,6 +605,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.ins
   const raw = await Store.rd(skey(P.active), lkey(P.active));
   S = raw ? migrate(raw) : (window.__DEMO ? migrate(window.__DEMO) : freshState()); if (relabel()) save();
   ui.tab = S.draft ? 'entreno' : 'hoy';
+  restoreTimer();
   checkHash();
   render();
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* opcional */ }
