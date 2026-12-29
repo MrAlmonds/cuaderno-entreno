@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.0.2';
+const APP_VERSION = '4.1.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -76,7 +76,7 @@ const METRICS = [
 
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
+    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -92,6 +92,20 @@ function canon(n) {
 function canonEx(e) { if (e && e.n) e.n = canon(e.n); if (e && Array.isArray(e.alts)) e.alts = e.alts.map(canon); if (e && e.g && !GROUP_L[e.g]) e.g = GROUP_FROM_ES[e.g] || undefined; if (e && !e.g) delete e.g; return e; }
 function canonRoutine(r) { r.order.forEach(k => r.days[k].ex.forEach(canonEx)); return r; }
 
+/* Sesiones borradas: se pueden recuperar durante 30 días. */
+const TRASH_DAYS = 30;
+function liveTrash(list) { const lim = addDays(today(), -TRASH_DAYS); return (Array.isArray(list) ? list : []).filter(x => x && x.s && x.at > lim); }
+function trashSession(id) {
+  const s = S.sessions.find(x => x.id === id); if (!s) return false;
+  S.sessions = S.sessions.filter(x => x !== s); S.trash = liveTrash(S.trash).filter(x => x.s.id !== id); S.trash.push({ s, at: today() });
+  return true;
+}
+function restoreSession(id) {
+  const i = S.trash.findIndex(x => x.s.id === id); if (i < 0) return false;
+  const [{ s }] = S.trash.splice(i, 1);
+  if (!S.sessions.some(x => x.id === id)) S.sessions.push(s);
+  return true;
+}
 function migrate(s) {
   const base = freshState();
   if (!s || typeof s !== 'object') return base;
@@ -119,6 +133,7 @@ function migrate(s) {
   delete out.routine; delete out.savedRoutines;
   out.sessions = (Array.isArray(out.sessions) ? out.sessions : []).map(x => { (x.ex || []).forEach(e => { e.n = canon(e.n); }); return x; });
   out.metrics = Array.isArray(out.metrics) ? out.metrics : [];
+  out.trash = liveTrash(out.trash).map(x => { (x.s.ex || []).forEach(e => { e.n = canon(e.n); }); return x; });
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
   out.dayTypes = out.dayTypes || {};
   out.videos = cleanVideos(out.videos);
