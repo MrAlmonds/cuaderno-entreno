@@ -400,5 +400,20 @@ const EN = {
   "Bajan peso y cintura: vas perdiendo grasa. Vigila que la fuerza se mantenga.": "Weight and waist are both down: you are losing fat. Make sure your strength holds.",
   "Suben peso y cintura: parte de lo que ganas puede ser grasa. Si no es lo que buscas, ajusta las calorías.": "Weight and waist are both up: some of the gain may be fat. If that is not the goal, adjust calories.",
   "La cintura sube con el peso estable. Mira el descanso, la sal y el estrés antes de sacar conclusiones.": "Waist is up with stable weight. Check rest, salt and stress before drawing conclusions.",
-  "Peso y cintura se mantienen estables.": "Weight and waist are steady."
+  "Peso y cintura se mantienen estables.": "Weight and waist are steady.",
+  "Opciones": "Options",
+  "{n} de {t} series": "{n} of {t} sets",
+  "Añadir serie": "Add set",
+  "Quitar serie": "Remove set",
+  "Quita la última": "Removes the last one",
+  "Ahora son {n}": "Currently {n}",
+  "Añadir calentamiento": "Add warm-up",
+  "Series de aproximación hasta el peso de trabajo": "Ramp-up sets to your working weight",
+  "Ver discos": "Show plates",
+  "Ocultar discos": "Hide plates",
+  "Qué poner a cada lado de la barra": "What to load on each side of the bar",
+  "Iniciar descanso": "Start rest",
+  "Alternativas parecidas o buscar en el catálogo": "Similar alternatives or search the catalog",
+  "Quitar de hoy": "Remove from today",
+  "La rutina no cambia": "Your routine does not change"
 };

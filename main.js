@@ -2,11 +2,13 @@
 /* Cuaderno de entreno: acciones, temporizador, eventos y arranque. */
 
 /* ---------- sesiones ---------- */
+/* Si el ejercicio abierto no se ve entero, se sube hasta su cabecera, debajo de la barra. */
+function showEx(i) { const el = document.getElementById('ex-' + i); if (!el) return; const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: 'start' }); }
 function startDraft(day) {
   if (S.draft && !S.draft.editingId && doneSets(S.draft) === 0) S.draft = null;
   if (S.draft) { ui.tab = 'entreno'; render(); toast(T('Termina o descarta antes la sesión en curso')); return; }
   S.draft = { day, rid: day === 'LIBRE' ? null : AR().id, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra: [], swap: {}, note: '', editingId: null };
-  ui.summary = null; ui.tab = 'entreno'; ui.sub = null; ui.guide = null; save(); render(); window.scrollTo(0, 0);
+  ui.summary = null; ui.tab = 'entreno'; ui.sub = null; ui.guide = null; ui.openEx = null; save(); render(); window.scrollTo(0, 0);
   toast(T('Sesión iniciada. El cronómetro está en marcha.'));
   if (day === 'LIBRE') openPicker('session');
 }
@@ -401,7 +403,7 @@ async function act(b) {
       if (S.draft && !S.draft.editingId && doneSets(S.draft) > 0) { ui.tab = 'entreno'; render(); toast(T('Termina o descarta antes la sesión en curso')); return; }
       const extra = s.ex.map(e => { const x = exDefaults(e.n); x.s = Math.max(1, work(e.sets).length); delete x.alts; return x; });
       S.draft = { day: 'LIBRE', dn: dayName(s.day, s), rid: null, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra, swap: {}, note: '', editingId: null };
-      ui.summary = null; ui.tab = 'entreno'; ui.sub = null; save(); render(); window.scrollTo(0, 0); toast(T('Sesión iniciada con los mismos ejercicios')); break;
+      ui.summary = null; ui.tab = 'entreno'; ui.sub = null; ui.openEx = null; save(); render(); window.scrollTo(0, 0); toast(T('Sesión iniciada con los mismos ejercicios')); break;
     }
     case 'sess2routine': {
       const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return;
@@ -445,11 +447,16 @@ async function act(b) {
         if (tType(ex) === 'w' && v.k !== 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
         let runStart = i; while (runStart > 0 && ui.cur[runStart - 1].ss && ex.ss) runStart--;
         const next = ui.cur[i + 1], pairFirst = !!(ex.ss && next && next.ss && (i - runStart) % 2 === 0);
+        /* qué queda abierto: la pareja de la superserie, este mismo si le faltan series, o el siguiente pendiente */
+        const pend = x => { const n = d.rows[x.n] || x.s || 1, a = d.vals[x.n] || []; for (let q = 0; q < n; q++) if (!(a[q] && a[q].done)) return true; return false; };
+        const prevEx = ui.cur[i - 1], pair = ex.ss ? (pairFirst ? next : prevEx && prevEx.ss && (i - runStart) % 2 === 1 ? prevEx : null) : null;
+        ui.openEx = pair && pend(pair) ? pair.n : pend(ex) ? ex.n : null;
         save(); render();
+        if (ui.openEx !== ex.n) { const a = document.querySelector('article.ex'); if (a) showEx(+a.id.slice(3)); }
         if (pairFirst) toast(T('Superserie: pasa a {n}', { n: exName(next.n) }));
         else { if (ex.rest && !d.editingId) restFor(i, v.k === 'w' ? Math.min(60, ex.rest) : null); if (note) toast(note); }
         return;
-      } else v.done = false;
+      } else { v.done = false; ui.openEx = ex.n; }
       save(); render(); break;
     }
     case 'addset': { const ex = ui.cur[+b.dataset.i]; d.rows[ex.n] = (d.rows[ex.n] || ex.s || 1) + 1; save(); render(); break; }
@@ -487,6 +494,13 @@ async function act(b) {
       ui.confirm = null; save(); render(); toast(T('Quitado de la sesión de hoy. La rutina no cambia.'), { label: T('Deshacer'), fn: () => undoDraft(snap) }); break;
     }
     case 'pickex': openPicker('session'); break;
+    case 'exopts': openPicker('opts', { i: +b.dataset.i }); break;
+    case 'exopen': {
+      const e = ui.cur[+b.dataset.i]; if (!e) return;
+      /* tocar la cabecera del abierto lo pliega; tocar una fila lo abre */
+      ui.openEx = b.classList.contains('exrow') ? e.n : ''; ui.guide = null; render();
+      showEx(+b.dataset.i); break;
+    }
     case 'save': saveSession(); break;
     case 'discard': ui.confirm = 'discard'; render(); break;
     case 'discard-yes': S.draft = null; ui.confirm = null; stopTimer(); ui.tab = 'hoy'; flush(); render(); toast(T('Sesión descartada')); break;
@@ -593,7 +607,7 @@ async function act(b) {
   }
 }
 view.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && view.contains(b)) act(b); });
-$('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b); });
+$('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.hasAttribute('data-opt')) closeSheet(); act(b); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { keepAwake(); renderTimer(); } });
 window.addEventListener('pagehide', flush);
 window.addEventListener('hashchange', checkHash);
