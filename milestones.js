@@ -101,8 +101,8 @@ async function shareYear() {
   g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
   ['#c9202a', '#1656b0', '#f4c20d', '#16784a'].forEach((col, i) => { g.fillStyle = col; g.fillRect(i * W / 4, 0, W / 4, 28); });
   g.fillStyle = '#fff'; fit(T('Tu año {y}', { y: a.y }), 900, 110, 80, 200);
-  let y = 380;
-  yearRows(a).forEach(r => { g.fillStyle = '#fff'; fit(r[0], 900, 110, 80, y); g.fillStyle = '#a2a29a'; fit(r[1], 600, 38, 80, y + 52); y += 185; });
+  let y = 370;
+  yearRows(a).forEach(r => { g.fillStyle = '#fff'; fit(r[0], 900, 110, 80, y); g.fillStyle = '#a2a29a'; fit(r[1], 600, 38, 80, y + 52); y += 175; });
   [[T('Tu ejercicio favorito'), a.fav && exName(a.fav)], [T('Tu mayor progresión'), a.up && exName(a.up.n) + ' +' + fmt(a.up.v, 0) + ' %']].forEach(([l, v]) => {
     if (!v) return; g.fillStyle = '#a2a29a'; fit(l, 600, 34, 80, y); g.fillStyle = '#f4c20d'; fit(v, 900, 58, 80, y + 66); y += 140;
   });
