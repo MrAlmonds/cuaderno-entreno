@@ -89,6 +89,7 @@ function altBase() {
   return null;
 }
 function sheetTitle(sh) {
+  if (sh.mode === 'opts') { const e = ui.cur[sh.i]; return e ? exName(e.n) : ''; }
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
   if (sh.view) return T('Cómo se hace');
@@ -106,12 +107,13 @@ function renderSheet() {
     return;
   }
   let body;
-  if (sh.create) body = sheetCreate();
+  if (sh.mode === 'opts') body = optsSheet();
+  else if (sh.create) body = sheetCreate();
   else if (sh.to) body = sheetSwapConfirm();
   else if (sh.view) body = sheetView();
   else body = sheetBody();
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
-  if (!sh.create && !sh.to && !sh.view) renderSheetList();
+  if (sh.mode !== 'opts' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
@@ -194,7 +196,7 @@ function pickExercise(id) {
     const d = S.draft; if (!d) return;
     if (exList(d).some(e => e.n === id)) { toast(T('Ese ejercicio ya está en la sesión')); return; }
     if (d.skip) delete d.skip[id];
-    d.extra = d.extra || []; d.extra.push(newEx(item)); save(); closeSheet(); render(); toast(T('Añadido: {n}', { n: exName(id) }));
+    d.extra = d.extra || []; d.extra.push(newEx(item)); ui.openEx = id; save(); closeSheet(); render(); toast(T('Añadido: {n}', { n: exName(id) }));
   }
 }
 function createExercise() {
@@ -218,6 +220,7 @@ function doSwap(from, to, both) {
   const origKey = Object.keys(d.swap).find(k => d.swap[k] === from);
   const baseName = origKey || from, inDay = day && day.ex.find(e => e.n === baseName);
   moveDraftData(d, from, to);
+  if (ui.openEx === from) ui.openEx = to;
   if (inDay) {
     if (both) { const i = day.ex.indexOf(inDay); day.ex[i] = swapped(inDay, to); if (inDay.note) day.ex[i].note = inDay.note; delete d.swap[baseName]; savedRoutine(R); }
     else { if (to === baseName) delete d.swap[baseName]; else d.swap[baseName] = to; }
