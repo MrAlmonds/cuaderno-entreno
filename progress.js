@@ -226,7 +226,7 @@ function progFuerza() {
   /* recta de tendencia sobre el periodo mostrado */
   if (tr && pts.length >= 3) { const t0 = parseD(pts[0].d).getTime(); series.push({ pts: [pts[0].d, pts[pts.length - 1].d].map(d => ({ d, y: tr.a + tr.perWeek / 7 * ((parseD(d).getTime() - t0) / 86400000) })), color: 'var(--muted)', dash: '5 4', w: 1.75 }); }
   h += '<div class="chart">' + lineChart(series, { label: T('Evolución de {n}', { n: exName(ui.progEx) }) }) + '</div>';
-  h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + (series.length > 1 ? ' · <i class="lg-tr" aria-hidden="true"></i>' + T('Tendencia') : '') + '</p>';
+  h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + (series.length > 1 ? '<i class="lg-tr" aria-hidden="true"></i>' + T('Tendencia') : '') + '</p>';
   if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
   h += '</section>';
   /* volumen por sesión */
@@ -249,7 +249,7 @@ function rankCard() {
 function splitBar(a, b, la, lb, lo, hi) {
   const tot = a + b; if (!tot) return '';
   const pa = a / tot * 100, ok = pa >= lo && pa <= hi;
-  return '<div class="split"><div class="sl"><span>' + la + ' <b>' + fmt(pa, 0) + ' %</b></span><span><b>' + fmt(100 - pa, 0) + ' %</b> ' + lb + '</span></div><div class="sb" aria-hidden="true"><i style="width:' + pa.toFixed(1) + '%"></i><u style="left:' + lo + '%;width:' + (hi - lo) + '%"></u></div><div class="sm small muted">' + (ok ? T('Equilibrado') : T('Descompensado')) + ' · ' + T('zona sana: {a}-{b} %', { a: lo, b: hi }) + '</div></div>';
+  return '<div class="split"><div class="sl"><span>' + la + ' <b>' + fmt(pa, 0) + ' %</b></span><span><b>' + fmt(100 - pa, 0) + ' %</b> ' + lb + '</span></div><div class="sb" aria-hidden="true"><i style="width:' + pa.toFixed(1) + '%"></i><u style="left:' + lo + '%;width:' + (hi - lo) + '%"></u></div><div class="sm small muted">' + (ok ? T('Equilibrado') : T('Descompensado')) + ', ' + T('zona sana: {a}-{b} %', { a: lo, b: hi }) + '</div></div>';
 }
 function progVolumen() {
   const cur = monday(today()), weeks = [];

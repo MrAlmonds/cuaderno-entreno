@@ -140,7 +140,7 @@ function vEntreno() {
   if (d.editingId) {
     h = '<section class="card live-edit"><div class="eyebrow">' + T('Editando sesión guardada') + '</div><h2>' + esc(title) + '</h2><label class="fld" for="sdate">' + T('Fecha') + '<input type="date" id="sdate" value="' + esc(d.date) + '"></label></section>';
   } else {
-    h = '<section class="live ' + dayTone(d.day, d.rid) + (paused ? ' paused' : '') + '" aria-label="' + T('Sesión en curso') + '"><div class="live-row"><div class="live-title"><h2>' + esc(title) + '</h2><p>' + (paused ? T('En pausa') : d.date === today() ? T('Hoy') : fdate(d.date)) + ' · ' + T('{n} de {t} series', { n: done, t: plan }) + '</p></div>' +
+    h = '<section class="live ' + dayTone(d.day, d.rid) + (paused ? ' paused' : '') + '" aria-label="' + T('Sesión en curso') + '"><div class="live-row"><div class="live-title"><h2>' + esc(title) + '</h2><p>' + (paused ? T('En pausa') : d.date === today() ? T('Hoy') : fdate(d.date)) + ', ' + T('{n} de {t} series', { n: done, t: plan }) + '</p></div>' +
       '<b class="live-clock" data-clock>' + mmss(elapsed(d) / 1000) + '</b>' +
       '<button class="live-pause" data-act="pause" aria-pressed="' + paused + '" aria-label="' + (paused ? T('Seguir') : T('Pausar')) + '">' + (paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>') + '</button></div>' +
       barLoad(d, list) + '</section>';
@@ -198,8 +198,8 @@ function exRow(e, i, d, isCur) {
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
   const done = vals.slice(0, rows).filter(v => v && v.done), all = done.length >= rows;
   const sets = work(done.map(v => ({ w: num(v.w), r: num(v.r), k: v.k })));
-  const sub = all && sets.length ? sets.map(z => setTxt(t, z)).join(' · ') : targetTxt(e, rows) + (e.ss ? ' · ' + T('superserie') : '');
-  return '<button class="exrow' + (all ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '" data-act="exopen" data-i="' + i + '" aria-expanded="false"><span class="num">' + (all ? '✓' : i + 1) + '</span><span class="xtx"><b>' + esc(exName(e.n)) + '</b><small>' + esc(sub) + '</small></span><span class="xn">' + done.length + '/' + rows + '</span></button>';
+  const sub = all && sets.length ? setsHtml(t, sets) : esc(targetTxt(e, rows) + (e.ss ? ', ' + T('superserie') : ''));
+  return '<button class="exrow' + (all ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '" data-act="exopen" data-i="' + i + '" aria-expanded="false"><span class="num">' + (all ? '✓' : i + 1) + '</span><span class="xtx"><b>' + esc(exName(e.n)) + '</b><small>' + sub + '</small></span><span class="xn">' + done.length + '/' + rows + '</span></button>';
 }
 function exCard(e, i, d, isCur) {
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
@@ -234,7 +234,7 @@ function exCard(e, i, d, isCur) {
     h += '<button class="check" data-act="check" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + !!v.done + '" aria-label="' + T('Serie {n} hecha', { n: j + 1 }) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>';
   }
   h += '</div><div class="exbtns">' + (info ? '<button class="btn soft small" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
-    '<button class="btn soft small" data-act="exopts" data-i="' + i + '" aria-haspopup="dialog">' + T('Opciones') + ' ⋯</button></div></article>';
+    '<button class="btn soft small" data-act="exopts" data-i="' + i + '" aria-haspopup="dialog">' + T('Opciones') + '</button></div></article>';
   return h;
 }
 /* Hoja «Opciones» de un ejercicio: lo que se usa de vez en cuando. */

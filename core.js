@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.0.1';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -113,6 +113,7 @@ function migrate(s) {
   out.routines = out.routines.filter(validRoutine).map(r => { r.id = r.id || uid(); r.name = String(r.name || 'Rutina').slice(0, 60); return canonRoutine(r); });
   /* nombres de día de la rutina original con punto medio (versiones anteriores) */
   out.routines.forEach(r => r.order.forEach(k => { const D = r.days[k]; if (/^(Upper|Lower) · (tensión|volumen)$/.test(D.name)) D.name = D.name.replace(' · ', ' '); }));
+  out.routines.forEach(r => { r.name = r.name.replace(/ · (\d+ días)$/, ', $1'); });
   (out.sessions || []).forEach(x => { if (typeof x.dn === 'string' && /^(Upper|Lower) · (tensión|volumen)$/.test(x.dn)) x.dn = x.dn.replace(' · ', ' '); });
   if (!out.routines.some(r => r.id === out.activeRoutine)) out.activeRoutine = out.routines.length ? out.routines[0].id : null;
   delete out.routine; delete out.savedRoutines;
