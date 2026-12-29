@@ -132,3 +132,13 @@ test('la vista previa de una copia no cambia nada', () => {
   run('applyImport()');
   assert.strictEqual(run('S.sessions.length + "," + S.metrics.length'), '2,1');
 });
+
+test('el RIR y el descanso real se conservan al guardar y al editar', () => {
+  const run = app();
+  run(draft("[{ w: '20', r: '10', done: true, rir: 2, gap: 95 }, { w: '20', r: '9', done: true, rir: 9, gap: 4000 }]"));
+  run('saveSession()');
+  const want = [[[{ w: 20, r: 10, rir: 2, gap: 95 }, { w: 20, r: 9 }]]];
+  assert.deepStrictEqual(sets(run), want);
+  run('loadForEdit(S.sessions[0].id); saveSession()');
+  assert.deepStrictEqual(sets(run), want);
+});

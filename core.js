@@ -335,7 +335,15 @@ function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<sp
 const SET_KINDS = { w: ['Calentamiento', 'C'], f: ['Al fallo', 'F'], d: ['Drop set', 'D'] };
 const KIND_ORDER = ['', 'w', 'f', 'd'];
 /* Lo que lleva una serie además de peso y repeticiones. Guardar, editar e importar pasan por aquí. */
-function setExtras(z) { return z && Object.hasOwn(SET_KINDS, z.k) ? { k: z.k } : {}; }
+/* rir: repeticiones que quedaban en la recámara, 0 a 4 (4 = cuatro o más). Opcional.
+   gap: segundos desde que se marcó la serie anterior del mismo ejercicio (incluye hacer la serie). Opcional. */
+function setExtras(z) {
+  const o = z && Object.hasOwn(SET_KINDS, z.k) ? { k: z.k } : {};
+  if (z && Number.isInteger(z.rir) && z.rir >= 0 && z.rir <= 4) o.rir = z.rir;
+  if (z && Number.isFinite(z.gap) && z.gap >= 20 && z.gap <= 600) o.gap = Math.round(z.gap);
+  return o;
+}
+function rirTxt(n) { return n >= 4 ? '4+' : String(n); }
 function kindLetter(k) { return SET_KINDS[k] ? T(SET_KINDS[k][1]) : ''; }
 function work(sets) { return (sets || []).filter(z => z && z.k !== 'w'); }
 /* Series de aproximación hasta el peso de trabajo (aprox. 50, 70 y 85 %), redondeadas a 2,5 kg. */

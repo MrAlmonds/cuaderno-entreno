@@ -20,6 +20,7 @@ function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', '
 
 const EN = {
   /* modo Focus */
+  'Repeticiones que te quedaban (RIR)': 'Reps you had left (RIR)', '¿Cuántas más podrías haber hecho en la serie {n}?': 'How many more could you have done in set {n}?', 'Descanso real (s)': 'Actual rest (s)',
   'Vista del entreno': 'Workout view', 'Lista': 'List', 'Ejercicio {n} de {t}': 'Exercise {n} of {t}', 'Anterior': 'Previous', 'Ejercicio anterior': 'Previous exercise', 'Ejercicio siguiente': 'Next exercise',
   'Copiar la anterior': 'Copy previous set', 'Como la última vez': 'Same as last time', 'Borrar': 'Delete', 'Salto de {v} kg. Toca para cambiarlo': '{v} kg step. Tap to change it', 'Restar {v}': 'Subtract {v}', 'Sumar {v}': 'Add {v}',
   'Completar serie {n}': 'Complete set {n}', 'Guardar cambio': 'Save change', 'Desmarcar': 'Unmark', 'Siguiente ejercicio': 'Next exercise', 'Ejercicio completado': 'Exercise done', 'Serie apuntada': 'Set logged', 'Récord en {n}': 'New record: {n}',

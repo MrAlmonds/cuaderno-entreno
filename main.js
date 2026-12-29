@@ -14,7 +14,7 @@ function startDraft(day) {
 }
 function togglePause() {
   const d = S.draft; if (!d || d.editingId) return;
-  if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; toast(T('Sesión reanudada')); }
+  if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; d.resumedAt = Date.now(); toast(T('Sesión reanudada')); }
   else { d.pausedAt = Date.now(); stopTimer(); toast(T('Sesión en pausa')); }
   save(); render();
 }
@@ -182,8 +182,8 @@ async function shareOut(text, title) {
 function exportCsv() {
   const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
   const q = x => { x = String(x == null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; /* que la hoja no lo lea como fórmula */ return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-  const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)')]];
-  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '']))));
+  const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)'), 'RIR', T('Descanso real (s)')]];
+  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '', z.rir != null ? rirTxt(z.rir) : '', z.gap || '']))));
   const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
   const blob = new Blob([text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'cuaderno-entreno-' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -408,6 +408,10 @@ $('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.she
 function markDone(i, j) {
   const d = S.draft, ex = ui.cur[i], v = d.vals[ex.n][j];
   v.done = true;
+  /* descanso real: desde la serie anterior del ejercicio, salvo que en medio haya habido una pausa o una interrupción larga */
+  const prevAt = Math.max(0, ...d.vals[ex.n].map(z => z && z !== v && z.done && z.at || 0));
+  v.at = Date.now(); delete v.gap;
+  if (prevAt && !d.editingId && !d.pausedAt && !(d.resumedAt > prevAt)) { const g = Math.round((v.at - prevAt) / 1000); if (g >= 20 && g <= 600) v.gap = g; }
   if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; }
   /* aviso suave ante un salto grande de carga respecto a la última sesión */
   const last = lastFor(ex.n, d.editingId), w = num(v.w);
@@ -498,7 +502,7 @@ async function act(b) {
         if (!(num(v.r) > 0)) { toast(tType(ex) === 'time' ? T('Escribe los segundos') : tType(ex) === 'dist' ? T('Escribe los minutos') : T('Escribe las repeticiones')); rEl.focus(); return; }
         markDone(i, j);
         return;
-      } else { v.done = false; ui.openEx = ex.n; }
+      } else { v.done = false; delete v.at; delete v.gap; ui.openEx = ex.n; }
       save(); render(); break;
     }
     case 'addset': { const ex = ui.cur[+b.dataset.i]; d.rows[ex.n] = (d.rows[ex.n] || ex.s || 1) + 1; save(); render(); break; }

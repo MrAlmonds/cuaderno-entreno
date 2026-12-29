@@ -570,7 +570,7 @@ body.focusing .timer{display:none}
 .fbody>*{flex:none}
 .fbody.enter{animation:fin .18s ease-out}
 @keyframes fin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-.fhead h2{font:900 30px/.98 var(--f);font-stretch:74%;text-transform:uppercase}
+.fname{position:sticky;top:-12px;z-index:1;margin:-12px 0 -8px;padding:12px 0 4px;background:var(--surface);font:900 30px/.98 var(--f);font-stretch:74%;text-transform:uppercase}
 .fhead>p{margin-top:4px;font-size:13.5px}
 .ftarget{display:flex;flex-wrap:wrap;gap:0 16px;font-weight:700;color:var(--muted)}.ftarget b{color:var(--ink)}
 .fsets{display:flex;flex-direction:column;gap:3px}
@@ -618,6 +618,14 @@ body.focusing .timer{display:none}
 .frest .ftbtns button{background:#2c2c29;color:#fff;min-height:54px}.frest .ftbtns .skip{background:#fff;color:#14140f}
 .frest>.link{color:#fff;justify-content:center;min-height:40px;flex:none}
 .frest.fin{background:var(--green)}.frest.fin .fcount b{color:#fff}
-@media (max-height:700px){.fkeys button{min-height:40px}.fsteps button,.fquick button{min-height:40px}.fhead h2{font-size:24px}.fgo .btn{min-height:50px}}
+@media (max-height:700px){.fkeys button{min-height:40px}.fsteps button,.fquick button{min-height:40px}.fname{font-size:24px}.fmus{display:none}.fgo .btn{min-height:50px}}
 @media (prefers-reduced-motion:reduce){.fbody.enter{animation:none}}
 body.focusing .toast{top:calc(env(safe-area-inset-top,0px) + 92px)}
+.frir{flex:.6}
+.frirs{display:flex;gap:4px}
+.frirs button{flex:1;min-height:44px;border:0;border-radius:2px;background:var(--surface);font:850 22px var(--f);font-stretch:70%}
+.frirs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.fprev small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.fask{display:flex;flex-direction:column;gap:6px;flex:none}.fask>span{font-size:13px;font-weight:750;color:#d6d6cf}
+.frest .frirs button{background:#2c2c29;color:#fff}.frest .frirs button[aria-pressed="true"]{background:var(--yellow);color:#14140f}
+.frest{max-height:66%}

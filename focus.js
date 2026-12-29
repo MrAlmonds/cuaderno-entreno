@@ -31,10 +31,11 @@ function focusState() {
   const last = lastFor(e.n, d.editingId), sg = suggest(e, last);
   const lastOf = q => { if (!last || (vals[q] && vals[q].k === 'w')) return null; let wb = 0; for (let p = 0; p < q; p++) if (vals[p] && vals[p].k === 'w') wb++; return last.sets[q - wb] || null; };
   const fields = t === 'w' || t === 'dist' ? ['w', 'r'] : ['r'];
-  const k = fields.includes(fx.k) ? fx.k : fields[0];
+  const effort = t === 'w' || t === 'reps';
+  const k = fields.includes(fx.k) || (fx.k === 'rir' && effort) ? fx.k : fields[0];
   const v = vals[j] || {}, ph = setHints(vals, j, lastOf(j), sg);
   const shown = f => v[f] != null && v[f] !== '' ? String(v[f]) : ph[f] == null || ph[f] === '' ? '' : fmtIn(+num(ph[f]));
-  return { d, list, cur, i, e, t, vals, rows, pending, j, v, last, lastOf, sg, fields, k, shown };
+  return { d, list, cur, i, e, t, vals, rows, pending, j, v, last, lastOf, sg, fields, effort, k, shown };
 }
 
 function focusStep(e) {
@@ -62,7 +63,7 @@ function renderFocus() {
     '<button class="fnav" data-f="next" aria-label="' + T('Ejercicio siguiente') + '"' + (i === list.length - 1 ? ' disabled' : '') + '>›</button>' +
     '<b class="fclock" data-clock>' + mmss(elapsed(d) / 1000) + '</b><button class="fexit" data-f="exit">' + T('Lista') + '</button></div>' + barLoad(d, list) + '</section>';
 
-  h += '<div class="fbody' + (changed ? ' enter' : '') + '"><div class="fhead"><h2>' + esc(exName(e.n)) + '</h2>' + (muscles ? '<p class="muted">' + esc(muscles) + '</p>' : '') +
+  h += '<div class="fbody' + (changed ? ' enter' : '') + '"><h2 class="fname">' + esc(exName(e.n)) + '</h2><div class="fhead">' + (muscles ? '<p class="muted fmus">' + esc(muscles) + '</p>' : '') +
     '<p class="ftarget"><b>' + esc(target) + '</b>' + (e.rir && e.rir !== '—' ? '<span>RIR ' + esc(e.rir) + '</span>' : '') + (e.rest ? '<span>' + T('Descanso') + ' ' + mmss(e.rest) + '</span>' : '') + (e.ss ? '<span>' + T('Superserie') + '</span>' : '') + '</p>' +
     (e.note ? '<p class="line exnote">' + esc(e.note) + '</p>' : '') + (s.sg ? '<p class="line sg' + (s.sg.kind === 'up' ? '' : ' hold') + '"><b>' + esc(s.sg.txt) + '</b></p>' : '') + '</div>';
   h += '<div class="fsets"><div class="fsh' + (s.fields.length === 1 ? ' one' : '') + '" aria-hidden="true"><span>' + T('Serie') + '</span><span>' + T('Anterior') + '</span>' + s.fields.map(f => '<span>' + unitOf(t, f) + '</span>').join('') + '<span></span></div>';
@@ -70,29 +71,34 @@ function renderFocus() {
     const a = vals[q] || {}, ls = s.lastOf(q), ph = setHints(vals, q, ls, s.sg);
     const cell = f => a[f] != null && a[f] !== '' ? esc(a[f]) : '<em>' + (ph[f] == null || ph[f] === '' ? '' : fmtIn(+num(ph[f]))) + '</em>';
     h += '<div class="fset' + (q === j ? ' on' : '') + (a.done ? ' done' : '') + (s.fields.length === 1 ? ' one' : '') + '"><button class="sn' + (a.k ? ' k-' + a.k : '') + '" data-act="setkind" data-i="' + i + '" data-j="' + q + '" aria-label="' + T('Serie {n}', { n: q + 1 }) + '. ' + T('Toca para cambiar el tipo') + '">' + (a.k ? kindLetter(a.k) : q + 1 - vals.slice(0, q).filter(z => z && z.k === 'w').length) + '</button>' +
-      '<button class="fpick" data-f="set" data-j="' + q + '" aria-pressed="' + (q === j) + '"><span class="fprev">' + (ls ? esc(setTxt(t, ls)) : '—') + '</span>' + s.fields.map(f => '<b>' + cell(f) + '</b>').join('') + '<span class="fok" aria-hidden="true">' + (a.done ? '✓' : '') + '</span></button></div>';
+      '<button class="fpick" data-f="set" data-j="' + q + '" aria-pressed="' + (q === j) + '"><span class="fprev">' + (ls ? esc(setTxt(t, ls)) : '—') + (ls && ls.rir != null ? '<small>RIR ' + rirTxt(ls.rir) + '</small>' : '') + '</span>' + s.fields.map(f => '<b>' + cell(f) + '</b>').join('') + '<span class="fok" aria-hidden="true">' + (a.done ? '✓' : '') + '</span></button></div>';
   }
   h += '</div><div class="ffoot">' + (i < list.length - 1 ? '<p class="small muted">' + T('Siguiente') + ': ' + esc(exName(list[i + 1].n)) + '</p>' : '<span></span>') + '<button class="link" data-act="exopts" data-i="' + i + '" aria-haspopup="dialog">' + T('Opciones') + '</button></div></div>';
 
   h += resting && !fx.pad ? focusRest(s) : focusPad(s);
   focusEl.innerHTML = h; focusEl.hidden = false;
   const nb = focusEl.querySelector('.fbody'); nb.scrollTop = top;
-  const on = focusEl.querySelector('.fset.on'); if (on) { const r = on.getBoundingClientRect(), br = nb.getBoundingClientRect(); if (r.bottom > br.bottom || r.top < br.top) nb.scrollTop += r.top - br.top - br.height / 3; }
+  const on = focusEl.querySelector('.fset.on'); if (on) { const r = on.getBoundingClientRect(), br = nb.getBoundingClientRect(); const under = nb.querySelector('.fname').offsetHeight + 8; if (r.bottom > br.bottom) nb.scrollTop += r.bottom - br.bottom + 6; else if (r.top < br.top + under) nb.scrollTop -= br.top + under - r.top; }
   focusTick();
 }
 
+/* Repeticiones que quedaban en la recámara. Tocar la marcada la quita. */
+function rirChips(j, val) {
+  return '<div class="frirs" role="group" aria-label="' + T('Repeticiones que te quedaban (RIR)') + '">' + [0, 1, 2, 3, 4].map(n => '<button data-f="rir" data-j="' + j + '" data-v="' + n + '" aria-pressed="' + (val === n) + '">' + rirTxt(n) + '</button>').join('') + '</div>';
+}
+
 function focusPad(s) {
-  const { e, t, i, j, v, k, fields, pending, list } = s;
+  const { e, t, i, j, v, k, fields, pending, list, effort } = s;
   const allDone = pending < 0, editing = !!v.done;
   const step = k === 'w' ? (t === 'dist' ? 0.5 : focusStep(e)) : t === 'time' ? 5 : 1;
   let h = '<div class="fpad">';
-  h += '<div class="ffields">' + fields.map(f => '<button class="ffield" data-f="field" data-v="' + f + '" aria-pressed="' + (f === k) + '"><b class="' + (v[f] != null && v[f] !== '' ? '' : 'ghost') + '">' + (esc(s.shown(f)) || '0') + '</b><small>' + unitOf(t, f) + '</small></button>').join('') + '</div>';
-  h += '<div class="fsteps"><button data-f="step" data-v="' + -step + '" aria-label="' + T('Restar {v}', { v: fmt(step, 2) }) + '">−' + fmt(step, 2) + '</button>' +
+  h += '<div class="ffields">' + fields.map(f => '<button class="ffield" data-f="field" data-v="' + f + '" aria-pressed="' + (f === k) + '"><b class="' + (v[f] != null && v[f] !== '' ? '' : 'ghost') + '">' + (esc(s.shown(f)) || '0') + '</b><small>' + unitOf(t, f) + '</small></button>').join('') + (effort ? '<button class="ffield frir" data-f="field" data-v="rir" aria-pressed="' + (k === 'rir') + '"><b class="' + (v.rir != null ? '' : 'ghost') + '">' + (v.rir != null ? rirTxt(v.rir) : '—') + '</b><small>RIR</small></button>' : '') + '</div>';
+  h += k === 'rir' ? rirChips(j, v.rir) : '<div class="fsteps"><button data-f="step" data-v="' + -step + '" aria-label="' + T('Restar {v}', { v: fmt(step, 2) }) + '">−' + fmt(step, 2) + '</button>' +
     (k === 'w' && t === 'w' ? '<button class="fchoose" data-f="stepsize" aria-label="' + T('Salto de {v} kg. Toca para cambiarlo', { v: fmt(step, 2) }) + '">±' + fmt(step, 2) + '</button>' : '') +
     '<button data-f="step" data-v="' + step + '" aria-label="' + T('Sumar {v}', { v: fmt(step, 2) }) + '">+' + fmt(step, 2) + '</button></div>';
   h += '<div class="fquick"><button data-f="copy"' + (j === 0 ? ' disabled' : '') + '>' + T('Copiar la anterior') + '</button><button data-f="lastv"' + (s.lastOf(j) ? '' : ' disabled') + '>' + T('Como la última vez') + '</button></div>';
   h += '<div class="fkeys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del'].map(c => {
-    const dec = c === ',', off = dec && k === 'r';
+    const dec = c === ',', off = k === 'rir' || (dec && k === 'r');
     return '<button data-f="key" data-v="' + c + '"' + (off ? ' disabled' : '') + (c === 'del' ? ' aria-label="' + T('Borrar') + '"' : '') + '>' + (c === 'del' ? '⌫' : dec && LANG === 'en' ? '.' : c) + '</button>';
   }).join('') + '</div>';
   if (editing && allDone) {
@@ -110,6 +116,9 @@ function focusRest(s) {
   const w = up != null && t === 'w' && x && x.eq === 'bb' ? num(s.shown('w')) : null;
   const ls = up != null ? s.lastOf(j) : null, g = x && x.guide && (x.guide[LANG] || x.guide.es);
   let h = '<div class="fpad frest"><div class="fbar"><i data-fill></i></div><div class="fcount"><b data-rest></b><span data-restlabel></span></div>';
+  /* la serie que acabas de hacer: aquí es cuando mejor se recuerda el esfuerzo */
+  let done = -1, at = 0; s.vals.forEach((z, q) => { if (z && z.done && z.at >= at) { at = z.at; done = q; } });
+  if (s.effort && done >= 0 && s.vals[done].k !== 'w') h += '<div class="fask"><span>' + T('¿Cuántas más podrías haber hecho en la serie {n}?', { n: done + 1 }) + '</span>' + rirChips(done, s.vals[done].rir) + '</div>';
   if (up != null) h += '<div class="fup"><span>' + T('Ahora toca') + ': ' + T('serie {j} de {n}', { j: j + 1, n: s.rows }) + '</span><b>' + esc(next) + '</b>' + (ls ? '<small>' + T('Última vez ({d})', { d: fdate(s.last.date) }) + ': ' + esc(setTxt(t, ls)) + '</small>' : '') + '</div>';
   else if (cur) h += '<div class="fup"><span>' + T('Ahora toca') + '</span><b>' + esc(exName(cur.e.n)) + '</b></div>';
   if (w >= 20) h += loadedBar(w);
@@ -176,6 +185,11 @@ focusEl.addEventListener('click', ev => {
   } else if (a === 'step') {
     const n = Math.max(0, Math.round(((num(s.shown(s.k)) || 0) + +b.dataset.v) * 100) / 100);
     fx.k = s.k; fx.fresh = true; focusWrite(s, s.k, fmtIn(n));
+  } else if (a === 'rir') {
+    const q = +b.dataset.j, arr = s.d.vals[s.e.n] = s.d.vals[s.e.n] || [], z = arr[q] = arr[q] || {}, n = +b.dataset.v;
+    if (z.rir === n) delete z.rir; else z.rir = n;
+    if (fx.k === 'rir') fx.k = s.fields[0];
+    fx.ex = s.e.n; save();
   } else if (a === 'stepsize') {
     const cur = focusStep(s.e); S.settings.steps = S.settings.steps || {}; S.settings.steps[s.e.n] = KG_STEPS[(KG_STEPS.indexOf(cur) + 1) % KG_STEPS.length]; save();
   } else if (a === 'copy' || a === 'lastv') {
