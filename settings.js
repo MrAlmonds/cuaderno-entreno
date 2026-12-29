@@ -1,6 +1,6 @@
 'use strict';
 /* Cuaderno de entreno: Ajustes (perfiles, rutinas y su editor, plantillas, nutrición, semana, datos, herramientas y preferencias). */
-const SUBTITLES = { perfil: 'Perfiles', rutinas: 'Mis rutinas', rutina: 'Editar rutina', plantillas: 'Plantillas', nutri: 'Nutrición', semana: 'Mi semana', datos: 'Copia y datos', tools: 'Herramientas', prefs: 'Preferencias' };
+const SUBTITLES = { perfil: 'Perfiles', rutinas: 'Mis rutinas', rutina: 'Editar rutina', plantillas: 'Plantillas', nutri: 'Nutrición', semana: 'Mi semana', datos: 'Copia y datos', tools: 'Herramientas', gym: 'Gimnasios', prefs: 'Preferencias' };
 const BACK_TO = { rutina: 'rutinas', plantillas: 'rutinas' };
 const back = () => { const to = BACK_TO[ui.sub]; return '<button class="back" data-act="back"' + (to ? ' data-v="' + to + '"' : '') + '>‹ ' + T(to ? SUBTITLES[to] : 'Ajustes') + '</button>'; };
 const mrow = (v, t, s, act) => '<button class="mrow" data-act="' + (act || 'sub') + '" data-v="' + v + '"><span><b>' + t + '</b><small>' + s + '</small></span><i aria-hidden="true">›</i></button>';
@@ -9,16 +9,15 @@ const sel = (id, opts, cur, attrs) => '<select id="' + id + '" ' + (attrs || '')
 function vAjustes() {
   if (!ui.sub) return subMenu();
   if (ui.sub === 'rutina' && !edR()) ui.sub = 'rutinas';
-  ({ perfil: subPerfil, rutinas: subRutinas, rutina: subRutina, plantillas: subPlantillas, nutri: subNutri, semana: subSemana, datos: subDatos, tools: subTools, prefs: subPrefs })[ui.sub]();
+  ({ perfil: subPerfil, rutinas: subRutinas, rutina: subRutina, plantillas: subPlantillas, nutri: subNutri, semana: subSemana, datos: subDatos, tools: subTools, gym: subGym, prefs: subPrefs })[ui.sub]();
 }
 function subMenu() {
-  const R = AR(), le = S.settings.lastExport, pat = S.settings.weekPattern.filter(x => x === 'train').length, others = S.routines.length - (R.id ? 1 : 0);
+  const le = S.settings.lastExport, pat = S.settings.weekPattern.filter(x => x === 'train').length;
   let h = '<section class="menu">' +
     mrow('perfil', esc(S.profile.name || T('Tu perfil')), esc(T(GOALS[S.profile.goal].l)) + (P.list.length > 1 ? ', ' + T('{n} perfiles en este móvil', { n: P.list.length }) : '')) +
-    mrow('rutinas', T('Mis rutinas'), (R.id ? T('Activa') + ': ' + esc(R.name) : T('Ninguna activa')) + (others > 0 ? ', ' + plural(others, 'guardada más', 'guardadas más') : '')) +
-    mrow('catalog', T('Catálogo de ejercicios'), T('{n} ejercicios con guía de ejecución', { n: EX.length }), 'catalog') +
     mrow('semana', T('Mi semana'), plural(pat, 'sesión por semana', 'sesiones por semana')) +
     mrow('nutri', T('Nutrición'), S.settings.nutrition ? T('Calorías y macros activados') : T('Desactivada')) +
+    mrow('gym', T('Gimnasios'), theGym() ? esc(theGym().name) : T('Barra, discos y mancuernas que tienes')) +
     mrow('tools', T('Herramientas'), T('Calculadora de 1RM y de discos')) +
     mrow('datos', T('Copia y datos'), le ? T('Última copia: {d}', { d: fdate(le.slice(0, 10)) }) : T('Aún sin copia de seguridad')) +
     mrow('prefs', T('Preferencias'), T('Idioma, tema, sonido, instalar y compartir la app')) + '</section>';
@@ -47,7 +46,7 @@ function subPerfil() {
 
 /* ---------- lista de rutinas ---------- */
 function subRutinas() {
-  let h = back() + '<section class="card"><p class="small muted">' + T('Puedes tener varias rutinas y cambiar entre ellas. La activa es la que aparece en Hoy y en Entreno; el historial se conserva siempre.') + '</p>' +
+  let h = '<section class="card"><p class="small muted">' + T('Puedes tener varias rutinas y cambiar entre ellas. La activa es la que aparece en Hoy y en Entreno; el historial se conserva siempre.') + '</p>' +
     '<div class="row"><button class="btn" data-act="rnew">+ ' + T('Nueva rutina') + '</button><button class="btn ghost" data-act="sub" data-v="plantillas">' + T('Desde una plantilla') + '</button></div></section>';
   if (!S.routines.length) h += '<p class="empty">' + T('Todavía no tienes rutinas. Crea una o elige una plantilla.') + '</p>';
   const list = S.routines.slice().sort((a, b) => (b.id === S.activeRoutine) - (a.id === S.activeRoutine));
@@ -64,6 +63,7 @@ function subRutinas() {
   h += '<section class="card"><div class="eyebrow">' + T('Importar una rutina') + '</div><p class="small muted">' + T('Pega el enlace o el código que te ha enviado otra persona, o abre su archivo. Se añade a tu lista sin tocar tus datos.') + '</p>' +
     '<label class="fld" for="impr">' + T('Enlace o código') + '<textarea id="impr" rows="2" placeholder="https://…#r=…"></textarea></label>' +
     '<div class="row"><button class="btn ghost" data-act="importr">' + T('Importar') + '</button><label class="btn ghost" for="imprfile">' + T('Abrir archivo') + '</label><input type="file" id="imprfile" accept=".json,application/json,text/plain" hidden></div></section>';
+  h += '<section class="menu">' + mrow('catalog', T('Catálogo de ejercicios'), T('{n} ejercicios con guía de ejecución', { n: EX.length }), 'catalog') + '</section>';
   view.innerHTML = h;
 }
 
@@ -73,7 +73,7 @@ function exSummary(e) {
   const t = tType(e), rg = e.lo === e.hi ? e.lo : e.lo + '-' + e.hi, parts = [(e.s || 1) + ' × ' + rg + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + (e.per ? ' ' + T(e.per) : '')];
   if (e.rir && e.rir !== '—') parts.push('RIR ' + e.rir);
   if (e.rest) parts.push(T('descanso') + ' ' + mmss(e.rest));
-  if (e.ss) parts.push(T('superserie')); if (e.nf) parts.push(T('sin fallo'));
+  if (e.pri) parts.push(T('prioritario')); if (e.ss) parts.push(T('superserie')); if (e.nf) parts.push(T('sin fallo'));
   if (e.alts && e.alts.length) parts.push(plural(e.alts.length, 'alternativa', 'alternativas'));
   return parts.join(', ');
 }
@@ -85,6 +85,7 @@ function subRutina() {
     '<div class="row"><button class="btn ghost small" data-act="sharelink">' + T('Compartir enlace') + '</button><button class="btn ghost small" data-act="sharecode">' + T('Copiar código') + '</button><button class="btn ghost small" data-act="sharefile">' + T('Descargar archivo') + '</button></div>';
   if (ui.shareText) h += '<label class="fld" for="sharebox">' + T('Copia este texto y envíalo') + '<textarea id="sharebox" readonly rows="3">' + esc(ui.shareText) + '</textarea></label>';
   h += '</section>';
+  if (R.order.length) h += planEditor(R);
   if (!R.order.length) h += '<p class="empty">' + T('Esta rutina no tiene días. Añade el primero.') + '</p>';
   R.order.forEach((k, di) => {
     const D = R.days[k], open = ui.rday === k, hint = orderHint(D);
@@ -107,7 +108,7 @@ function subRutina() {
           altEditor(k, i, e) +
           '<div class="acts"><button class="link" data-act="exup" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ ' + T('Subir') + '</button><button class="link" data-act="exdown" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === D.ex.length - 1 ? ' disabled' : '') + '>↓ ' + T('Bajar') + '</button>' +
           '<button class="link" data-act="rswap" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Cambiar ejercicio') + '</button>' + (lib ? '<button class="link" data-act="guide" data-v="r:' + esc(e.n) + '">' + T('Técnica') + '</button>' : '') +
-          '<button class="link" data-act="exss" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.ss ? T('Quitar superserie') : T('Superserie')) + '</button><button class="link" data-act="exnf" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.nf ? T('Permitir fallo') : T('Sin fallo')) + '</button><button class="link danger-t" data-act="exdel" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Quitar') + '</button></div>' +
+          '<button class="link" data-act="exss" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.ss ? T('Quitar superserie') : T('Superserie')) + '</button><button class="link" data-act="expri" data-d="' + esc(k) + '" data-i="' + i + '" aria-pressed="' + !!e.pri + '">' + (e.pri ? T('Quitar prioridad') : T('Prioritario')) + '</button><button class="link" data-act="exnf" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.nf ? T('Permitir fallo') : T('Sin fallo')) + '</button><button class="link danger-t" data-act="exdel" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Quitar') + '</button></div>' +
           (ui.guide === 'r:' + e.n && lib ? guideHtml(lib) : '') + '</div>';
       }
       h += '</div>';

@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.5.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -76,7 +76,7 @@ const METRICS = [
 
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
+    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -92,6 +92,20 @@ function canon(n) {
 function canonEx(e) { if (e && e.n) e.n = canon(e.n); if (e && Array.isArray(e.alts)) e.alts = e.alts.map(canon); if (e && e.g && !GROUP_L[e.g]) e.g = GROUP_FROM_ES[e.g] || undefined; if (e && !e.g) delete e.g; return e; }
 function canonRoutine(r) { r.order.forEach(k => r.days[k].ex.forEach(canonEx)); return r; }
 
+/* Sesiones borradas: se pueden recuperar durante 30 días. */
+const TRASH_DAYS = 30;
+function liveTrash(list) { const lim = addDays(today(), -TRASH_DAYS); return (Array.isArray(list) ? list : []).filter(x => x && x.s && x.at > lim); }
+function trashSession(id) {
+  const s = S.sessions.find(x => x.id === id); if (!s) return false;
+  S.sessions = S.sessions.filter(x => x !== s); S.trash = liveTrash(S.trash).filter(x => x.s.id !== id); S.trash.push({ s, at: today() });
+  return true;
+}
+function restoreSession(id) {
+  const i = S.trash.findIndex(x => x.s.id === id); if (i < 0) return false;
+  const [{ s }] = S.trash.splice(i, 1);
+  if (!S.sessions.some(x => x.id === id)) S.sessions.push(s);
+  return true;
+}
 function migrate(s) {
   const base = freshState();
   if (!s || typeof s !== 'object') return base;
@@ -119,9 +133,13 @@ function migrate(s) {
   delete out.routine; delete out.savedRoutines;
   out.sessions = (Array.isArray(out.sessions) ? out.sessions : []).map(x => { (x.ex || []).forEach(e => { e.n = canon(e.n); }); return x; });
   out.metrics = Array.isArray(out.metrics) ? out.metrics : [];
+  out.trash = liveTrash(out.trash).map(x => { (x.s.ex || []).forEach(e => { e.n = canon(e.n); }); return x; });
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
   out.dayTypes = out.dayTypes || {};
   out.videos = cleanVideos(out.videos);
+  out.gyms = (Array.isArray(out.gyms) ? out.gyms : []).map(cleanGym).filter(Boolean);
+  if (!out.gyms.some(g => g.id === out.gym)) out.gym = null;
+  out.coach = out.coach && typeof out.coach === 'object' ? out.coach : {};
   if (out.draft && (!out.draft.vals || !out.draft.day)) out.draft = null;
   if (out.draft) {
     const d = out.draft, rk = o => { const r = {}; Object.keys(o || {}).forEach(k => { r[canon(k)] = o[k]; }); return r; };
@@ -319,6 +337,16 @@ function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<sp
 /* Tipos de serie: calentamiento (no cuenta en récords, volumen ni series), al fallo y drop set. */
 const SET_KINDS = { w: ['Calentamiento', 'C'], f: ['Al fallo', 'F'], d: ['Drop set', 'D'] };
 const KIND_ORDER = ['', 'w', 'f', 'd'];
+/* Lo que lleva una serie además de peso y repeticiones. Guardar, editar e importar pasan por aquí. */
+/* rir: repeticiones que quedaban en la recámara, 0 a 4 (4 = cuatro o más). Opcional.
+   gap: segundos desde que se marcó la serie anterior del mismo ejercicio (incluye hacer la serie). Opcional. */
+function setExtras(z) {
+  const o = z && Object.hasOwn(SET_KINDS, z.k) ? { k: z.k } : {};
+  if (z && Number.isInteger(z.rir) && z.rir >= 0 && z.rir <= 4) o.rir = z.rir;
+  if (z && Number.isFinite(z.gap) && z.gap >= 20 && z.gap <= 600) o.gap = Math.round(z.gap);
+  return o;
+}
+function rirTxt(n) { return n >= 4 ? '4+' : String(n); }
 function kindLetter(k) { return SET_KINDS[k] ? T(SET_KINDS[k][1]) : ''; }
 function work(sets) { return (sets || []).filter(z => z && z.k !== 'w'); }
 /* Series de aproximación hasta el peso de trabajo (aprox. 50, 70 y 85 %), redondeadas a 2,5 kg. */
@@ -329,10 +357,10 @@ function warmupSets(w, bar) {
   return out.slice(-3);
 }
 /* Discos por lado para un peso total con barra. */
-function plateSplit(total, bar) {
+function plateSplit(total, bar, plates) {
   let side = (total - bar) / 2; const out = [];
   if (!(side > 0)) return null;
-  [25, 20, 15, 10, 5, 2.5, 1.25].forEach(p => { const n = Math.floor(side / p + 1e-9); if (n > 0) { out.push(n + ' × ' + fmt(p, 2)); side -= n * p; } });
+  (plates || [25, 20, 15, 10, 5, 2.5, 1.25]).forEach(p => { const n = Math.floor(side / p + 1e-9); if (n > 0) { out.push(n + ' × ' + fmt(p, 2)); side -= n * p; } });
   return { out, rest: side > 0.01 ? side * 2 : 0 };
 }
 /* Texto para compartir una sesión con amigos. */
@@ -348,7 +376,7 @@ function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return
 function nSets(s) { return s.ex.reduce((a, e) => a + work(e.sets).length, 0); }
 function lastFor(name, exclude) {
   const s = sortedSessions();
-  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
+  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude || !sameGym(s[i], name)) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
   return null;
 }
 function bestFor(name, exclude) {
@@ -387,12 +415,20 @@ function loadStep(top) {
 function suggest(e, last) {
   if (!last || tType(e) !== 'w' || !e.hi) return null;
   last = { date: last.date, sets: work(last.sets) };
-  const ws = last.sets.filter(z => z.w != null && z.w > 0); if (!ws.length) return null;
+  if (!last.sets.some(z => z.w > 0)) return null;
+  return coachSuggest(e, last, doubleProg(e, last));
+}
+/* Doble progresión, el modelo por defecto. */
+function doubleProg(e, last) {
+  const ws = last.sets.filter(z => z.w != null && z.w > 0);
   const top = Math.max(...ws.map(z => z.w));
   const need = Math.max(1, e.s || 1);
-  const hitAll = last.sets.length >= need && last.sets.slice(0, need).every(z => z.r >= e.hi);
+  /* solo se sube si las series previstas se hicieron con el peso más alto; los drop sets no cuentan */
+  const straight = last.sets.filter(z => z.k !== 'd'), heavy = straight.filter(z => z.w === top), want = Math.max(1, Math.min(need, straight.length));
+  const enough = last.sets.length >= need, hitAll = enough && heavy.length >= want && heavy.slice(0, want).every(z => z.r >= e.hi);
   if (hitAll) { const w = Math.round((top + loadStep(top)) * 2) / 2; return { kind: 'up', w, txt: T('Sube a {w} kg y vuelve a {lo} reps', { w: fmt(w), lo: e.lo }) }; }
   if (last.sets.filter(z => z.w === top).some(z => z.r < e.lo)) return { kind: 'hold', w: top, txt: T('Mantén {w} kg hasta llegar a {lo} reps en todas', { w: fmt(top), lo: e.lo }) };
+  if (enough && heavy.length < want && heavy.every(z => z.r >= e.hi)) return { kind: 'hold', w: top, txt: T('Mantén {w} kg y haz con ese peso las {n} series', { w: fmt(top), n: want }) };
   return { kind: 'hold', w: top, txt: T('Mantén {w} kg y suma 1 rep hasta {hi}', { w: fmt(top), hi: e.hi }) };
 }
 function exDefaults(n, rows) {
@@ -419,7 +455,7 @@ function swapped(e, to) {
 }
 function exList(d) {
   const skip = d.skip || {}, sw = d.swap || {}, R = draftRoutine(d), day = R.days[d.day];
-  const base = (day ? day.ex : []).map(e => sw[e.n] ? swapped(e, sw[e.n]) : Object.assign({}, e)).filter(e => !skip[e.n]);
+  const base = (day ? day.ex : []).map(e => { const o = draftEx(e, d); return sw[e.n] ? swapped(o, sw[e.n]) : o; }).filter(e => e.s !== 0 && !skip[e.n]);
   const seen = new Set(base.map(e => e.n));
   (d.extra || []).forEach(e => { if (!seen.has(e.n) && !skip[e.n]) { base.push(Object.assign({}, e)); seen.add(e.n); } });
   Object.keys(d.vals).forEach(n => { if (!seen.has(n) && !skip[n]) { base.push(exDefaults(n, d.rows[n])); seen.add(n); } });
@@ -435,6 +471,10 @@ function exList(d) {
 function plannedSets(d, list) { return list.reduce((a, e) => a + (d.rows[e.n] || e.s || 1), 0); }
 function doneSets(d) { let c = 0; Object.values(d.vals).forEach(a => (a || []).forEach(v => { if (v && v.done) c++; })); return c; }
 function elapsed(d) { if (!d) return 0; const end = d.pausedAt || Date.now(); return Math.max(0, end - d.startedAt - (d.pausedMs || 0)); }
+/* Series con repeticiones escritas pero sin marcar, por ejercicio. */
+function uncheckedSets(d, list) {
+  return list.map(e => ({ n: e.n, c: (d.vals[e.n] || []).slice(0, d.rows[e.n] || e.s || 1).filter(v => v && !v.done && num(v.r) > 0).length })).filter(x => x.c);
+}
 /* Ejercicio actual: el primero con series pendientes. */
 function currentEx(d, list) {
   for (let i = 0; i < list.length; i++) {
@@ -537,16 +577,18 @@ function cleanRoutine(r) {
       if (e.per) o.per = String(e.per).slice(0, 30);
       if (e.note) o.note = String(e.note).slice(0, 140);
       if (Array.isArray(e.alts)) { const al = e.alts.map(a => canon(String(a).slice(0, 120))).filter(a => a && a !== o.n); if (al.length) o.alts = [...new Set(al)].slice(0, 4); }
-      if (e.nf) o.nf = true; if (e.ss) o.ss = true;
+      if (e.nf) o.nf = true; if (e.ss) o.ss = true; if (e.pri) o.pri = true;
+      if (Object.hasOwn(PROGS, e.prog)) o.prog = e.prog;
       const g = GROUP_L[e.g] ? e.g : GROUP_FROM_ES[e.g]; if (g) o.g = g;
       return o;
     }).filter(Boolean) };
   });
+  const plan = cleanPlan(r.plan); if (plan) out.plan = plan;
   return out.order.length ? out : null;
 }
 function routinePayload(r) {
   const videos = {}; r.order.forEach(k => r.days[k].ex.forEach(e => [e.n].concat(e.alts || []).forEach(n => { if (S.videos[n]) videos[n] = S.videos[n]; })));
-  const o = { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; if (Object.keys(videos).length) o.videos = videos; return o;
+  const o = { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; if (r.plan) o.plan = r.plan; if (Object.keys(videos).length) o.videos = videos; return o;
 }
 function shareCode(r) { return b64e(routinePayload(r)); }
 function shareLink(r) { return location.href.split('#')[0] + '#r=' + shareCode(r); }
@@ -602,13 +644,14 @@ function lineChart(series, o = {}) {
   const W = 360, H = 210, L = 40, R = 10, T = 18, B = 26;
   const all = series.flatMap(s => s.pts); if (!all.length) return '';
   const ts = all.map(p => parseD(p.d).getTime()), x0 = Math.min(...ts), x1 = Math.max(...ts);
-  let ys = all.map(p => p.y); if (o.ref != null) ys.push(o.ref);
+  let ys = all.map(p => p.y); series.forEach(s => (s.band || []).forEach(p => ys.push(p.lo, p.hi))); if (o.ref != null) ys.push(o.ref);
   const sc = niceScale(Math.min(...ys), Math.max(...ys));
   const X = d => x1 === x0 ? L + (W - L - R) / 2 : L + (parseD(d).getTime() - x0) / (x1 - x0) * (W - L - R);
   const Y = v => T + (sc.hi - v) / (sc.hi - sc.lo) * (H - T - B);
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Evolución') + '">';
   for (let v = sc.lo; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v) + '</text>'; }
   if (o.ref != null) { const y = Y(o.ref).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="' + (W - R) + '" y="' + (y - 6) + '" text-anchor="end" font-size="11" fill="var(--good)" font-family="' + FONT + '" font-weight="600">' + esc(o.refLabel || '') + '</text>'; }
+  series.forEach(s => { if (s.band) g += '<polygon points="' + s.band.map(p => X(p.d) + ',' + Y(p.hi)).concat(s.band.slice().reverse().map(p => X(p.d) + ',' + Y(p.lo))).join(' ') + '" fill="var(--muted)" opacity=".22"/>'; });
   series.forEach(s => {
     const Pt = s.pts.map(p => [X(p.d), Y(p.y)]); if (!Pt.length) return;
     if (s.area && Pt.length > 1) g += '<path d="M' + Pt[0][0] + ' ' + (H - B) + ' L' + Pt.map(p => p.join(' ')).join(' L') + ' L' + Pt[Pt.length - 1][0] + ' ' + (H - B) + ' Z" fill="var(--accent-soft)" opacity=".75"/>';

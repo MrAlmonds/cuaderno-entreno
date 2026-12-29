@@ -34,15 +34,17 @@ function emptyCard(txt) { return '<section class="card"><p class="empty">' + txt
 /* ---------- cálculos por ejercicio ---------- */
 /* Mejor valor de cada sesión (1RM estimado en ejercicios con peso), volumen y marcas de récord. */
 function exSeries(n) {
-  const t = exType(n), pts = [];
+  /* un ejercicio 'con peso' que nunca se ha hecho con carga se sigue por repeticiones */
+  const t0 = exType(n), t = t0 === 'w' && !S.sessions.some(s => s.ex.some(e => e.n === n && work(e.sets).some(z => z.w > 0))) ? 'reps' : t0, pts = [];
   sortedSessions().forEach(s => {
-    const e = s.ex.find(x => x.n === n); if (!e) return;
+    const e = s.ex.find(x => x.n === n); if (!e || !sameGym(s, n)) return;
     const ws = work(e.sets); let best = null, bs = null, tv = 0;
     ws.forEach(z => {
-      const m = metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; }
+      /* en ejercicios con peso, las series sin carga no comparten escala con el 1RM */
+      const m = t === 'w' && !(z.w > 0) ? null : metric(t, z); if (m != null && (best == null || m > best)) { best = m; bs = z; }
       tv += t === 'w' && z.w && z.r ? z.w * z.r : (t === 'w' || t === 'reps' ? z.r || 0 : 0);
     });
-    if (best != null) pts.push({ d: s.date, y: best, v: tv, n: ws.length, z: bs });
+    if (best != null) pts.push({ d: s.date, y: best, v: tv, n: ws.length, z: bs, deload: !!(s.wk && s.wk.k === 'deload') });
   });
   let run = -Infinity; pts.forEach((p, i) => { if (p.y > run + 1e-9) { if (i > 0) p.pr = true; run = p.y; } });
   return { n, t, pts };
@@ -57,37 +59,15 @@ function trendOf(pts) {
   if (sxx < 1e-9) return null;
   const b = sxy / sxx; return { perWeek: b * 7, a: my - b * mx, last: xs[n - 1], my };
 }
-function exStatus(se) {
-  const p = se.pts; if (p.length < 3) return { k: 'new', cls: 'fl', l: 'Pocos datos' };
-  const tr = trendOf(p), rel = tr ? tr.perWeek / Math.max(1e-9, tr.my) * 100 : 0;
-  const lp = [...p].reverse().find(x => x.pr), since = lp ? daysBetween(lp.d, today()) : daysBetween(p[0].d, today());
-  if (rel >= 0.6) return { k: 'up', cls: 'up', l: 'Subiendo', rel };
-  if (rel <= -0.8) return { k: 'down', cls: 'dn', l: 'Bajando', rel };
-  if (since >= 35 && p.length >= 4) return { k: 'stall', cls: 'nf', l: 'Estancado', rel, since };
-  return { k: 'flat', cls: 'fl', l: 'Estable', rel };
-}
 function liftList() { return allExerciseNames().filter(n => !NOT_LIFT.includes(groupOf(n))).map(exSeries).filter(se => se.pts.length); }
 /* Cambio del último valor frente al de hace 4 semanas (o el primero si no hay tanto histórico). */
 function change28(se) {
   const p = se.pts; if (p.length < 2) return null;
   const lim = addDays(today(), -28); let ref = null; p.forEach(x => { if (x.d <= lim) ref = x; });
   if (!ref) ref = p[0];
-  return { pct: pct(p[p.length - 1].y, ref.y), ref, full: ref.d > lim };
+  /* weeks4: la referencia es de hace unas cuatro semanas; si no, hay que decir desde qué día se compara */
+  return { pct: pct(p[p.length - 1].y, ref.y), ref, weeks4: ref.d <= lim && ref.d >= addDays(lim, -14) };
 }
-/* Índice de fuerza: media de tus ejercicios con peso, cada uno con base 100 en sus primeras sesiones. */
-function strengthIndex() {
-  const lifts = liftList().filter(se => se.t === 'w' && se.pts.length >= 2);
-  if (!lifts.length) return [];
-  const base = lifts.map(se => ({ se, b: (se.pts[0].y + se.pts[1].y) / 2, from: se.pts[0].d }));
-  const start = monday(base.reduce((a, x) => x.from < a ? x.from : a, base[0].from)), end = monday(today()), out = [];
-  for (let w = start; w <= end; w = addDays(w, 7)) {
-    const we = addDays(w, 6); let sum = 0, c = 0;
-    base.forEach(x => { if (x.from > we) return; let v = null; x.se.pts.forEach(p => { if (p.d <= we) v = p.y; }); if (v != null && x.b) { sum += v / x.b * 100; c++; } });
-    if (c) out.push({ d: w, y: Math.round(sum / c * 10) / 10 });
-  }
-  return out;
-}
-
 /* Tarjeta plegada: lo secundario de una vista. Recuerda si está abierta mientras no se cierre la app. */
 function fold(id, title, body, meta) {
   return '<details class="card fold" data-fold="' + id + '"' + (ui.fold[id] ? ' open' : '') + '><summary><span class="eyebrow">' + title + '</span>' + (meta ? '<span class="small muted">' + meta + '</span>' : '') + '</summary><div class="foldb">' + body + '</div></details>';
@@ -130,7 +110,7 @@ function progInsights(cur, prev, lifts) {
   const add = (k, txt) => out.push({ k, txt });
   /* récords y ejercicios que suben */
   const up = lifts.map(se => ({ se, c: change28(se) })).filter(x => x.c && x.c.pct != null && x.se.pts.length >= 3 && x.c.pct >= 2).sort((a, b) => b.c.pct - a.c.pct).slice(0, 2);
-  up.forEach(x => add('good', T('{n} sube un {p} % en cuatro semanas.', { n: esc(exName(x.se.n)), p: fmt(x.c.pct, 0) })));
+  up.forEach(x => add('good', T(x.c.weeks4 ? '{n} sube un {p} % en cuatro semanas.' : '{n} sube un {p} % desde el {d}.', { n: esc(exName(x.se.n)), p: fmt(x.c.pct, 0), d: fdate(x.c.ref.d) })));
   const pe = prEvents();
   if (pe.length) { const d = daysBetween(pe[0].date, t); if (d <= 7) add('good', T('Último récord: {n}, hace {d} días.', { n: esc(exName(pe[0].n)), d })); else if (d >= 45 && S.sessions.length >= 8) add('info', T('Llevas {d} días sin batir un récord. Es normal en fases de consolidación.', { d })); }
   /* estancados y a la baja */
@@ -139,7 +119,7 @@ function progInsights(cur, prev, lifts) {
   const goal = weeklyGoal(), ad = goal ? cur.n / (goal * 4) * 100 : 0;
   if (cur.n || prev.n) {
     if (ad >= 90) add('good', T('Constancia sólida: {n} sesiones en cuatro semanas, el {p} % de tu objetivo.', { n: cur.n, p: fmt(ad, 0) }));
-    else if (ad < 60 && S.sessions.length >= 6) add('warn', T('Has hecho {n} de las {g} sesiones previstas en cuatro semanas. La constancia pesa más que cualquier ajuste fino.', { n: cur.n, g: goal * 4 }));
+    else if (ad < 60 && S.sessions.length >= 6 && daysBetween(sortedSessions()[0].date, t) >= 27) add('warn', T('Has hecho {n} de las {g} sesiones previstas en cuatro semanas. La constancia pesa más que cualquier ajuste fino.', { n: cur.n, g: goal * 4 }));
   }
   /* equilibrios */
   const from = addDays(t, -27), pat = { push: 0, pull: 0 }, ms = muscleSets(from, t);
@@ -179,16 +159,21 @@ function progResumen() {
   h += S.sessions.length < 3 ? '<p class="empty">' + T('Con tres o cuatro sesiones guardadas aparecerán aquí consejos sobre tu progreso.') + '</p>' : ins.length ? li(ins.slice(0, 3)) : '<p class="empty">' + T('Sin avisos: tu entrenamiento va bien equilibrado.') + '</p>';
   h += '</section>';
   if (S.sessions.length >= 3 && ins.length > 3) h += fold('ins', T('Más consejos'), li(ins.slice(3, 8)), Math.min(ins.length, 8) - 3);
-  const si = strengthIndex();
-  if (si.length >= 2) {
-    const l = si[si.length - 1].y;
-    h += '<section class="card"><div class="row between"><div class="eyebrow">' + T('Índice de fuerza') + '</div><span class="chip ' + (l >= 100 ? 'up' : 'dn') + '">' + sgn(l - 100, 1) + ' %</span></div><div class="chart">' + lineChart([{ pts: si, color: 'var(--accent)', area: true, dots: si.length < 14, w: 2.5 }], { ref: 100, refLabel: T('Punto de partida') + ' 100', label: T('Índice de fuerza') }) + '</div><p class="muted small">' + T('Media de tus ejercicios con peso. Cada uno vale 100 en sus primeras sesiones, así se comparan press, sentadilla o remo sin que importe el peso que muevan.') + '</p></section>';
-  }
+  h += indexCard();
   h += fold('heat', T('Constancia, 12 semanas'), heatmapHtml());
   /* ejercicios que más y menos han mejorado */
   const rk = lifts.map(se => ({ se, c: change28(se) })).filter(x => x.c && x.c.pct != null && x.se.pts.length >= 2).sort((a, b) => b.c.pct - a.c.pct);
   if (rk.length >= 2) h += fold('rank', T('Evolución por ejercicio'), rankRows(rk.slice(0, 5), false) + '<button class="link" data-act="prog" data-v="fuerza">' + T('Ver todos') + ' ›</button>');
   return h;
+}
+function indexCard() {
+  const si = strengthIndex(), head = '<section class="card"><div class="row between"><div class="eyebrow">' + T('Índice de fuerza') + '</div>';
+  if (si.pts.length < 2) return si.total ? head + '</div><p class="empty">' + T('Aparecerá cuando algún ejercicio con peso tenga {n} sesiones guardadas.', { n: si.need }) + '</p></section>' : '';
+  const last = si.pts[si.pts.length - 1], lim = addDays(last.d, -28); let ref = null; si.pts.forEach(p => { if (p.d <= lim) ref = p; });
+  return head + '<span class="chip ' + (last.y > 100 ? 'up' : last.y < 100 ? 'dn' : 'fl') + '">' + sgn(last.y - 100, 1) + ' %</span></div>' +
+    '<div class="chart">' + lineChart([{ pts: si.pts, color: 'var(--accent)', area: true, dots: si.pts.length < 14, w: 2.5 }], { ref: 100, refLabel: T('Punto de partida') + ' 100', label: T('Índice de fuerza') }) + '</div>' +
+    (ref ? '<p class="small">' + T('{v} % en las últimas cuatro semanas.', { v: sgn(pct(last.y, ref.y), 1) }) + '</p>' : '') +
+    '<p class="muted small">' + T('Cuenta {a} de tus {b} ejercicios con peso activos.', { a: si.used, b: si.total }) + ' ' + T('Mide cuánto ha cambiado tu fuerza estimada desde tus primeras semanas. Un día suelto muy bueno o muy malo apenas lo mueve.') + '</p></section>';
 }
 function rankRows(rows, mark) {
   return '<div class="rank">' + rows.map(x => {
@@ -214,21 +199,24 @@ function progFuerza() {
   const pts = from ? all.filter(p => p.d >= from) : all.slice();
   h += '<div class="seg small" role="radiogroup" aria-label="' + T('Periodo') + '">' + [['1m', '1 mes'], ['3m', '3 meses'], ['6m', '6 meses'], ['all', 'Todo']].map(([k, l]) => '<button role="radio" aria-checked="' + (per === k) + '" data-act="pper" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
   if (!pts.length) { h += '<p class="empty">' + (all.length ? T('No hay sesiones de este ejercicio en este periodo.') : T('Todavía no hay series de este ejercicio.')) + '</p></section>'; return h + rankCard(); }
-  const first = pts[0].y, lastp = pts[pts.length - 1].y, max = Math.max(...pts.map(p => p.y)), tr = trendOf(pts), st = exStatus({ pts: all, t });
+  const first = pts[0].y, lastp = pts[pts.length - 1].y, max = Math.max(...pts.map(p => p.y)), st = exStatus({ pts: all, t }), tr = exTrend({ pts: all, t });
   const tot = pts.reduce((a, p) => a + p.v, 0), sets = pts.reduce((a, p) => a + p.n, 0);
   h += '<div class="stats">' + kpi(fmt(lastp, t === 'w' ? 1 : 0) + ' ' + unit, t === 'w' ? T('1RM est. último') : T('Mejor serie, última')) + kpi(fmt(max, t === 'w' ? 1 : 0) + ' ' + unit, T('Mejor marca')) +
     kpi((lastp >= first ? '+' : '−') + fmt(Math.abs(pct(lastp, first) || 0), 1) + ' %', per === 'all' ? T('Desde el inicio') : T('En el periodo')) +
-    kpi(tr ? sgn(tr.perWeek, 1) + ' ' + unit : '—', T('tendencia por semana')) + kpi(pts.length, T('sesiones'), '<small class="dl fl">' + plural(sets, 'serie', 'series') + '</small>') +
+    kpi(tr ? sgn(tr.rate, 1) + ' %' : '—', T('tendencia por semana'), tr ? '<small class="dl fl">' + T('entre {a} y {b}', { a: sgn(tr.lo, 1), b: sgn(tr.hi, 1) }) + '</small>' : '') + kpi(pts.length, T('sesiones'), '<small class="dl fl">' + plural(sets, 'serie', 'series') + '</small>') +
     kpi(t === 'w' ? fmt(tot / 1000, 1) + ' t' : fmt(tot, 0), t === 'w' ? T('tonelaje total') : T('repeticiones totales')) + '</div>';
-  const lines = { up: 'Tu marca sube de forma sostenida. Sigue con la progresión actual.', down: 'La tendencia es descendente. Puede ser fatiga acumulada: valora una semana más suave.', stall: 'Sin récord desde hace más de cinco semanas. Cambia el rango de repeticiones, añade una serie o descarga una semana.', flat: 'Marcas estables. Si buscas progresar, sube peso o repeticiones en cuanto te sobre una repetición.', new: 'Con tres sesiones o más calculamos la tendencia.' };
+  const lines = { up: 'Tu marca sube de forma sostenida. Sigue con la progresión actual.', down: 'La tendencia es descendente. Puede ser fatiga acumulada: valora una semana más suave.', stall: 'Llevas más de seis semanas sin récord y la tendencia no sube. Cambia el rango de repeticiones, añade una serie o descarga una semana.', off: 'Hace más de cuatro semanas que no lo entrenas.', flat: 'Sin un cambio claro. Si buscas progresar, sube peso o repeticiones en cuanto te sobre una repetición.', new: 'Hacen falta cinco sesiones en tres semanas o más para ver la tendencia.' };
   h += '<p class="small"><span class="chip ' + st.cls + '">' + T(st.l) + '</span> <span class="muted">' + T(lines[st.k]) + '</span></p>';
   const series = [{ pts, color: 'var(--accent)', area: true, dots: true }];
-  /* recta de tendencia sobre el periodo mostrado */
-  if (tr && pts.length >= 3) { const t0 = parseD(pts[0].d).getTime(); series.push({ pts: [pts[0].d, pts[pts.length - 1].d].map(d => ({ d, y: tr.a + tr.perWeek / 7 * ((parseD(d).getTime() - t0) / 86400000) })), color: 'var(--muted)', dash: '5 4', w: 1.75 }); }
+  /* tendencia reciente (la del estado) y su margen, en la parte visible del gráfico */
+  const td = tr ? [...new Set(pts.filter(p => p.d >= tr.from).map(p => p.d))] : [];
+  if (td.length > 1) series.push({ pts: td.map(d => ({ d, y: tr.line(d) })), color: 'var(--ink)', dash: '5 4', w: 1.75, band: td.map(tr.band) });
   h += '<div class="chart">' + lineChart(series, { label: T('Evolución de {n}', { n: exName(ui.progEx) }) }) + '</div>';
-  h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + (series.length > 1 ? '<i class="lg-tr" aria-hidden="true"></i>' + T('Tendencia') : '') + '</p>';
+  h += '<p class="small legend"><i class="lg-pr" aria-hidden="true"></i>' + T('Punto marcado: nuevo récord en ese día') + (series.length > 1 ? '<i class="lg-tr" aria-hidden="true"></i>' + T('Tendencia de las últimas 8 semanas') : '') + '</p>';
+  if (series.length > 1) h += '<p class="muted small">' + T('La franja es el margen de la tendencia: cuanto más ancha, menos seguro es el cambio.') + '</p>';
   if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
   h += '</section>';
+  h += exRecordsHtml(ui.progEx);
   /* volumen por sesión */
   const vs = pts.slice(-12);
   if (vs.length >= 2 && vs.some(p => p.v > 0)) h += fold('exvol', t === 'w' ? T('Tonelaje por sesión (t)') : T('Repeticiones por sesión'), '<div class="chart">' + barChart(vs.map(p => ({ label: +p.d.slice(8) + '/' + +p.d.slice(5, 7), y: t === 'w' ? Math.round(p.v / 100) / 10 : p.v })), { label: T('Volumen por sesión'), dec: t === 'w' ? 1 : 0 }) + '</div>');
@@ -273,7 +261,7 @@ function progVolumen() {
     const v = (ms[g] || 0) / wk, p = (pm[g] || 0) / wk, st = v < 10 ? ['fl', 'Bajo'] : v <= 20 ? ['up', 'En rango'] : ['nf', 'Alto'], w = Math.min(100, v / 24 * 100);
     return '<div class="mb2"><div class="mh"><span>' + esc(gLabel(g)) + '</span><span class="chip ' + st[0] + '">' + T(st[1]) + '</span><b>' + fmt(v, 1) + '</b></div><div class="track" aria-hidden="true"><u></u><i style="width:' + w.toFixed(1) + '%"></i></div>' + (pm[g] ? '<small class="muted">' + T('Antes') + ': ' + fmt(p, 1) + ' ' + (v > p + 0.4 ? '▲' : v < p - 0.4 ? '▼' : '=') + '</small>' : '') + '</div>';
   }).join('') + '</div>';
-  h += '</section>' + ton;
+  h += '</section>' + muscleMapHtml() + matrixHtml() + ton;
   /* equilibrios */
   const f28 = addDays(t, -27), m28 = muscleSets(f28, t), pat = { push: 0, pull: 0 }, rep = [0, 0, 0];
   between(f28, t).forEach(s => s.ex.forEach(e => {
@@ -355,5 +343,5 @@ function progRecords() {
   h += '<section class="card"><div class="eyebrow">' + T('Últimos récords') + '</div>' + (all.length ? timeline(all.slice(0, 5)) : '<p class="empty">' + T('Todavía no has batido ningún récord. Se registran cuando superas una marca anterior.') + '</p>') + '</section>';
   if (all.length > 5) h += fold('tl', T('Récords anteriores'), timeline(all.slice(5, 24)));
   h += fold('best', T('Mejor marca de cada ejercicio'), '<div class="tablewrap"><table class="t"><tbody>' + best.map(b => '<tr><td>' + esc(exName(b.n)) + '<br><span class="muted small">' + fdate(b.date) + '</span></td><td class="m">' + esc(setTxt(b.t, b.z)) + (b.t === 'w' && b.z.w ? '<br>' + T('1RM est.') + ' ' + fmt(b.v) + ' kg' : '') + '</td></tr>').join('') + '</tbody></table></div>', best.length);
-  return h;
+  return h + milestonesHtml() + yearHtml();
 }

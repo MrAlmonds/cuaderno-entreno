@@ -89,16 +89,29 @@ function altBase() {
   return null;
 }
 function sheetTitle(sh) {
+  if (sh.mode === 'coach') return exName(sh.e.n);
   if (sh.mode === 'opts') { const e = ui.cur[sh.i]; return e ? exName(e.n) : ''; }
+  if (sh.mode === 'time') return T('Hoy tengo poco tiempo');
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
   if (sh.view) return T('Cómo se hace');
   return { ralt: T('Elegir alternativa'), session: T('Añadir ejercicio'), day: T('Añadir ejercicio'), swap: T('Cambiar ejercicio'), rswap: T('Cambiar ejercicio'), browse: T('Catálogo de ejercicios') }[sh.mode];
 }
+/* Vista previa de una copia antes de importarla. */
+function importSheet(p) {
+  const li = (l, v) => '<li><b>' + v + '</b> <span class="muted small">' + l + '</span></li>';
+  const nothing = !p.ns && !p.nm && !p.fixed && p.routines <= 0;
+  return '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Revisar la copia') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
+    '<p>' + (p.name ? '<b>' + esc(p.name) + '</b><br>' : '') + (p.exportedAt ? T('Copia del {d}', { d: fdate(p.exportedAt) }) + '<br>' : '') + (p.from ? T('Sesiones del {a} al {b}', { a: fdate(p.from), b: fdate(p.to) }) : T('La copia no tiene sesiones')) + '</p>' +
+    '<ul class="inlist">' + li(T('sesiones en la copia'), p.total) + li(T('sesiones nuevas'), p.ns) + li(T('ya las tienes'), p.dup) + li(T('medidas nuevas'), p.nm) + li(T('rutinas nuevas'), Math.max(0, p.routines)) + (p.fixed ? li(T('sesiones que recuperan el tipo de serie'), p.fixed) : '') + '</ul>' +
+    '<p class="small muted">' + T('Importar suma lo que no tengas ya: no borra nada ni duplica sesiones. La copia es del perfil activo ({n}).', { n: esc(S.profile.name || T('sin nombre')) }) + '</p>' +
+    '<div class="row">' + (nothing ? '<p class="small">' + T('Esta copia no añade nada.') + '</p>' : '<button class="btn" data-act="import-yes">' + T('Importar') + '</button>') + '<button class="btn ghost" data-act="sheetclose">' + T('Cancelar') + '</button></div></div>';
+}
 function renderSheet() {
   const el = $('#sheet'), sh = ui.sheet;
   if (!sh) { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('sheet-open'); return; }
   document.body.classList.add('sheet-open'); el.hidden = false;
+  if (sh.mode === 'import') { el.innerHTML = importSheet(sh.p); return; }
   if (sh.mode === 'incoming') {
     const r = ui.incoming;
     el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Rutina compartida') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
@@ -108,12 +121,14 @@ function renderSheet() {
   }
   let body;
   if (sh.mode === 'opts') body = optsSheet();
+  else if (sh.mode === 'coach') body = coachSheet();
+  else if (sh.mode === 'time') body = timeSheet();
   else if (sh.create) body = sheetCreate();
   else if (sh.to) body = sheetSwapConfirm();
   else if (sh.view) body = sheetView();
   else body = sheetBody();
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
-  if (sh.mode !== 'opts' && !sh.create && !sh.to && !sh.view) renderSheetList();
+  if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
