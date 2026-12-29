@@ -201,8 +201,6 @@ const EN = {
   'Activa primero el sonido del aviso': 'Turn on the alert sound first',
   'Notificación al bloquear el móvil': 'Notification when you lock the phone',
   'Muestra a qué hora termina el descanso, sin cortar tu música. En iPhone solo funciona con la app añadida a la pantalla de inicio, y no puede avisar al terminar.': "Shows what time the rest ends, without stopping your music. On iPhone it only works with the app added to the Home Screen, and it can't alert you when time is up.",
-  'Cuenta atrás en la pantalla bloqueada': 'Countdown on the lock screen',
-  'Usa el reproductor del móvil para mostrar el tiempo que queda y avisar aunque esté bloqueado. Pausa la música o el pódcast de otras apps.': "Uses the phone's media player to show the time left and alert you even when locked. It pauses music or podcasts from other apps.",
   'Descanso hasta las {h}': 'Rest until {h}',
   'Este navegador no permite notificaciones. En iPhone, añade primero la app a la pantalla de inicio.': "This browser doesn't allow notifications. On iPhone, add the app to your Home Screen first.",
   'Las notificaciones están bloqueadas. Actívalas en los ajustes del móvil.': "Notifications are blocked. Turn them on in your phone's settings.",
