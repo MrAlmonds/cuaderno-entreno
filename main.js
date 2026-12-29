@@ -22,16 +22,24 @@ function loadForEdit(id) {
   if (S.draft) { toast(T('Termina o descarta antes la sesión en curso')); return; }
   const s = S.sessions.find(x => x.id === id); if (!s) return;
   const d = { day: s.day, rid: s.rid || null, date: s.date, startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra: [], swap: {}, note: s.note || '', editingId: s.id };
-  s.ex.forEach(e => { d.vals[e.n] = e.sets.map(z => ({ w: z.w == null ? '' : fmtIn(z.w), r: String(z.r), done: true })); d.rows[e.n] = e.sets.length; });
+  s.ex.forEach(e => { d.vals[e.n] = e.sets.map(z => Object.assign({ w: z.w == null ? '' : fmtIn(z.w), r: String(z.r), done: true }, setExtras(z))); d.rows[e.n] = e.sets.length; });
+  d.order = s.ex.map(e => e.n);
   /* los ejercicios del día que no se hicieron no aparecen al editar */
   const R = draftRoutine(d); (R.days[d.day] ? R.days[d.day].ex : []).forEach(e => { if (!d.vals[e.n]) d.skip[e.n] = true; });
   S.draft = d; ui.confirm = null; ui.tab = 'entreno'; save(); render(); window.scrollTo(0, 0);
 }
-function saveSession() {
+/* unchecked: sin valor pregunta si hay series con datos sin marcar; 'all' las incluye y 'done' las deja fuera. */
+function saveSession(unchecked) {
   const d = S.draft, list = exList(d), ex = [];
+  if (!unchecked && uncheckedSets(d, list).length) {
+    ui.confirm = 'unchecked'; render();
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    return;
+  }
   list.forEach(e => {
     const t = tType(e), rows = d.rows[e.n] || e.s || 1;
-    const sets = (d.vals[e.n] || []).slice(0, rows).filter(Boolean).map(v => Object.assign({ w: t === 'w' || t === 'dist' ? num(v.w) : null, r: num(v.r) }, SET_KINDS[v.k] ? { k: v.k } : {})).filter(z => z.r != null && z.r > 0);
+    /* al editar se conserva el peso guardado aunque el ejercicio haya cambiado de tipo en la rutina */
+    const sets = (d.vals[e.n] || []).slice(0, rows).filter(v => v && (v.done || unchecked === 'all')).map(v => Object.assign({ w: t === 'w' || t === 'dist' || d.editingId ? num(v.w) : null, r: num(v.r) }, setExtras(v))).filter(z => z.r != null && z.r > 0);
     if (sets.length) ex.push({ n: e.n, sets });
   });
   if (!ex.length) { toast(T('Apunta al menos una serie con repeticiones')); return; }
@@ -69,11 +77,30 @@ function newDayKey(R) { let n = 1; while (R.days['D' + n]) n++; return 'D' + n; 
 
 /* ---------- importar y exportar ---------- */
 function sessSig(s) { return s.date + '|' + s.day + '|' + JSON.stringify((s.ex || []).map(e => [e.n, (e.sets || []).map(z => [z.w ?? null, z.r])])); }
-function importData(o) {
+/* Si una sesión guardada perdió los tipos de serie (fallo anterior a la 4.0.2) y la copia los tiene
+   con los mismos pesos y repeticiones, se recuperan. */
+function restoreKinds(mine, copy) {
+  const kinds = s => s.ex.some(e => e.sets.some(z => z.k));
+  if (!mine || kinds(mine) || !kinds(copy) || mine.date !== copy.date || mine.ex.length !== copy.ex.length) return false;
+  const pairs = mine.ex.map(e => [e, copy.ex.find(x => x.n === e.n)]);
+  if (!pairs.every(([a, b]) => b && a.sets.length === b.sets.length && a.sets.every((z, j) => (z.w ?? null) === (b.sets[j].w ?? null) && z.r === b.sets[j].r))) return false;
+  pairs.forEach(([a, b]) => a.sets.forEach((z, j) => { if (b.sets[j].k) z.k = b.sets[j].k; }));
+  return true;
+}
+/* Qué pasaría al importar, sin cambiar nada: se ensaya sobre una copia del estado. */
+function previewImport(o) {
+  const real = S; S = clone(S);
+  try {
+    const r = importData(o, true);
+    const dates = o.sessions.map(s => s && s.date).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    return Object.assign(r, { total: o.sessions.length, from: dates[0], to: dates[dates.length - 1], routines: S.routines.length - real.routines.length, name: o.profile && o.profile.name ? String(o.profile.name).slice(0, 30) : '', exportedAt: typeof o.exportedAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.exportedAt) ? o.exportedAt.slice(0, 10) : '' });
+  } finally { S = real; }
+}
+function importData(o, dry) {
   if (!o || typeof o !== 'object' || !Array.isArray(o.sessions)) throw new Error(T('El archivo no parece una copia del cuaderno'));
   const restore = !S.sessions.length;
   const ids = new Set(S.sessions.map(s => s.id)), sigs = new Set(S.sessions.map(sessSig));
-  let ns = 0, dup = 0, nm = 0;
+  let ns = 0, dup = 0, nm = 0, fixed = 0;
   /* rutinas de la copia: formato nuevo (routines) o antiguo (routine + savedRoutines) */
   const inc = [];
   if (Array.isArray(o.routines)) o.routines.forEach(r => { const c = cleanRoutine(r); if (c) { c.oldId = r.id; if (r.legacy) c.legacy = true; inc.push(c); } });
@@ -92,12 +119,12 @@ function importData(o) {
   o.sessions.forEach(s => {
     if (!s || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date) || !Array.isArray(s.ex)) return;
     const clean = { id: String(s.id || s.date + '-' + (s.day || 'X') + '-' + uid()), date: s.date, ts: +s.ts || parseD(s.date).getTime(), day: String(s.day || 'LIBRE'),
-      ex: s.ex.map(e => ({ n: canon(String(e && e.n || '').slice(0, 120)), sets: (e && Array.isArray(e.sets) ? e.sets : []).map(z => ({ w: z && z.w != null && isFinite(+z.w) ? +z.w : null, r: +(z && z.r) })).filter(z => z.r > 0 && isFinite(z.r)) })).filter(e => e.n && e.sets.length),
+      ex: s.ex.map(e => ({ n: canon(String(e && e.n || '').slice(0, 120)), sets: (e && Array.isArray(e.sets) ? e.sets : []).map(z => Object.assign({ w: z && z.w != null && isFinite(+z.w) ? +z.w : null, r: +(z && z.r) }, setExtras(z))).filter(z => z.r > 0 && isFinite(z.r)) })).filter(e => e.n && e.sets.length),
       note: String(s.note || '').slice(0, 2000), dur: s.dur ? +s.dur : null };
     if (s.dn) clean.dn = String(s.dn).slice(0, 60);
     if (s.rid && ridMap[s.rid]) clean.rid = ridMap[s.rid];
     if (!clean.ex.length) return;
-    if (ids.has(clean.id) || sigs.has(sessSig(clean))) { dup++; return; }
+    if (ids.has(clean.id) || sigs.has(sessSig(clean))) { if (restoreKinds(S.sessions.find(x => x.id === clean.id), clean)) fixed++; else dup++; return; }
     S.sessions.push(clean); ids.add(clean.id); sigs.add(sessSig(clean)); ns++;
   });
   const key = m => m.date + '|' + METRICS.map(x => m[x.k] ?? '').join('|');
@@ -121,14 +148,21 @@ function importData(o) {
     if (typeof st.nutrition === 'boolean') S.settings.nutrition = st.nutrition;
     if (o.dayTypes && typeof o.dayTypes === 'object') Object.keys(o.dayTypes).forEach(k => { if (!S.dayTypes[k] && ['train', 'bike', 'rest'].includes(o.dayTypes[k])) S.dayTypes[k] = o.dayTypes[k]; });
   }
+  if (dry) return { ns, nm, dup, fixed };
   if (!S.profile.onboarded) { if (!S.profile.name && ui.ob && ui.ob.name) S.profile.name = ui.ob.name.trim().slice(0, 30); S.profile.onboarded = true; ui.ob = null; }
   const me = P.list.find(p => p.id === P.active); if (me) me.name = S.profile.name;
   saveIdx(); flush();
-  return { ns, nm, dup };
+  return { ns, nm, dup, fixed };
 }
 function doImport(text) {
-  try { const r = importData(JSON.parse(text)); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
+  try { const o = JSON.parse(text); ui.sheet = { mode: 'import', o, p: previewImport(o) }; renderSheet(); syncNav(); }
   catch (e) { toast(e instanceof SyntaxError ? T('El texto no es un JSON válido') : e.message); }
+}
+function applyImport() {
+  const sh = ui.sheet; if (!sh || sh.mode !== 'import') return;
+  closeSheet();
+  try { const r = importData(sh.o); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '') + (r.fixed ? ' ' + T('Tipos de serie recuperados en {n} sesiones.', { n: r.fixed }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
+  catch (e) { toast(e.message); }
 }
 function undoDraft(snap) { if (!S.draft) return; S.draft = JSON.parse(snap); ui.confirm = null; save(); render(); toast(T('Deshecho')); }
 function download(name, text) {
@@ -147,7 +181,7 @@ async function shareOut(text, title) {
 /* Hoja de cálculo con todas las series (separador ; y coma decimal en español, para abrir en Excel). */
 function exportCsv() {
   const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
-  const q = x => { x = String(x == null ? '' : x); return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const q = x => { x = String(x == null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; /* que la hoja no lo lea como fórmula */ return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
   const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)')]];
   sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '']))));
   const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
@@ -182,7 +216,7 @@ async function exportData() {
 function renameEx(oldN, newN) {
   newN = canon(newN.trim().slice(0, 120)); if (!newN || newN === oldN) return false;
   S.routines.forEach(R => R.order.forEach(k => R.days[k].ex.forEach(e => { if (e.n === oldN) e.n = newN; })));
-  S.sessions.forEach(s => s.ex.forEach(e => { if (e.n === oldN) e.n = newN; }));
+  S.sessions.concat((S.trash || []).map(x => x.s)).forEach(s => s.ex.forEach(e => { if (e.n === oldN) e.n = newN; }));
   S.customEx.forEach(x => { if (x.n === oldN) x.n = newN; });
   if (S.draft) { const d = S.draft; ['vals', 'rows', 'skip'].forEach(f => { if (d[f] && d[f][oldN] != null) { d[f][newN] = d[f][oldN]; delete d[f][oldN]; } }); (d.extra || []).forEach(e => { if (e.n === oldN) e.n = newN; }); }
   if (ui.progEx === oldN) ui.progEx = newN;
@@ -509,13 +543,14 @@ async function act(b) {
       ui.openEx = b.classList.contains('exrow') ? e.n : ''; ui.guide = null; render();
       showEx(+b.dataset.i); break;
     }
-    case 'save': saveSession(); break;
+    case 'save': saveSession(b.dataset.v); break;
     case 'discard': ui.confirm = 'discard'; render(); break;
     case 'discard-yes': S.draft = null; ui.confirm = null; stopTimer(); ui.tab = 'hoy'; flush(); render(); toast(T('Sesión descartada')); break;
     case 'cancel': ui.confirm = null; render(); break;
     case 'edit': loadForEdit(b.dataset.id); break;
     case 'asks': ui.confirm = 's:' + b.dataset.id; render(); break;
-    case 'dels': S.sessions = S.sessions.filter(x => x.id !== b.dataset.id); ui.confirm = null; flush(); render(); toast(T('Sesión borrada')); break;
+    case 'dels': { const id = b.dataset.id; trashSession(id); ui.confirm = null; flush(); render(); toast(T('Sesión borrada'), { label: T('Deshacer'), fn: () => { restoreSession(id); flush(); render(); } }); break; }
+    case 'untrash': restoreSession(b.dataset.id); flush(); render(); toast(T('Sesión recuperada')); break;
     case 'askm': ui.confirm = 'm:' + b.dataset.id; render(); break;
     case 'delm': S.metrics = S.metrics.filter(x => x.id !== b.dataset.id); ui.confirm = null; flush(); render(); toast(T('Medida borrada')); break;
     case 'importtext': doImport($('#imptext').value); break;
@@ -600,6 +635,7 @@ async function act(b) {
     case 'ob-cancel': { const cur = P.active, bk = ui.prevProfile && P.list.some(p => p.id === ui.prevProfile) ? ui.prevProfile : (P.list.find(p => p.id !== cur) || {}).id; P.list = P.list.filter(p => p.id !== cur); Store.del(skey(cur), lkey(cur)); await loadProfile(bk); break; }
     /* selector */
     case 'sheetclose': closeSheet(); break;
+    case 'import-yes': applyImport(); break;
     case 'shg': ui.sheet.g = b.dataset.v; renderSheet(); break;
     case 'sheq': ui.sheet.eq = b.dataset.v; renderSheet(); break;
     case 'sheetpick': pickExercise(b.dataset.n); break;

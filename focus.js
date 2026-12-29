@@ -7,7 +7,7 @@ const KG_STEPS = [0.5, 1, 1.25, 2, 2.5, 5];
 /* estado de la pantalla: ejercicio y serie elegidos, campo activo y si la siguiente tecla sustituye el valor */
 const fx = { ex: null, j: null, k: 'w', fresh: true, pad: false, timerEnd: null, shown: null };
 
-function focusOpen() { const d = S.draft; return !!(S.settings.focus && ui.tab === 'entreno' && d && !d.editingId && S.profile.onboarded && !ui.ob && exList(d).length); }
+function focusOpen() { const d = S.draft; return !!(S.settings.focus && ui.tab === 'entreno' && d && !d.editingId && !ui.confirm && S.profile.onboarded && !ui.ob && exList(d).length); }
 
 /* Valores que se proponen en gris para una serie (los mismos en la lista y en Focus). */
 function setHints(vals, j, ls, sg) {

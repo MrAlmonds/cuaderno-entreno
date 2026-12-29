@@ -156,6 +156,11 @@ function vEntreno() {
   h += '<p class="muted small">' + T('El ✓ marca la serie y arranca el descanso. Si dejas un campo vacío, se usa lo que aparece en gris.') + '</p>';
   if (plan && !cur && !d.editingId) h += '<p class="small note"><b>' + T('Todas las series hechas.') + '</b> ' + T('Pulsa Terminar y guardar.') + '</p>';
   if (ui.confirm === 'discard') h += '<div class="finish"><button class="btn danger" data-act="discard-yes">' + (d.editingId ? T('Descartar cambios') : T('Borrar esta sesión')) + '</button><button class="btn ghost" data-act="cancel">' + T('Seguir') + '</button></div>';
+  else if (ui.confirm === 'unchecked' && uncheckedSets(d, list).length) {
+    const un = uncheckedSets(d, list), n = un.reduce((a, x) => a + x.c, 0), some = list.some(e => (d.vals[e.n] || []).slice(0, d.rows[e.n] || e.s || 1).some(v => v && v.done && num(v.r) > 0));
+    h += '<div class="finish" id="unchecked" role="alert"><p><b>' + T(n === 1 ? 'Hay 1 serie con datos sin marcar' : 'Hay {n} series con datos sin marcar', { n }) + '</b><br><span class="small muted">' + un.map(x => esc(exName(x.n)) + ' (' + x.c + ')').join(', ') + '</span></p>' +
+      '<button class="btn" data-act="save" data-v="all">' + T('Guardar incluyéndolas') + '</button>' + (some ? '<button class="btn ghost" data-act="save" data-v="done">' + T('Guardar solo las marcadas') + '</button>' : '') + '<button class="btn ghost" data-act="cancel">' + T('Revisar') + '</button></div>';
+  }
   else h += '<div class="finish"><button class="btn" data-act="save">' + (d.editingId ? T('Guardar cambios') : T('Terminar y guardar')) + '</button><button class="btn ghost" data-act="discard">' + T('Descartar') + '</button></div>';
   view.innerHTML = h;
 }
@@ -283,9 +288,13 @@ function calendarHtml(all) {
   h += '</div><div class="calf small muted"><span>' + plural(monthSess.length, 'sesión este mes', 'sesiones este mes') + '</span>' + (sk > 0 ? '<span>' + T('Racha') + ': ' + plural(sk, 'semana', 'semanas') + '</span>' : '') + '</div></section>';
   return h;
 }
+function trashHtml() {
+  const list = liveTrash(S.trash).slice().reverse(); if (!list.length) return '';
+  return fold('trash', T('Papelera'), list.map(({ s }) => '<div class="row between"><span class="small"><b>' + esc(dayName(s.day, s)) + '</b><br><span class="muted">' + esc(flong(s.date)) + ', ' + plural(nSets(s), 'serie', 'series') + '</span></span><button class="btn ghost small" data-act="untrash" data-id="' + esc(s.id) + '">' + T('Recuperar') + '</button></div>').join('') + '<p class="small muted">' + T('Las sesiones borradas se guardan aquí 30 días.') + '</p>', list.length);
+}
 function vHist() {
   const all = sortedSessions().reverse();
-  if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>'; return; }
+  if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>' + trashHtml(); return; }
   const q = norm(ui.hq), byDay = ui.hday ? all.filter(x => x.date === ui.hday) : all, s = q ? byDay.filter(x => norm(dayName(x.day, x)).includes(q) || x.ex.some(e => norm(exName(e.n)).includes(q) || norm(e.n).includes(q)) || norm(x.note).includes(q)) : byDay;
   let h = calendarHtml(all) + (ui.hday ? '<div class="row between"><b>' + esc(flong(ui.hday)) + '</b><button class="link" data-act="calday" data-v="">' + T('Ver todas') + '</button></div>' : '') + '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
   if (!s.length) h += '<p class="empty">' + T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) + '</p>';
@@ -303,5 +312,5 @@ function vHist() {
     h += '</div></details>';
   });
   if (s.length > lim) h += '<button class="btn ghost block" data-act="hmore">' + T('Ver sesiones anteriores ({n})', { n: s.length - lim }) + '</button>';
-  view.innerHTML = h;
+  view.innerHTML = h + trashHtml();
 }
