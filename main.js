@@ -395,7 +395,6 @@ async function act(b) {
       d.vals[ex.n] = ws.map(z => ({ w: fmtIn(z.w), r: String(z.r), k: 'w' })).concat(Array.from({ length: rows }, (_, j) => cur[j] || null));
       d.rows[ex.n] = rows + ws.length; save(); render(); toast(T('Añadidas {n} series de calentamiento', { n: ws.length })); break;
     }
-    case 'plates': { const ex = ui.cur[+b.dataset.i]; if (!ex) return; ui.plates = ui.plates === ex.n ? null : ex.n; render(); break; }
     case 'sharesess': { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) shareOut(shareText(s), T('Mi entreno')); break; }
     case 'repeat': {
       const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return;

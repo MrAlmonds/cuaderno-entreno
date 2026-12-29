@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.9.0';
+const APP_VERSION = '4.0.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -372,6 +372,8 @@ function dayName(k, s) {
   const R = s && s.rid ? routineById(s.rid) || AR() : AR();
   return (R.days[k] && R.days[k].name) || (k === 'LIBRE' ? T('Sesión libre') : k);
 }
+/* Cada día de la rutina lleva el color de un disco, según su posición. */
+function dayTone(k, rid) { const R = (rid && routineById(rid)) || AR(), i = R.order.indexOf(k); return i < 0 ? 'px' : 'p' + i % 5; }
 function dayBadge(k) { return k === 'LIBRE' ? 'LIB' : k; }
 function tLabel(k) { return T(S.settings.targets[k].label); }
 /* Sobrecarga progresiva: cuando todas las series llegan al máximo del rango se sube la carga,
@@ -594,7 +596,7 @@ function niceScale(lo, hi) {
   const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
   return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
 }
-const FONT = 'Figtree,system-ui,sans-serif';
+const FONT = 'Archivo,system-ui,sans-serif';
 function lineChart(series, o = {}) {
   const W = 360, H = 210, L = 40, R = 10, T = 18, B = 26;
   const all = series.flatMap(s => s.pts); if (!all.length) return '';
