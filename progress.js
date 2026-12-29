@@ -34,7 +34,8 @@ function emptyCard(txt) { return '<section class="card"><p class="empty">' + txt
 /* ---------- cálculos por ejercicio ---------- */
 /* Mejor valor de cada sesión (1RM estimado en ejercicios con peso), volumen y marcas de récord. */
 function exSeries(n) {
-  const t = exType(n), pts = [];
+  /* un ejercicio 'con peso' que nunca se ha hecho con carga se sigue por repeticiones */
+  const t0 = exType(n), t = t0 === 'w' && !S.sessions.some(s => s.ex.some(e => e.n === n && work(e.sets).some(z => z.w > 0))) ? 'reps' : t0, pts = [];
   sortedSessions().forEach(s => {
     const e = s.ex.find(x => x.n === n); if (!e) return;
     const ws = work(e.sets); let best = null, bs = null, tv = 0;
@@ -64,7 +65,8 @@ function change28(se) {
   const p = se.pts; if (p.length < 2) return null;
   const lim = addDays(today(), -28); let ref = null; p.forEach(x => { if (x.d <= lim) ref = x; });
   if (!ref) ref = p[0];
-  return { pct: pct(p[p.length - 1].y, ref.y), ref, full: ref.d > lim };
+  /* weeks4: la referencia es de hace unas cuatro semanas; si no, hay que decir desde qué día se compara */
+  return { pct: pct(p[p.length - 1].y, ref.y), ref, weeks4: ref.d <= lim && ref.d >= addDays(lim, -14) };
 }
 /* Tarjeta plegada: lo secundario de una vista. Recuerda si está abierta mientras no se cierre la app. */
 function fold(id, title, body, meta) {
@@ -108,7 +110,7 @@ function progInsights(cur, prev, lifts) {
   const add = (k, txt) => out.push({ k, txt });
   /* récords y ejercicios que suben */
   const up = lifts.map(se => ({ se, c: change28(se) })).filter(x => x.c && x.c.pct != null && x.se.pts.length >= 3 && x.c.pct >= 2).sort((a, b) => b.c.pct - a.c.pct).slice(0, 2);
-  up.forEach(x => add('good', T('{n} sube un {p} % en cuatro semanas.', { n: esc(exName(x.se.n)), p: fmt(x.c.pct, 0) })));
+  up.forEach(x => add('good', T(x.c.weeks4 ? '{n} sube un {p} % en cuatro semanas.' : '{n} sube un {p} % desde el {d}.', { n: esc(exName(x.se.n)), p: fmt(x.c.pct, 0), d: fdate(x.c.ref.d) })));
   const pe = prEvents();
   if (pe.length) { const d = daysBetween(pe[0].date, t); if (d <= 7) add('good', T('Último récord: {n}, hace {d} días.', { n: esc(exName(pe[0].n)), d })); else if (d >= 45 && S.sessions.length >= 8) add('info', T('Llevas {d} días sin batir un récord. Es normal en fases de consolidación.', { d })); }
   /* estancados y a la baja */
@@ -117,7 +119,7 @@ function progInsights(cur, prev, lifts) {
   const goal = weeklyGoal(), ad = goal ? cur.n / (goal * 4) * 100 : 0;
   if (cur.n || prev.n) {
     if (ad >= 90) add('good', T('Constancia sólida: {n} sesiones en cuatro semanas, el {p} % de tu objetivo.', { n: cur.n, p: fmt(ad, 0) }));
-    else if (ad < 60 && S.sessions.length >= 6) add('warn', T('Has hecho {n} de las {g} sesiones previstas en cuatro semanas. La constancia pesa más que cualquier ajuste fino.', { n: cur.n, g: goal * 4 }));
+    else if (ad < 60 && S.sessions.length >= 6 && daysBetween(sortedSessions()[0].date, t) >= 27) add('warn', T('Has hecho {n} de las {g} sesiones previstas en cuatro semanas. La constancia pesa más que cualquier ajuste fino.', { n: cur.n, g: goal * 4 }));
   }
   /* equilibrios */
   const from = addDays(t, -27), pat = { push: 0, pull: 0 }, ms = muscleSets(from, t);
