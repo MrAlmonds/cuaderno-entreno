@@ -581,12 +581,27 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 @keyframes flash{50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.flash.on{animation:flashcalm 2s ease-out 1}}
 @keyframes flashcalm{0%,60%{opacity:.35}100%{opacity:0}}
+/* ---- tarjetas plegables y detalles ---- */
+details.fold{display:block;padding-block:4px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .eyebrow{flex:1}
+details.fold>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.fold[open]>summary::after{transform:rotate(225deg)}
+.foldb{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+label.row[for]{flex-wrap:nowrap;align-items:flex-start;min-height:44px;padding-block:6px}
+label.row[for] input[type=checkbox]{flex:none}
+.tgt{grid-template-columns:minmax(84px,1.6fr) repeat(4,minmax(0,1fr));gap:5px;font-size:13.5px}
+.tgt>b,.tgt>span:not(.h){overflow-wrap:normal}
+.tgt>*{min-width:0;overflow-wrap:anywhere}
+.x,#hsub,.seg button,.pill{min-height:44px}
+.x{min-width:44px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f84ff"/><stop offset=".5" stop-color="#2f4bec"/><stop offset="1" stop-color="#141a46"/></linearGradient><linearGradient id="lam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56e"/><stop offset="1" stop-color="#ff9a2a"/></linearGradient></defs><rect width="512" height="512" rx="140" fill="url(#lg)"/><g transform="translate(256 256) scale(1.1) rotate(-35) translate(-256 -256)"><rect x="150" y="234" width="212" height="44" rx="22" fill="#fff"/><rect x="108" y="140" width="62" height="232" rx="22" fill="url(#lam)"/><rect x="342" y="140" width="62" height="232" rx="22" fill="url(#lam)"/><rect x="66" y="184" width="34" height="144" rx="14" fill="#fff"/><rect x="412" y="184" width="34" height="144" rx="14" fill="#fff"/><rect x="120" y="156" width="10" height="200" rx="5" fill="#fff" opacity=".45"/><rect x="354" y="156" width="10" height="200" rx="5" fill="#fff" opacity=".45"/></g></svg><h1 id="ttl">Hoy</h1></div><div class="hright"><button id="hsub" type="button" hidden></button><div class="lang" id="hlang" role="group" data-ta="Cambiar idioma" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div></div></div>
+<header class="top"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f84ff"/><stop offset=".5" stop-color="#2f4bec"/><stop offset="1" stop-color="#141a46"/></linearGradient><linearGradient id="lam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56e"/><stop offset="1" stop-color="#ff9a2a"/></linearGradient></defs><rect width="512" height="512" rx="140" fill="url(#lg)"/><g transform="translate(256 256) scale(1.1) rotate(-35) translate(-256 -256)"><rect x="150" y="234" width="212" height="44" rx="22" fill="#fff"/><rect x="108" y="140" width="62" height="232" rx="22" fill="url(#lam)"/><rect x="342" y="140" width="62" height="232" rx="22" fill="url(#lam)"/><rect x="66" y="184" width="34" height="144" rx="14" fill="#fff"/><rect x="412" y="184" width="34" height="144" rx="14" fill="#fff"/><rect x="120" y="156" width="10" height="200" rx="5" fill="#fff" opacity=".45"/><rect x="354" y="156" width="10" height="200" rx="5" fill="#fff" opacity=".45"/></g></svg><h1 id="ttl">Hoy</h1></div><div class="hright"><button id="hsub" type="button" hidden></button></div></div>
 <div class="wrap"><button id="livebar" class="livebar" type="button" hidden></button></div></header>
-<main class="wrap" id="view" aria-live="polite"></main>
+<main class="wrap" id="view"></main>
 <div class="timer" id="timer" role="timer" data-ta="Temporizador de descanso" hidden>
   <div class="bar"><i id="tfill"></i></div>
   <div class="wrap">

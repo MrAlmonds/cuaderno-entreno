@@ -269,7 +269,9 @@ function vHist() {
   let h = calendarHtml(all) + (ui.hday ? '<div class="row between"><b>' + esc(flong(ui.hday)) + '</b><button class="link" data-act="calday" data-v="">' + T('Ver todas') + '</button></div>' : '') + '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
   if (!s.length) h += '<p class="empty">' + T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) + '</p>';
   const mo = x => parseD(x.date).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
-  s.forEach(x => {
+  /* sin búsqueda ni día elegido, solo las últimas; el resto a un toque */
+  const lim = q || ui.hday ? s.length : ui.hlim;
+  s.slice(0, lim).forEach(x => {
     const m = mo(x);
     if (m !== curM) { curM = m; const cnt = s.filter(y => mo(y) === m).length; h += '<div class="row between month"><span class="eyebrow">' + esc(m) + '</span><span class="small muted">' + plural(cnt, 'sesión', 'sesiones') + '</span></div>'; }
     h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q || ui.hday ? ' open' : '') + '><summary><span class="d' + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
@@ -279,5 +281,6 @@ function vHist() {
       : '<div class="row"><button class="btn small" data-act="repeat" data-id="' + esc(x.id) + '">' + T('Repetir') + '</button><button class="btn ghost small" data-act="sharesess" data-id="' + esc(x.id) + '">' + T('Compartir') + '</button><button class="btn ghost small" data-act="sess2routine" data-id="' + esc(x.id) + '">' + T('Guardar como rutina') + '</button><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="link danger-t" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';
     h += '</div></details>';
   });
+  if (s.length > lim) h += '<button class="btn ghost block" data-act="hmore">' + T('Ver sesiones anteriores ({n})', { n: s.length - lim }) + '</button>';
   view.innerHTML = h;
 }

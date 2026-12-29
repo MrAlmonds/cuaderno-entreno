@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.9.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -181,7 +181,7 @@ function flush() {
 }
 function saveIdx() { Store.wr('profiles', 'cuaderno_profiles', clone(P)); }
 
-const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
+const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, ob: null, sheet: null, rday: null, rex: null, hq: '', hlim: 8, fold: {}, redit: null, savedAt: null, guide: null };
 const $ = s => document.querySelector(s);
 const view = $('#view');
 

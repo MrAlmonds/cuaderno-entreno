@@ -303,7 +303,6 @@ document.addEventListener('click', syncNav);
 /* ---------- eventos ---------- */
 document.querySelector('.tabbar').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; ui.sub = null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
 $('#hsub').addEventListener('click', () => { if (P.list.length > 1) { ui.tab = 'ajustes'; ui.sub = 'perfil'; render(); window.scrollTo(0, 0); } });
-$('#hlang').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLanguage(b.dataset.lang); });
 $('#livebar').addEventListener('click', () => { ui.tab = 'entreno'; ui.sub = null; render(); const c = document.querySelector('.ex.cur'); if (c) c.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); });
 $('#timer').addEventListener('click', e => {
   const b = e.target.closest('button[data-tact]'); if (!b || !ui.timer) return;
@@ -412,6 +411,7 @@ async function act(b) {
       ui.redit = r.id; ui.rday = 'D1'; ui.rex = null; ui.savedAt = Date.now(); ui.tab = 'ajustes'; ui.sub = 'rutina'; flush(); render(); window.scrollTo(0, 0); toast(T('Rutina creada a partir de la sesión')); break;
     }
     case 'calm': ui.calM = b.dataset.v; ui.hday = null; render(); break;
+    case 'hmore': ui.hlim += 20; render(); break;
     case 'calday': ui.hday = b.dataset.v && ui.hday !== b.dataset.v ? b.dataset.v : null; render(); break;
     case 'csv': exportCsv(); break;
     case 'gorutinas': ui.tab = 'ajustes'; ui.sub = 'rutinas'; ui.confirm = null; render(); window.scrollTo(0, 0); break;
@@ -606,6 +606,7 @@ async function act(b) {
     case 'swap-routine': applyRoutineSwap(); break;
   }
 }
+view.addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.fold; if (id) ui.fold[id] = e.target.open; }, true);
 view.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && view.contains(b)) act(b); });
 $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.hasAttribute('data-opt')) closeSheet(); act(b); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { keepAwake(); renderTimer(); } });

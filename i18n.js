@@ -67,6 +67,7 @@ const EN = {
   'por pierna': 'per leg', 'por brazo': 'per arm', 'por lado': 'per side',
   /* progreso */
   'Fuerza': 'Strength', 'Volumen': 'Volume', 'Cuerpo': 'Body', 'Récords': 'Records', 'Automático': 'Automatic', 'Claro': 'Light', 'Oscuro': 'Dark',
+  'Más consejos': 'More tips', 'Últimos récords': 'Latest records', 'Récords anteriores': 'Earlier records', 'Ver sesiones anteriores ({n})': 'Show earlier sessions ({n})',
   /* guía de inicio */
   'Calcular mis objetivos': 'Calculate my targets', 'Con tu edad, altura y peso': 'Using your age, height and weight', 'No quiero seguir la comida': "I don't want to track food", 'Solo entrenamiento': 'Training only',
   'día por semana': 'day a week', 'días por semana': 'days a week',
