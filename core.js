@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -77,7 +77,7 @@ const METRICS = [
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
     sessions: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {},
-    settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
+    settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, restLock: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
 function validRoutine(r) { return r && Array.isArray(r.order) && r.days && typeof r.days === 'object' && r.order.every(k => r.days[k] && Array.isArray(r.days[k].ex)); }
@@ -181,7 +181,7 @@ function flush() {
 }
 function saveIdx() { Store.wr('profiles', 'cuaderno_profiles', clone(P)); }
 
-const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, wake: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
+const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
 const $ = s => document.querySelector(s);
 const view = $('#view');
 

@@ -226,8 +226,12 @@ async function removeProfile(id) {
 }
 
 /* ---------- temporizador de descanso ---------- */
-function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; document.body.classList.add('timing'); renderTimer(); }
-function stopTimer() { ui.timer = null; document.body.classList.remove('timing'); renderTimer(); }
+function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; document.body.classList.add('timing'); renderTimer(); closeRestNotification(); startCountdown(); }
+function stopTimer() { ui.timer = null; document.body.classList.remove('timing'); renderTimer(); stopCountdown(); if (document.visibilityState === 'visible') closeRestNotification(); }
+function adjustTimer(delta) {
+  const t = ui.timer; if (!t) return;
+  t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; renderTimer(); startCountdown();
+}
 function renderTimer() {
   const el = $('#timer'), t = ui.timer;
   if (!t || document.body.classList.contains('onb')) { el.hidden = true; document.body.classList.remove('timing'); return; }
@@ -241,14 +245,6 @@ function renderTimer() {
   el.classList.toggle('fin', left <= 0);
   el.querySelector('[data-tact="stop"]').textContent = left > 0 ? T('Saltar') : T('Cerrar');
 }
-function alarm() {
-  if (!S.settings.sound) return;
-  try { navigator.vibrate && navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) { /* sin vibración */ }
-  try {
-    const ac = ui.ac; if (!ac) return; if (ac.state === 'suspended') ac.resume();
-    [0, 0.25, 0.5].forEach(o => { const os = ac.createOscillator(), g = ac.createGain(); os.frequency.value = 880; os.connect(g); g.connect(ac.destination); const t0 = ac.currentTime + o; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18); os.start(t0); os.stop(t0 + 0.2); });
-  } catch (e) { /* sin audio */ }
-}
 function restFor(i, sec) {
   const ex = ui.cur[i]; if (!ex || !ex.rest) return;
   const d = S.draft, cur = d && currentEx(d, ui.cur);
@@ -257,18 +253,11 @@ function restFor(i, sec) {
 setInterval(() => {
   if (ui.timer) {
     const left = ui.timer.end - Date.now();
-    if (left <= 0 && !ui.timer.fired) { ui.timer.fired = true; alarm(); setTimeout(() => { if (ui.timer && ui.timer.fired && Date.now() - ui.timer.end > 9500) stopTimer(); }, 10000); }
+    if (left <= 0 && !ui.timer.fired) { ui.timer.fired = true; const t = ui.timer; alarm(countdownCovers(t)); notifyDone(t); setTimeout(() => { if (ui.timer && ui.timer.fired && Date.now() - ui.timer.end > 9500) stopTimer(); }, 10000); }
     renderTimer();
   }
   if (S.draft) { const v = mmss(elapsed(S.draft) / 1000); document.querySelectorAll('[data-clock]').forEach(el => { if (el.textContent !== v) el.textContent = v; }); }
 }, 250);
-async function keepAwake() {
-  const want = !!S.draft && ui.tab === 'entreno' && document.visibilityState === 'visible';
-  try {
-    if (want && !ui.wake && 'wakeLock' in navigator) { ui.wake = await navigator.wakeLock.request('screen'); ui.wake.addEventListener('release', () => { ui.wake = null; }); }
-    else if (!want && ui.wake) { await ui.wake.release(); ui.wake = null; }
-  } catch (e) { ui.wake = null; }
-}
 function setLanguage(l) { if (l !== 'es' && l !== 'en') return; setLang(l); if (S && relabel()) save(); render(); if (ui.sheet) renderSheet(); }
 
 /* ---------- eventos ---------- */
@@ -279,7 +268,7 @@ $('#livebar').addEventListener('click', () => { ui.tab = 'entreno'; ui.sub = nul
 $('#timer').addEventListener('click', e => {
   const b = e.target.closest('button[data-tact]'); if (!b || !ui.timer) return;
   const a = b.dataset.tact; if (a === 'stop') return stopTimer();
-  const delta = +a; ui.timer.end = Math.max(Date.now() + 1000, ui.timer.end + delta * 1000); if (delta > 0) ui.timer.total += delta; ui.timer.fired = false; renderTimer();
+  adjustTimer(+a);
 });
 document.addEventListener('pointerdown', () => { if (!ui.ac) { try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ui.ac = new AC(); } catch (e) { /* sin audio */ } } else if (ui.ac.state === 'suspended') ui.ac.resume(); }, { passive: true });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
@@ -307,6 +296,8 @@ view.addEventListener('change', e => {
   if (t.id === 'impfile') { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => doImport(String(r.result)); r.onerror = () => toast(T('No se pudo leer el archivo')); r.readAsText(f); t.value = ''; return; }
   if (t.id === 'imprfile') { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { showIncoming(parseShared(String(r.result))); } catch (err) { toast(err.message); } }; r.onerror = () => toast(T('No se pudo leer el archivo')); r.readAsText(f); t.value = ''; return; }
   if (t.id === 'snd') { S.settings.sound = t.checked; save(); return; }
+  if (t.id === 'rnotify') { setRestNotify(t.checked); return; }
+  if (t.id === 'rlock') { S.settings.restLock = t.checked; save(); if (!t.checked) stopCountdown(); return; }
   if (t.id === 'wake') { S.settings.wake = t.checked; save(); keepAwake(); return; }
   if (t.id === 'nutri') { S.settings.nutrition = t.checked; save(); return; }
   if (t.id === 'defrest') { const v = num(t.value); if (v == null || v < 10 || v > 900) { toast(T('Escribe los segundos (10-900)')); render(); return; } S.settings.defaultRest = Math.round(v); save(); return; }
@@ -394,6 +385,7 @@ async function act(b) {
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;
     case 'pex': ui.progEx = b.dataset.v; ui.prog = 'fuerza'; render(); window.scrollTo(0, 0); break;
     case 'pmet': ui.pmet = b.dataset.v; render(); break;
+    case 'testalarm': testAlarm(); break;
     case 'theme': S.settings.theme = b.dataset.v; save(); render(); break;
     case 'guide': ui.guide = ui.guide === b.dataset.v ? null : b.dataset.v; render(); break;
     /* sesión */
