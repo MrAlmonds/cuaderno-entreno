@@ -90,7 +90,16 @@ function restoreKinds(mine, copy) {
   pairs.forEach(([a, b]) => a.sets.forEach((z, j) => { if (b.sets[j].k) z.k = b.sets[j].k; }));
   return true;
 }
-function importData(o) {
+/* Qué pasaría al importar, sin cambiar nada: se ensaya sobre una copia del estado. */
+function previewImport(o) {
+  const real = S; S = clone(S);
+  try {
+    const r = importData(o, true);
+    const dates = o.sessions.map(s => s && s.date).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    return Object.assign(r, { total: o.sessions.length, from: dates[0], to: dates[dates.length - 1], routines: S.routines.length - real.routines.length, name: o.profile && o.profile.name ? String(o.profile.name).slice(0, 30) : '', exportedAt: typeof o.exportedAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.exportedAt) ? o.exportedAt.slice(0, 10) : '' });
+  } finally { S = real; }
+}
+function importData(o, dry) {
   if (!o || typeof o !== 'object' || !Array.isArray(o.sessions)) throw new Error(T('El archivo no parece una copia del cuaderno'));
   const restore = !S.sessions.length;
   const ids = new Set(S.sessions.map(s => s.id)), sigs = new Set(S.sessions.map(sessSig));
@@ -143,14 +152,21 @@ function importData(o) {
     if (typeof st.nutrition === 'boolean') S.settings.nutrition = st.nutrition;
     if (o.dayTypes && typeof o.dayTypes === 'object') Object.keys(o.dayTypes).forEach(k => { if (!S.dayTypes[k] && ['train', 'bike', 'rest'].includes(o.dayTypes[k])) S.dayTypes[k] = o.dayTypes[k]; });
   }
+  if (dry) return { ns, nm, dup, fixed };
   if (!S.profile.onboarded) { if (!S.profile.name && ui.ob && ui.ob.name) S.profile.name = ui.ob.name.trim().slice(0, 30); S.profile.onboarded = true; ui.ob = null; }
   const me = P.list.find(p => p.id === P.active); if (me) me.name = S.profile.name;
   saveIdx(); flush();
   return { ns, nm, dup, fixed };
 }
 function doImport(text) {
-  try { const r = importData(JSON.parse(text)); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '') + (r.fixed ? ' ' + T('Tipos de serie recuperados en {n} sesiones.', { n: r.fixed }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
+  try { const o = JSON.parse(text); ui.sheet = { mode: 'import', o, p: previewImport(o) }; renderSheet(); syncNav(); }
   catch (e) { toast(e instanceof SyntaxError ? T('El texto no es un JSON válido') : e.message); }
+}
+function applyImport() {
+  const sh = ui.sheet; if (!sh || sh.mode !== 'import') return;
+  closeSheet();
+  try { const r = importData(sh.o); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '') + (r.fixed ? ' ' + T('Tipos de serie recuperados en {n} sesiones.', { n: r.fixed }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
+  catch (e) { toast(e.message); }
 }
 function undoDraft(snap) { if (!S.draft) return; S.draft = JSON.parse(snap); ui.confirm = null; save(); render(); toast(T('Deshecho')); }
 function download(name, text) {
@@ -169,7 +185,7 @@ async function shareOut(text, title) {
 /* Hoja de cálculo con todas las series (separador ; y coma decimal en español, para abrir en Excel). */
 function exportCsv() {
   const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
-  const q = x => { x = String(x == null ? '' : x); return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const q = x => { x = String(x == null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; /* que la hoja no lo lea como fórmula */ return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
   const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)')]];
   sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '']))));
   const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
@@ -204,7 +220,7 @@ async function exportData() {
 function renameEx(oldN, newN) {
   newN = canon(newN.trim().slice(0, 120)); if (!newN || newN === oldN) return false;
   S.routines.forEach(R => R.order.forEach(k => R.days[k].ex.forEach(e => { if (e.n === oldN) e.n = newN; })));
-  S.sessions.forEach(s => s.ex.concat(s.rx || []).forEach(e => { if (e.n === oldN) e.n = newN; }));
+  S.sessions.concat((S.trash || []).map(x => x.s)).forEach(s => s.ex.concat(s.rx || []).forEach(e => { if (e.n === oldN) e.n = newN; }));
   S.customEx.forEach(x => { if (x.n === oldN) x.n = newN; });
   if (S.draft) { const d = S.draft; ['vals', 'rows', 'skip'].forEach(f => { if (d[f] && d[f][oldN] != null) { d[f][newN] = d[f][oldN]; delete d[f][oldN]; } }); (d.extra || []).forEach(e => { if (e.n === oldN) e.n = newN; }); }
   if (ui.progEx === oldN) ui.progEx = newN;
@@ -529,7 +545,8 @@ async function act(b) {
     case 'cancel': ui.confirm = null; render(); break;
     case 'edit': loadForEdit(b.dataset.id); break;
     case 'asks': ui.confirm = 's:' + b.dataset.id; render(); break;
-    case 'dels': S.sessions = S.sessions.filter(x => x.id !== b.dataset.id); ui.confirm = null; flush(); render(); toast(T('Sesión borrada')); break;
+    case 'dels': { const id = b.dataset.id; trashSession(id); ui.confirm = null; flush(); render(); toast(T('Sesión borrada'), { label: T('Deshacer'), fn: () => { restoreSession(id); flush(); render(); } }); break; }
+    case 'untrash': restoreSession(b.dataset.id); flush(); render(); toast(T('Sesión recuperada')); break;
     case 'askm': ui.confirm = 'm:' + b.dataset.id; render(); break;
     case 'delm': S.metrics = S.metrics.filter(x => x.id !== b.dataset.id); ui.confirm = null; flush(); render(); toast(T('Medida borrada')); break;
     case 'importtext': doImport($('#imptext').value); break;
@@ -614,6 +631,7 @@ async function act(b) {
     case 'ob-cancel': { const cur = P.active, bk = ui.prevProfile && P.list.some(p => p.id === ui.prevProfile) ? ui.prevProfile : (P.list.find(p => p.id !== cur) || {}).id; P.list = P.list.filter(p => p.id !== cur); Store.del(skey(cur), lkey(cur)); await loadProfile(bk); break; }
     /* selector */
     case 'sheetclose': closeSheet(); break;
+    case 'import-yes': applyImport(); break;
     case 'shg': ui.sheet.g = b.dataset.v; renderSheet(); break;
     case 'sheq': ui.sheet.eq = b.dataset.v; renderSheet(); break;
     case 'sheetpick': pickExercise(b.dataset.n); break;

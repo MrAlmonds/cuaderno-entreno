@@ -289,9 +289,13 @@ function calendarHtml(all) {
   h += '</div><div class="calf small muted"><span>' + plural(monthSess.length, 'sesión este mes', 'sesiones este mes') + '</span>' + (sk > 0 ? '<span>' + T('Racha') + ': ' + plural(sk, 'semana', 'semanas') + '</span>' : '') + '</div></section>';
   return h;
 }
+function trashHtml() {
+  const list = liveTrash(S.trash).slice().reverse(); if (!list.length) return '';
+  return fold('trash', T('Papelera'), list.map(({ s }) => '<div class="row between"><span class="small"><b>' + esc(dayName(s.day, s)) + '</b><br><span class="muted">' + esc(flong(s.date)) + ', ' + plural(nSets(s), 'serie', 'series') + '</span></span><button class="btn ghost small" data-act="untrash" data-id="' + esc(s.id) + '">' + T('Recuperar') + '</button></div>').join('') + '<p class="small muted">' + T('Las sesiones borradas se guardan aquí 30 días.') + '</p>', list.length);
+}
 function vHist() {
   const all = sortedSessions().reverse();
-  if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>'; return; }
+  if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>' + trashHtml(); return; }
   const q = norm(ui.hq), byDay = ui.hday ? all.filter(x => x.date === ui.hday) : all, s = q ? byDay.filter(x => norm(dayName(x.day, x)).includes(q) || x.ex.some(e => norm(exName(e.n)).includes(q) || norm(e.n).includes(q)) || norm(x.note).includes(q)) : byDay;
   let h = calendarHtml(all) + (ui.hday ? '<div class="row between"><b>' + esc(flong(ui.hday)) + '</b><button class="link" data-act="calday" data-v="">' + T('Ver todas') + '</button></div>' : '') + '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
   if (!s.length) h += '<p class="empty">' + T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) + '</p>';
@@ -309,5 +313,5 @@ function vHist() {
     h += '</div></details>';
   });
   if (s.length > lim) h += '<button class="btn ghost block" data-act="hmore">' + T('Ver sesiones anteriores ({n})', { n: s.length - lim }) + '</button>';
-  view.innerHTML = h;
+  view.innerHTML = h + trashHtml();
 }

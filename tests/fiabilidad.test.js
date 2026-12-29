@@ -110,3 +110,25 @@ test('el service worker solo borra cachés del cuaderno', async () => {
   let done; on.activate({ waitUntil: p => { done = p; } }); await done;
   assert.deepStrictEqual(deleted, ['cuaderno-v1']);
 });
+
+test('una sesión borrada se puede recuperar durante 30 días', () => {
+  const run = app();
+  run("S.sessions = [{ id: 's', date: '2026-01-01', day: 'D1', ex: [] }]; trashSession('s')");
+  assert.strictEqual(run('S.sessions.length'), 0);
+  assert.strictEqual(run('migrate(clone(S)).trash.length'), 1);
+  run("restoreSession('s')");
+  assert.strictEqual(run('S.sessions.length + "," + S.trash.length'), '1,0');
+  run("trashSession('s'); S.trash[0].at = addDays(today(), -31)");
+  assert.strictEqual(run('migrate(clone(S)).trash.length'), 0);
+});
+
+test('la vista previa de una copia no cambia nada', () => {
+  const run = app();
+  run("S.profile.onboarded = true; S.sessions = [{ id: 'a', date: '2026-01-01', day: 'D1', ex: [{ n: 'Prueba', sets: [{ w: 20, r: 10 }] }] }];");
+  const before = run('JSON.stringify(S)');
+  run(`doImport(JSON.stringify({ profile: { name: 'Otra' }, sessions: [S.sessions[0], { id: 'b', date: '2026-02-01', day: 'D1', ex: [{ n: 'Prueba', sets: [{ w: 22, r: 10 }] }] }], metrics: [{ date: '2026-02-01', weight: 70 }], customEx: [{ n: 'Mío' }], videos: {} }))`);
+  assert.strictEqual(run('JSON.stringify(S)'), before);
+  assert.deepStrictEqual(json(run, '[ui.sheet.p.ns, ui.sheet.p.dup, ui.sheet.p.nm, ui.sheet.p.total]'), [1, 1, 1, 2]);
+  run('applyImport()');
+  assert.strictEqual(run('S.sessions.length + "," + S.metrics.length'), '2,1');
+});
