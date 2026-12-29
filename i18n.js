@@ -67,6 +67,8 @@ const EN = {
   'por pierna': 'per leg', 'por brazo': 'per arm', 'por lado': 'per side',
   /* progreso */
   'Fuerza': 'Strength', 'Volumen': 'Volume', 'Cuerpo': 'Body', 'Récords': 'Records', 'Automático': 'Automatic', 'Claro': 'Light', 'Oscuro': 'Dark',
+  '{w} kg: la barra sola.': '{w} kg: just the bar.', 'segundos': 'seconds',
+  'Más consejos': 'More tips', 'Últimos récords': 'Latest records', 'Récords anteriores': 'Earlier records', 'Ver sesiones anteriores ({n})': 'Show earlier sessions ({n})',
   /* guía de inicio */
   'Calcular mis objetivos': 'Calculate my targets', 'Con tu edad, altura y peso': 'Using your age, height and weight', 'No quiero seguir la comida': "I don't want to track food", 'Solo entrenamiento': 'Training only',
   'día por semana': 'day a week', 'días por semana': 'days a week',
@@ -176,7 +178,7 @@ const EN = {
   'Sube peso': 'Add weight', 'Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.': '{p}% more than last session. If your form holds up, go for it.', 'Subir': 'Up', 'Subir día': 'Move day up',
   'Sugerencia: los ejercicios multiarticulares suelen rendir más al principio. Prueba a poner {a} antes que {b}.': 'Tip: compound lifts usually go better early in the session. Try putting {a} before {b}.',
   'Superserie': 'Superset', 'Superserie: pasa a {n}': 'Superset: move on to {n}', 'Sí, borrar día': 'Yes, delete day', 'Sí, eliminar': 'Yes, delete', 'Sí, quitar': 'Yes, remove', 'Sí, usar esta': 'Yes, use this one', 'También': 'Also',
-  'También puedes cambiarlo con el botón ES / EN de la cabecera.': 'You can also switch it with the ES / EN button in the header.', 'Te paso el cuaderno que uso para apuntar mis entrenos.': "Here's the app I use to log my workouts.", 'Tema': 'Theme',
+  'Te paso el cuaderno que uso para apuntar mis entrenos.': "Here's the app I use to log my workouts.", 'Tema': 'Theme',
   'Tengo un código o enlace de rutina': 'I have a routine code or link', 'Termina o descarta antes la sesión en curso': 'Finish or discard the current session first', 'Terminar y guardar': 'Finish and save', 'Tiempo': 'Time', 'Tiempo (segundos)': 'Time (seconds)',
   'Tipo de día': 'Day type', 'Toca': 'Up next', 'Toca cada día para cambiarlo. Sirve para los objetivos de nutrición de cada día, tu objetivo semanal y tu racha.': 'Tap a day to change it. It sets the daily nutrition targets, your weekly goal and your streak.',
   'Toca «Sí, quitar» para borrar sus series de hoy': "Tap “Yes, remove” to delete today's sets for it", 'Todas las series hechas.': 'All sets done.', 'Todavía no has batido ningún récord. Se registran cuando superas una marca anterior.': "You haven't set a record yet. They're logged when you beat a previous best.",

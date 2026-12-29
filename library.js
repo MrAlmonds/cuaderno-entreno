@@ -40,13 +40,13 @@ const LEGACY_GROUP = {
 
 /* Plantillas. Cada ejercicio: [nombre, series, mín, máx, RIR, descanso(s), opciones]. Opciones: 'ss' superserie, 'nf' sin fallo */
 const TEMPLATES = [
-  { id: 'fullbody3', name: 'Cuerpo completo · 3 días', perWeek: 3, level: 'Principiante', desc: 'Tres sesiones de cuerpo completo para aprender los movimientos básicos y progresar rápido.',
+  { id: 'fullbody3', name: 'Cuerpo completo, 3 días', perWeek: 3, level: 'Principiante', desc: 'Tres sesiones de cuerpo completo para aprender los movimientos básicos y progresar rápido.',
     days: [
       { name: 'Cuerpo completo A', ex: [['Sentadilla goblet', 3, 8, 12, '2', 120], ['Press con mancuernas en banco plano', 3, 8, 12, '2', 120], ['Remo en polea baja', 3, 8, 12, '2', 120], ['Peso muerto rumano con mancuernas', 3, 8, 12, '2', 120], ['Elevaciones laterales con mancuernas', 2, 12, 15, '1', 60], ['Plancha', 3, 30, 45, '—', 60]] },
       { name: 'Cuerpo completo B', ex: [['Prensa de piernas', 3, 10, 12, '2', 120], ['Press militar con mancuernas', 3, 8, 12, '2', 120], ['Jalón al pecho', 3, 8, 12, '2', 120], ['Hip thrust', 3, 8, 12, '2', 120], ['Curl con mancuernas', 2, 10, 12, '1', 75, 'ss'], ['Extensión de tríceps en polea con cuerda', 2, 10, 12, '1', 75, 'ss'], ['Crunch en polea', 3, 10, 15, '1', 60]] },
       { name: 'Cuerpo completo C', ex: [['Zancadas', 3, 10, 12, '2', 90], ['Press inclinado con mancuernas', 3, 8, 12, '2', 120], ['Remo con mancuerna', 3, 8, 12, '2', 90], ['Curl femoral sentado', 3, 10, 12, '1', 90], ['Pájaros con mancuernas', 2, 12, 15, '1', 60], ['Gemelos de pie', 3, 12, 15, '1', 60]] }
     ] },
-  { id: 'torso-pierna4', name: 'Torso / pierna · 4 días', perWeek: 4, level: 'Intermedio', desc: 'Dos días de torso y dos de pierna a la semana: cada músculo se entrena dos veces.',
+  { id: 'torso-pierna4', name: 'Torso / pierna, 4 días', perWeek: 4, level: 'Intermedio', desc: 'Dos días de torso y dos de pierna a la semana: cada músculo se entrena dos veces.',
     days: [
       { name: 'Torso A', ex: [['Press banca con barra', 3, 6, 8, '1-2', 150], ['Remo con barra', 3, 6, 8, '1-2', 150], ['Press militar con mancuernas', 3, 8, 10, '1-2', 120], ['Jalón al pecho', 3, 8, 12, '1', 90], ['Curl con barra', 2, 8, 12, '0-1', 75, 'ss'], ['Press francés', 2, 8, 12, '0-1', 75, 'ss']] },
       { name: 'Pierna A', ex: [['Sentadilla con barra', 3, 5, 8, '1-2', 180], ['Peso muerto rumano', 3, 6, 10, '2', 150], ['Prensa de piernas', 3, 10, 12, '1', 120], ['Curl femoral tumbado', 3, 8, 12, '1', 90], ['Gemelos de pie', 4, 10, 15, '1', 60], ['Plancha', 3, 30, 45, '—', 60]] },
@@ -59,12 +59,12 @@ const TEMPLATES = [
       { name: 'Tirón', ex: [['Dominadas', 3, 5, 10, '1-2', 150], ['Remo con barra', 3, 6, 10, '1-2', 150], ['Remo en polea baja', 3, 8, 12, '1', 90], ['Face pull', 3, 12, 20, '1-2', 60, 'nf'], ['Curl con barra', 3, 8, 12, '0-1', 75], ['Curl martillo', 2, 10, 12, '0-1', 75]] },
       { name: 'Pierna', ex: [['Sentadilla con barra', 3, 5, 8, '1-2', 180], ['Peso muerto rumano', 3, 6, 10, '2', 150], ['Prensa de piernas', 3, 10, 12, '1', 120], ['Curl femoral tumbado', 3, 8, 12, '1', 90], ['Gemelos de pie', 4, 10, 15, '1', 60], ['Crunch abdominal', 3, 12, 20, '1', 60]] }
     ] },
-  { id: 'fuerza5x5', name: 'Fuerza 5×5 · 3 días', perWeek: 3, level: 'Principiante', desc: 'Pocos ejercicios, mucho peso y descansos largos. Alterna las sesiones A y B.',
+  { id: 'fuerza5x5', name: 'Fuerza 5×5, 3 días', perWeek: 3, level: 'Principiante', desc: 'Pocos ejercicios, mucho peso y descansos largos. Alterna las sesiones A y B.',
     days: [
       { name: 'Fuerza A', ex: [['Sentadilla con barra', 5, 5, 5, '2', 180], ['Press banca con barra', 5, 5, 5, '2', 180], ['Remo con barra', 5, 5, 5, '2', 180]] },
       { name: 'Fuerza B', ex: [['Sentadilla con barra', 5, 5, 5, '2', 180], ['Press militar con barra', 5, 5, 5, '2', 180], ['Peso muerto', 1, 5, 5, '2', 240]] }
     ] },
-  { id: 'casa', name: 'En casa sin material · 3 días', perWeek: 3, level: 'Principiante', desc: 'Solo con el peso del cuerpo. Sube repeticiones antes de añadir dificultad.',
+  { id: 'casa', name: 'En casa sin material, 3 días', perWeek: 3, level: 'Principiante', desc: 'Solo con el peso del cuerpo. Sube repeticiones antes de añadir dificultad.',
     days: [
       { name: 'Casa A', ex: [['Sentadilla con peso corporal', 3, 12, 20, '2', 60], ['Flexiones', 3, 8, 15, '1-2', 75], ['Puente de glúteo', 3, 12, 20, '1', 60], ['Plancha', 3, 30, 45, '—', 45]] },
       { name: 'Casa B', ex: [['Zancadas con peso corporal', 3, 10, 15, '2', 60], ['Fondos en banco', 3, 8, 15, '1-2', 60], ['Remo invertido', 3, 8, 12, '1-2', 75], ['Gemelos con peso corporal', 3, 15, 25, '1', 45], ['Crunch abdominal', 3, 12, 20, '1', 45]] },

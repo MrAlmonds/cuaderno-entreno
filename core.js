@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '4.0.1';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -113,6 +113,7 @@ function migrate(s) {
   out.routines = out.routines.filter(validRoutine).map(r => { r.id = r.id || uid(); r.name = String(r.name || 'Rutina').slice(0, 60); return canonRoutine(r); });
   /* nombres de día de la rutina original con punto medio (versiones anteriores) */
   out.routines.forEach(r => r.order.forEach(k => { const D = r.days[k]; if (/^(Upper|Lower) · (tensión|volumen)$/.test(D.name)) D.name = D.name.replace(' · ', ' '); }));
+  out.routines.forEach(r => { r.name = r.name.replace(/ · (\d+ días)$/, ', $1'); });
   (out.sessions || []).forEach(x => { if (typeof x.dn === 'string' && /^(Upper|Lower) · (tensión|volumen)$/.test(x.dn)) x.dn = x.dn.replace(' · ', ' '); });
   if (!out.routines.some(r => r.id === out.activeRoutine)) out.activeRoutine = out.routines.length ? out.routines[0].id : null;
   delete out.routine; delete out.savedRoutines;
@@ -181,7 +182,7 @@ function flush() {
 }
 function saveIdx() { Store.wr('profiles', 'cuaderno_profiles', clone(P)); }
 
-const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, ob: null, sheet: null, rday: null, rex: null, hq: '', redit: null, savedAt: null, guide: null };
+const ui = { tab: 'hoy', sub: null, prog: 'resumen', pmet: 'weight', progEx: null, confirm: null, summary: null, timer: null, installEvt: null, cur: [], ac: null, ob: null, sheet: null, rday: null, rex: null, hq: '', hlim: 8, fold: {}, redit: null, savedAt: null, guide: null };
 const $ = s => document.querySelector(s);
 const view = $('#view');
 
@@ -372,6 +373,8 @@ function dayName(k, s) {
   const R = s && s.rid ? routineById(s.rid) || AR() : AR();
   return (R.days[k] && R.days[k].name) || (k === 'LIBRE' ? T('Sesión libre') : k);
 }
+/* Cada día de la rutina lleva el color de un disco, según su posición. */
+function dayTone(k, rid) { const R = (rid && routineById(rid)) || AR(), i = R.order.indexOf(k); return i < 0 ? 'px' : 'p' + i % 5; }
 function dayBadge(k) { return k === 'LIBRE' ? 'LIB' : k; }
 function tLabel(k) { return T(S.settings.targets[k].label); }
 /* Sobrecarga progresiva: cuando todas las series llegan al máximo del rango se sube la carga,
@@ -594,7 +597,7 @@ function niceScale(lo, hi) {
   const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
   return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
 }
-const FONT = 'Figtree,system-ui,sans-serif';
+const FONT = 'Archivo,system-ui,sans-serif';
 function lineChart(series, o = {}) {
   const W = 360, H = 210, L = 40, R = 10, T = 18, B = 26;
   const all = series.flatMap(s => s.pts); if (!all.length) return '';
