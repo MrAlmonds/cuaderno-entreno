@@ -73,7 +73,7 @@ function exSummary(e) {
   const t = tType(e), rg = e.lo === e.hi ? e.lo : e.lo + '-' + e.hi, parts = [(e.s || 1) + ' × ' + rg + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + (e.per ? ' ' + T(e.per) : '')];
   if (e.rir && e.rir !== '—') parts.push('RIR ' + e.rir);
   if (e.rest) parts.push(T('descanso') + ' ' + mmss(e.rest));
-  if (e.ss) parts.push(T('superserie')); if (e.nf) parts.push(T('sin fallo'));
+  if (e.pri) parts.push(T('prioritario')); if (e.ss) parts.push(T('superserie')); if (e.nf) parts.push(T('sin fallo'));
   if (e.alts && e.alts.length) parts.push(plural(e.alts.length, 'alternativa', 'alternativas'));
   return parts.join(', ');
 }
@@ -85,6 +85,7 @@ function subRutina() {
     '<div class="row"><button class="btn ghost small" data-act="sharelink">' + T('Compartir enlace') + '</button><button class="btn ghost small" data-act="sharecode">' + T('Copiar código') + '</button><button class="btn ghost small" data-act="sharefile">' + T('Descargar archivo') + '</button></div>';
   if (ui.shareText) h += '<label class="fld" for="sharebox">' + T('Copia este texto y envíalo') + '<textarea id="sharebox" readonly rows="3">' + esc(ui.shareText) + '</textarea></label>';
   h += '</section>';
+  if (R.order.length) h += planEditor(R);
   if (!R.order.length) h += '<p class="empty">' + T('Esta rutina no tiene días. Añade el primero.') + '</p>';
   R.order.forEach((k, di) => {
     const D = R.days[k], open = ui.rday === k, hint = orderHint(D);
@@ -107,7 +108,7 @@ function subRutina() {
           altEditor(k, i, e) +
           '<div class="acts"><button class="link" data-act="exup" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ ' + T('Subir') + '</button><button class="link" data-act="exdown" data-d="' + esc(k) + '" data-i="' + i + '"' + (i === D.ex.length - 1 ? ' disabled' : '') + '>↓ ' + T('Bajar') + '</button>' +
           '<button class="link" data-act="rswap" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Cambiar ejercicio') + '</button>' + (lib ? '<button class="link" data-act="guide" data-v="r:' + esc(e.n) + '">' + T('Técnica') + '</button>' : '') +
-          '<button class="link" data-act="exss" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.ss ? T('Quitar superserie') : T('Superserie')) + '</button><button class="link" data-act="exnf" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.nf ? T('Permitir fallo') : T('Sin fallo')) + '</button><button class="link danger-t" data-act="exdel" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Quitar') + '</button></div>' +
+          '<button class="link" data-act="exss" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.ss ? T('Quitar superserie') : T('Superserie')) + '</button><button class="link" data-act="expri" data-d="' + esc(k) + '" data-i="' + i + '" aria-pressed="' + !!e.pri + '">' + (e.pri ? T('Quitar prioridad') : T('Prioritario')) + '</button><button class="link" data-act="exnf" data-d="' + esc(k) + '" data-i="' + i + '">' + (e.nf ? T('Permitir fallo') : T('Sin fallo')) + '</button><button class="link danger-t" data-act="exdel" data-d="' + esc(k) + '" data-i="' + i + '">' + T('Quitar') + '</button></div>' +
           (ui.guide === 'r:' + e.n && lib ? guideHtml(lib) : '') + '</div>';
       }
       h += '</div>';

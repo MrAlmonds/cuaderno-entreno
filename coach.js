@@ -118,14 +118,14 @@ function coachSuggest(e, last, base) {
 
 /* ---------- hoja «Por qué» ---------- */
 function coachSheet() {
-  const sh = ui.sheet, e = sh.e, d = S.draft, last = lastFor(e.n, d && d.editingId), sg = last && suggest(e, last), c = last && confidence(e, last);
+  const sh = ui.sheet, e = sh.e, d = S.draft, last = lastNormal(e.n, d.editingId), sg = planSuggest(e, d), c = last && confidence(e, last);
   let h = '';
   if (sg) {
     h += '<p class="line sg' + (sg.kind === 'up' ? '' : ' hold') + '"><b>' + esc(sg.txt) + '</b></p><p>' + esc(sg.why || '') + '</p>' +
-      '<p class="small muted"><b>' + T(CONF[sg.conf]) + '.</b> ' + T('{n} sesiones comparables en 8 semanas, la última hace {d} días, {r}.', { n: c.n, d: c.days, r: c.rir ? T('con RIR apuntado') : T('sin RIR apuntado') }) + '</p>';
+      (!sg.conf ? '' : '<p class="small muted"><b>' + T(CONF[sg.conf]) + '.</b> ' + T('{n} sesiones comparables en 8 semanas, la última hace {d} días, {r}.', { n: c.n, d: c.days, r: c.rir ? T('con RIR apuntado') : T('sin RIR apuntado') }) + '</p>');
   } else h += '<p class="muted">' + (e.prog === 'manual' ? T('Este ejercicio está en manual: no te propongo peso.') : T('Todavía no hay una sesión con la que comparar.')) + '</p>';
   h += '<label class="fld" for="progsel">' + T('Modelo de progresión') + sel('progsel', Object.keys(PROGS).map(k => [k, T(PROGS[k][0])]), e.prog || 'double') + '</label><p class="small muted">' + T(PROGS[e.prog || 'double'][1]) + (routineEx(e.n, draftRoutine(d)) ? '' : ' ' + T('Este ejercicio no está en la rutina: el cambio solo vale hoy.')) + '</p>';
-  if (sg && !sg.declined) h += '<div class="eyebrow">' + T('¿Hoy no la sigues?') + '</div><div class="chips2">' + Object.keys(DECLINE).map(k => '<button class="pill" data-act="decline" data-v="' + k + '">' + T(DECLINE[k]) + '</button>').join('') + '</div>';
+  if (sg && sg.conf && !sg.declined) h += '<div class="eyebrow">' + T('¿Hoy no la sigues?') + '</div><div class="chips2">' + Object.keys(DECLINE).map(k => '<button class="pill" data-act="decline" data-v="' + k + '">' + T(DECLINE[k]) + '</button>').join('') + '</div>';
   if (sg && sg.declined) h += '<div><button class="btn ghost small" data-act="undecline">' + T('Volver a la recomendación') + '</button></div>';
   if (theGym()) h += '<p class="small muted">' + T('Cargas ajustadas a {g}.', { g: esc(theGym().name) }) + '</p>';
   return h;

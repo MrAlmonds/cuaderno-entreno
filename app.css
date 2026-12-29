@@ -654,3 +654,11 @@ button.fwhy{display:flex;align-items:center;gap:10px;background:none;border:0;pa
 .wkrows small{text-align:right}
 .firsttip{padding:10px 0 0;font-size:14px;font-weight:600}
 .firsttip p{margin:0}
+/* planificación por bloques y sesiones cortas */
+.wkline{font-weight:750}
+.rday.plan summary .dn{flex:1}
+.wk{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.wk.now .wkh b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;background:var(--yellow)}
+.wkh{display:flex;align-items:center;gap:10px}.wkh b{flex:none;min-width:82px}.wkh select{flex:1;min-width:0}
+.wkf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wkf input{min-width:0;width:100%}
+.t.rxt th{text-align:left;font-size:12px;color:var(--muted)}.t.rxt tr.out td{color:var(--muted)}

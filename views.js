@@ -76,8 +76,8 @@ function vHoy() {
   } else if (!R.order.length) {
     h += '<section class="card hero"><div class="eyebrow">' + T('Empieza aquí') + '</div><div class="herotxt"><h2>' + T('Aún no tienes rutina') + '</h2><p class="muted">' + T('Elige una plantilla, importa la de otra persona o crea la tuya desde cero.') + '</p></div><button class="btn" data-act="gorutinas">' + T('Elegir rutina') + '</button><div class="herolinks"><button class="link" data-act="startfree">' + T('Entrenar sin rutina') + '</button></div></section>';
   } else {
-    const nx = nextDay(), D = R.days[nx];
-    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p></div></div>' + todayGoal(D) + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button>' + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
+    const nx = nextDay(), D = weekDay(R, R.days[nx]), wk = planWeek(R);
+    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + todayGoal(D) + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button>' + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
   h += progressCard(t);
   if (S.settings.nutrition && !ui.nutriOpen) {
@@ -119,16 +119,20 @@ function estMinutes(D, k) {
 /* Qué intentar hoy: el primer ejercicio con peso del día, comparado con la última vez que lo hiciste.
    Solo propone subir peso si todas las series fueron con la misma carga. */
 function todayGoal(D) {
+  const wk = planWeek(AR());
+  if (wk && wk.load !== 100) return '';
   for (const e of D.ex) {
     if (tType(e) !== 'w' || !e.hi) continue;
-    const last = lastFor(e.n); if (!last) continue;
+    const last = lastNormal(e.n); if (!last) continue;
+    const sg = suggest(e, last); if (!sg) continue;
     const need = Math.max(1, e.s || 1), sets = last.sets.slice(0, need), loaded = sets.filter(z => z.w > 0);
     if (!loaded.length) continue;
     const top = Math.max(...loaded.map(z => z.w)), n = exName(e.n), w = fmt(top);
     let txt;
     if (!sets.every(z => z.w === top)) txt = T('La última vez en {n} cambiaste de peso entre series. Hoy intenta una serie más con {w} kg.', { n, w });
     else if (sets.length < need) txt = T('La última vez hiciste {a} de {b} series de {n}. Hoy complétalas todas con {w} kg.', { a: sets.length, b: need, n, w });
-    else if (sets.every(z => z.r >= e.hi)) txt = T('En {n} completaste todas las repeticiones con {w} kg. Hoy prueba con {x} kg.', { n, w, x: fmt(Math.round((top + loadStep(top)) * 2) / 2) });
+    else if (sg.kind === 'up') txt = T('En {n} completaste todas las repeticiones con {w} kg. Hoy prueba con {x} kg.', { n, w, x: fmt(sg.w) });
+    else if (sg.declined || e.prog || sets.every(z => z.r >= e.hi)) txt = n + ': ' + sg.txt;
     else txt = T('La última vez en {n} hiciste {a} de {b} repeticiones con {w} kg. Hoy intenta una más.', { n, w, a: sets.reduce((x, z) => x + Math.min(z.r, e.hi), 0), b: need * e.hi });
     return '<div class="goal"><b>' + T('Objetivo de hoy') + '</b><p>' + esc(txt) + '</p></div>';
   }
@@ -167,7 +171,7 @@ function vEntreno() {
     let h = '<section class="card"><div class="row between"><div class="eyebrow">' + T('Elige el día') + '</div>' + (R.order.length ? '<button class="link" data-act="gorutinas">' + esc(R.name) + ' ›</button>' : '') + '</div>';
     if (!R.order.length) h += '<p>' + T('Todavía no tienes rutina. Elige una o entrena sin plan y añade los ejercicios sobre la marcha.') + '</p><div class="row"><button class="btn" data-act="gorutinas">' + T('Elegir rutina') + '</button></div>';
     else {
-      const sel = R.order.includes(ui.pday) ? ui.pday : nx, SD = R.days[sel];
+      const sel = R.order.includes(ui.pday) ? ui.pday : nx, SD = weekDay(R, R.days[sel]);
       h += '<div class="daychips">';
       R.order.forEach(k => { h += '<button class="daychip ' + dayTone(k) + (k === sel ? ' sel' : '') + (k === nx ? ' next' : '') + '" data-act="pday" data-day="' + esc(k) + '" aria-pressed="' + (k === sel) + '"><b>' + esc(k) + '</b><span>' + esc(R.days[k].name) + '</span><small>' + plural(R.days[k].ex.length, 'ejercicio', 'ejercicios') + '</small>' + (isCardioDay(R.days[k]) ? '<i class="tag cardio">' + T('Cardio') + '</i>' : '') + (k === nx ? '<i class="tag">' + T('Toca') + '</i>' : '') + '</button>'; });
       h += '</div></section>' + previewCard(R, sel, SD);
@@ -182,7 +186,7 @@ function vEntreno() {
   if (d.editingId) {
     h = '<section class="card live-edit"><div class="eyebrow">' + T('Editando sesión guardada') + '</div><h2>' + esc(title) + '</h2><label class="fld" for="sdate">' + T('Fecha') + '<input type="date" id="sdate" value="' + esc(d.date) + '"></label></section>';
   } else {
-    h = '<section class="live ' + dayTone(d.day, d.rid) + (paused ? ' paused' : '') + '" aria-label="' + T('Sesión en curso') + '"><div class="live-row"><div class="live-title"><h2>' + esc(title) + '</h2><p>' + (paused ? T('En pausa') : d.date === today() ? T('Hoy') : fdate(d.date)) + ', ' + T('{n} de {t} series', { n: done, t: plan }) + '</p></div>' +
+    h = '<section class="live ' + dayTone(d.day, d.rid) + (paused ? ' paused' : '') + '" aria-label="' + T('Sesión en curso') + '"><div class="live-row"><div class="live-title"><h2>' + esc(title) + '</h2><p>' + (paused ? T('En pausa') : d.date === today() ? T('Hoy') : fdate(d.date)) + ', ' + T('{n} de {t} series', { n: done, t: plan }) + '</p>' + (d.wk ? '<p>' + esc(weekLabel(d.wk)) + '</p>' : '') + '</div>' +
       '<b class="live-clock" data-clock>' + mmss(elapsed(d) / 1000) + '</b>' +
       '<button class="live-pause" data-act="pause" aria-pressed="' + paused + '" aria-label="' + (paused ? T('Seguir') : T('Pausar')) + '">' + (paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>') + '</button></div>' +
       barLoad(d, list) + '</section>';
@@ -235,7 +239,7 @@ function previewCard(R, sel, SD) {
       const bits = []; if (e.per) bits.push(T(e.per)); if (e.rir && e.rir !== '—') bits.push('RIR ' + e.rir); if (e.rest) bits.push(T('Descanso') + ' ' + mmss(e.rest));
       return '<li><span class="pn">' + (i + 1) + '</span><div class="pt"><b>' + esc(exName(e.n)) + '</b><span class="ps"><span class="sx">' + (e.s || 1) + ' × ' + range + unit + '</span>' + bits.map(x => '<span>' + esc(x) + '</span>').join('') + '</span></div>' +
         (e.ss || e.nf ? '<span class="ptags">' + (e.ss ? '<span class="chip ss">' + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + '</span>' : '') + '</li>';
-    }).join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p></section>';
+    }).join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button>' + (planWeek(R) ? '<p class="small">' + esc(weekLabel(planWeek(R))) + '</p>' : '') + '<button class="link" data-act="time" data-day="' + esc(sel) + '">' + T('Hoy tengo poco tiempo') + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p></section>';
   return h;
 }
 function targetTxt(e, rows) {
@@ -252,7 +256,7 @@ function exRow(e, i, d, isCur) {
 }
 function exCard(e, i, d, isCur) {
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
-  const last = lastFor(e.n, d.editingId), sg = suggest(e, last), info = exInfo(e.n);
+  const last = lastFor(e.n, d.editingId), sg = planSuggest(e, d), info = exInfo(e.n);
   const sw = Object.values(d.swap || {}).includes(e.n);
   let allDone = true; for (let j = 0; j < rows; j++) if (!(vals[j] && vals[j].done)) allDone = false;
   let h = '<article class="ex' + (allDone ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '"><header' + (d.editingId ? '' : ' data-act="exopen" data-i="' + i + '"') + '><span class="num">' + (allDone ? '✓' : i + 1) + '</span><div class="hd">' + (isCur ? '<span class="nowtag">' + T('Ahora') + '</span>' : '') + '<h3>' + (d.editingId ? esc(exName(e.n)) : '<button class="xt" aria-expanded="true">' + esc(exName(e.n)) + '</button>') + '</h3><div class="target">' + esc(targetTxt(e, rows)) + '</div></div><div class="chips">' +
@@ -266,7 +270,7 @@ function exCard(e, i, d, isCur) {
   if (t === 'w' && barbell) {
     let cj = 0; while (cj < rows - 1 && vals[cj] && vals[cj].done) cj++;
     const el = vals[cj] || {};
-    const jj = cj, prevW = sg && sg.kind === 'up' ? sg.w : last && last.sets[jj] && last.sets[jj].w;
+    const jj = cj, prevW = sg && (sg.kind === 'up' || sg.force) ? sg.w : last && last.sets[jj] && last.sets[jj].w;
     const w = num(el.w) || prevW || (sg ? sg.w : null) || 0;
     if (w >= gymBar()) h += loadedBar(w);
   }
@@ -350,7 +354,7 @@ function vHist() {
     if (m !== curM) { curM = m; const cnt = s.filter(y => mo(y) === m).length; h += '<div class="row between month"><span class="eyebrow">' + esc(m) + '</span><span class="small muted">' + plural(cnt, 'sesión', 'sesiones') + '</span></div>'; }
     h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q || ui.hday ? ' open' : '') + '><summary><span class="d ' + dayTone(x.day, x.rid) + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
     x.ex.forEach(e => { const t = exType(e.n); h += '<tr><td>' + esc(exName(e.n)) + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; });
-    h += '</tbody></table></div>' + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '');
+    h += '</tbody></table></div>' + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '') + rxHtml(x);
     h += ui.confirm === 's:' + x.id ? '<div class="row"><button class="btn danger small" data-act="dels" data-id="' + esc(x.id) + '">' + T('Confirmar borrado') + '</button><button class="btn ghost small" data-act="cancel">' + T('Cancelar') + '</button></div>'
       : '<div class="row"><button class="btn small" data-act="repeat" data-id="' + esc(x.id) + '">' + T('Repetir') + '</button><button class="btn ghost small" data-act="sharesess" data-id="' + esc(x.id) + '">' + T('Compartir') + '</button><button class="btn ghost small" data-act="sess2routine" data-id="' + esc(x.id) + '">' + T('Guardar como rutina') + '</button><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="link danger-t" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';
     h += '</div></details>';

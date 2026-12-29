@@ -28,7 +28,7 @@ function focusState() {
   const e = list[i], t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
   let pending = -1; for (let q = 0; q < rows; q++) if (!(vals[q] && vals[q].done)) { pending = q; break; }
   const j = fx.j != null && fx.j < rows ? fx.j : pending < 0 ? rows - 1 : pending;
-  const last = lastFor(e.n, d.editingId), sg = suggest(e, last);
+  const last = lastFor(e.n, d.editingId), sg = planSuggest(e, d);
   const lastOf = q => { if (!last || (vals[q] && vals[q].k === 'w')) return null; let wb = 0; for (let p = 0; p < q; p++) if (vals[p] && vals[p].k === 'w') wb++; return last.sets[q - wb] || null; };
   const fields = t === 'w' || t === 'dist' ? ['w', 'r'] : ['r'];
   const effort = t === 'w' || t === 'reps';
