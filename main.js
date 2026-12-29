@@ -226,11 +226,11 @@ async function removeProfile(id) {
 }
 
 /* ---------- temporizador de descanso ---------- */
-function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; document.body.classList.add('timing'); renderTimer(); closeRestNotification(); startCountdown(); }
-function stopTimer() { ui.timer = null; document.body.classList.remove('timing'); renderTimer(); stopCountdown(); if (document.visibilityState === 'visible') closeRestNotification(); }
+function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; document.body.classList.add('timing'); renderTimer(); closeRestNotification(); }
+function stopTimer() { ui.timer = null; document.body.classList.remove('timing'); renderTimer(); if (document.visibilityState === 'visible') closeRestNotification(); }
 function adjustTimer(delta) {
   const t = ui.timer; if (!t) return;
-  t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; renderTimer(); startCountdown();
+  t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; renderTimer();
 }
 function renderTimer() {
   const el = $('#timer'), t = ui.timer;
@@ -253,7 +253,7 @@ function restFor(i, sec) {
 setInterval(() => {
   if (ui.timer) {
     const left = ui.timer.end - Date.now();
-    if (left <= 0 && !ui.timer.fired) { ui.timer.fired = true; const t = ui.timer; alarm(countdownCovers(t)); notifyDone(t); setTimeout(() => { if (ui.timer && ui.timer.fired && Date.now() - ui.timer.end > 9500) stopTimer(); }, 10000); }
+    if (left <= 0 && !ui.timer.fired) { ui.timer.fired = true; const t = ui.timer; alarm(); notifyDone(t); setTimeout(() => { if (ui.timer && ui.timer.fired && Date.now() - ui.timer.end > 9500) stopTimer(); }, 10000); }
     renderTimer();
   }
   if (S.draft) { const v = mmss(elapsed(S.draft) / 1000); document.querySelectorAll('[data-clock]').forEach(el => { if (el.textContent !== v) el.textContent = v; }); }
@@ -297,7 +297,6 @@ view.addEventListener('change', e => {
   if (t.id === 'imprfile') { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { showIncoming(parseShared(String(r.result))); } catch (err) { toast(err.message); } }; r.onerror = () => toast(T('No se pudo leer el archivo')); r.readAsText(f); t.value = ''; return; }
   if (t.id === 'snd') { S.settings.sound = t.checked; save(); return; }
   if (t.id === 'rnotify') { setRestNotify(t.checked); return; }
-  if (t.id === 'rlock') { S.settings.restLock = t.checked; save(); if (!t.checked) stopCountdown(); return; }
   if (t.id === 'wake') { S.settings.wake = t.checked; save(); keepAwake(); return; }
   if (t.id === 'nutri') { S.settings.nutrition = t.checked; save(); return; }
   if (t.id === 'defrest') { const v = num(t.value); if (v == null || v < 10 || v > 900) { toast(T('Escribe los segundos (10-900)')); render(); return; } S.settings.defaultRest = Math.round(v); save(); return; }
