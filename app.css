@@ -34,6 +34,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.45 var(--f);-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 24px);overscroll-behavior-y:none}
+body.timing{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 140px)}/* el final de la página queda por encima del descanso */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--black);z-index:30}
 .wrap{max-width:640px;margin:0 auto;padding-left:var(--gut);padding-right:max(16px,env(safe-area-inset-right,0px))}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}

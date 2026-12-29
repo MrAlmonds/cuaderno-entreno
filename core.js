@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.0.2';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -319,6 +319,8 @@ function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<sp
 /* Tipos de serie: calentamiento (no cuenta en récords, volumen ni series), al fallo y drop set. */
 const SET_KINDS = { w: ['Calentamiento', 'C'], f: ['Al fallo', 'F'], d: ['Drop set', 'D'] };
 const KIND_ORDER = ['', 'w', 'f', 'd'];
+/* Lo que lleva una serie además de peso y repeticiones. Guardar, editar e importar pasan por aquí. */
+function setExtras(z) { return z && Object.hasOwn(SET_KINDS, z.k) ? { k: z.k } : {}; }
 function kindLetter(k) { return SET_KINDS[k] ? T(SET_KINDS[k][1]) : ''; }
 function work(sets) { return (sets || []).filter(z => z && z.k !== 'w'); }
 /* Series de aproximación hasta el peso de trabajo (aprox. 50, 70 y 85 %), redondeadas a 2,5 kg. */
@@ -390,9 +392,12 @@ function suggest(e, last) {
   const ws = last.sets.filter(z => z.w != null && z.w > 0); if (!ws.length) return null;
   const top = Math.max(...ws.map(z => z.w));
   const need = Math.max(1, e.s || 1);
-  const hitAll = last.sets.length >= need && last.sets.slice(0, need).every(z => z.r >= e.hi);
+  /* solo se sube si las series previstas se hicieron con el peso más alto; los drop sets no cuentan */
+  const straight = last.sets.filter(z => z.k !== 'd'), heavy = straight.filter(z => z.w === top), want = Math.max(1, Math.min(need, straight.length));
+  const enough = last.sets.length >= need, hitAll = enough && heavy.length >= want && heavy.slice(0, want).every(z => z.r >= e.hi);
   if (hitAll) { const w = Math.round((top + loadStep(top)) * 2) / 2; return { kind: 'up', w, txt: T('Sube a {w} kg y vuelve a {lo} reps', { w: fmt(w), lo: e.lo }) }; }
   if (last.sets.filter(z => z.w === top).some(z => z.r < e.lo)) return { kind: 'hold', w: top, txt: T('Mantén {w} kg hasta llegar a {lo} reps en todas', { w: fmt(top), lo: e.lo }) };
+  if (enough && heavy.length < want && heavy.every(z => z.r >= e.hi)) return { kind: 'hold', w: top, txt: T('Mantén {w} kg y haz con ese peso las {n} series', { w: fmt(top), n: want }) };
   return { kind: 'hold', w: top, txt: T('Mantén {w} kg y suma 1 rep hasta {hi}', { w: fmt(top), hi: e.hi }) };
 }
 function exDefaults(n, rows) {
@@ -435,6 +440,10 @@ function exList(d) {
 function plannedSets(d, list) { return list.reduce((a, e) => a + (d.rows[e.n] || e.s || 1), 0); }
 function doneSets(d) { let c = 0; Object.values(d.vals).forEach(a => (a || []).forEach(v => { if (v && v.done) c++; })); return c; }
 function elapsed(d) { if (!d) return 0; const end = d.pausedAt || Date.now(); return Math.max(0, end - d.startedAt - (d.pausedMs || 0)); }
+/* Series con repeticiones escritas pero sin marcar, por ejercicio. */
+function uncheckedSets(d, list) {
+  return list.map(e => ({ n: e.n, c: (d.vals[e.n] || []).slice(0, d.rows[e.n] || e.s || 1).filter(v => v && !v.done && num(v.r) > 0).length })).filter(x => x.c);
+}
 /* Ejercicio actual: el primero con series pendientes. */
 function currentEx(d, list) {
   for (let i = 0; i < list.length; i++) {
