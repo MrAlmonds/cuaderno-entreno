@@ -19,6 +19,11 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* modo Focus */
+  'Vista del entreno': 'Workout view', 'Lista': 'List', 'Ejercicio {n} de {t}': 'Exercise {n} of {t}', 'Anterior': 'Previous', 'Ejercicio anterior': 'Previous exercise', 'Ejercicio siguiente': 'Next exercise',
+  'Copiar la anterior': 'Copy previous set', 'Como la última vez': 'Same as last time', 'Borrar': 'Delete', 'Salto de {v} kg. Toca para cambiarlo': '{v} kg step. Tap to change it', 'Restar {v}': 'Subtract {v}', 'Sumar {v}': 'Add {v}',
+  'Completar serie {n}': 'Complete set {n}', 'Guardar cambio': 'Save change', 'Desmarcar': 'Unmark', 'Siguiente ejercicio': 'Next exercise', 'Ejercicio completado': 'Exercise done', 'Serie apuntada': 'Set logged', 'Récord en {n}': 'New record: {n}',
+  'Ahora toca': 'Up next', 'Apuntar': 'Log', 'Clave': 'Cue', 'min': 'min',
   /* v3.2 */
   "Cardio": "Cardio",
   "Subir {n}": "Move {n} up",

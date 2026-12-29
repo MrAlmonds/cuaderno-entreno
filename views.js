@@ -12,7 +12,7 @@ function render() {
   const onb = !S.profile.onboarded || ui.ob;
   document.body.classList.toggle('onb', !!onb);
   applyTheme(); translateStatic();
-  if (onb) { document.body.classList.remove('training'); vOnboard(); renderTimer(); renderLive(); return; }
+  if (onb) { document.body.classList.remove('training'); vOnboard(); renderTimer(); renderLive(); renderFocus(); return; }
   document.querySelectorAll('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
   $('#ttl').textContent = ui.tab === 'ajustes' && ui.sub ? T(SUBTITLES[ui.sub]) : T(TITLES[ui.tab]);
   $('#tdot').hidden = !S.draft;
@@ -27,7 +27,7 @@ function render() {
     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { el.focus({ preventScroll: true }); try { if (pos != null && el.type !== 'date') el.setSelectionRange(pos, pos); } catch (e) { /* tipo sin selección */ } }
   }
   document.body.classList.toggle('training', ui.tab === 'entreno' && !!S.draft && !S.draft.editingId);
-  renderTimer(); renderLive(); keepAwake();
+  renderTimer(); renderLive(); renderFocus(); keepAwake();
 }
 function stat(v, l) { return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
 function macroTiles(tg) {
@@ -144,6 +144,7 @@ function vEntreno() {
       '<b class="live-clock" data-clock>' + mmss(elapsed(d) / 1000) + '</b>' +
       '<button class="live-pause" data-act="pause" aria-pressed="' + paused + '" aria-label="' + (paused ? T('Seguir') : T('Pausar')) + '">' + (paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>') + '</button></div>' +
       barLoad(d, list) + '</section>';
+    if (list.length) h += '<div class="seg modes" role="radiogroup" aria-label="' + T('Vista del entreno') + '"><button role="radio" aria-checked="true">' + T('Lista') + '</button><button role="radio" aria-checked="false" data-act="focuson">Focus</button></div>';
   }
   /* durante el entreno solo hay un ejercicio abierto: el elegido o, si no, el actual */
   const open = ui.openEx === '' || list.some(e => e.n === ui.openEx) ? ui.openEx : cur ? cur.e.n : null;
@@ -224,9 +225,7 @@ function exCard(e, i, d, isCur) {
   for (let j = 0; j < rows; j++) {
     const v = vals[j] || {}; let wb = 0; for (let q = 0; q < j; q++) if (vals[q] && vals[q].k === 'w') wb++;
     const ls = v.k === 'w' ? null : last && last.sets[j - wb];
-    const pv = j > 0 && v.k !== 'w' ? vals[j - 1] : null, pvOk = pv && pv.k !== 'w' && pv.done;
-    const phW = sg && sg.kind === 'up' ? sg.w : ls && ls.w != null ? ls.w : pvOk && num(pv.w) ? num(pv.w) : sg ? sg.w : null;
-    const phR = ls ? ls.r : pvOk && num(pv.r) ? pv.r : '';
+    const { w: phW, r: phR } = setHints(vals, j, ls, sg);
     h += '<div class="set' + (t !== 'w' && t !== 'dist' ? ' nw' : '') + (v.done ? ' done' : '') + '"><button class="sn' + (v.k ? ' k-' + v.k : '') + '" data-act="setkind" data-i="' + i + '" data-j="' + j + '" aria-label="' + T('Serie {n}', { n: j + 1 }) + ': ' + (SET_KINDS[v.k] ? T(SET_KINDS[v.k][0]) : T('normal')) + '. ' + T('Toca para cambiar el tipo') + '">' + (v.k ? kindLetter(v.k) : j + 1 - wb) + '</button>';
     if (t === 'dist') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Kilómetros (opcional), serie {n}', { n: j + 1 }) + '" placeholder="' + (ls && ls.w != null ? fmtIn(ls.w) : '') + '" value="' + esc(v.w ?? '') + '"><em>km</em></div>';
     if (t === 'w') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Peso, serie {n}', { n: j + 1 }) + '" placeholder="' + fmtIn(phW) + '" value="' + esc(v.w ?? '') + '"><em>kg</em></div>';

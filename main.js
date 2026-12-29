@@ -228,7 +228,7 @@ async function removeProfile(id) {
 }
 
 /* ---------- temporizador de descanso ---------- */
-function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; S.timer = ui.timer; save(); document.body.classList.add('timing'); renderTimer(); closeRestNotification(); }
+function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; S.timer = ui.timer; save(); document.body.classList.add('timing'); renderTimer(); renderFocus(); closeRestNotification(); }
 /* Recupera el descanso en curso si la app se ha recargado o al cambiar de perfil. */
 function restoreTimer() {
   const t = S.timer;
@@ -236,7 +236,7 @@ function restoreTimer() {
   S.timer = ui.timer;
   document.body.classList.toggle('timing', !!ui.timer); renderTimer();
 }
-function stopTimer() { ui.timer = null; if (S.timer) { S.timer = null; save(); } document.body.classList.remove('timing'); renderTimer(); if (document.visibilityState === 'visible') closeRestNotification(); }
+function stopTimer() { ui.timer = null; if (S.timer) { S.timer = null; save(); } document.body.classList.remove('timing'); renderTimer(); renderFocus(); if (document.visibilityState === 'visible') closeRestNotification(); }
 function adjustTimer(delta) {
   const t = ui.timer; if (!t) return;
   t.end = Math.max(Date.now() + 1000, t.end + delta * 1000); if (delta > 0) t.total += delta; t.fired = false; S.timer = t; save(); renderTimer();
@@ -264,6 +264,7 @@ setInterval(() => {
     const left = ui.timer.end - Date.now();
     if (left <= 0 && !ui.timer.fired) { ui.timer.fired = true; const t = ui.timer; alarm(); notifyDone(t); setTimeout(() => { if (ui.timer && ui.timer.fired && Date.now() - ui.timer.end > 9500) stopTimer(); }, 10000); }
     renderTimer();
+    focusTick();
   }
   if (S.draft) { const v = mmss(elapsed(S.draft) / 1000); document.querySelectorAll('[data-clock]').forEach(el => { if (el.textContent !== v) el.textContent = v; }); }
 }, 250);
@@ -277,6 +278,7 @@ function navDepth() {
   let n = sh ? (sh.view || sh.to || sh.create ? 2 : 1) : 0;
   if (onb) return n + (ui.ob ? ui.ob.step - 1 : 0);
   if (ui.tab !== 'hoy') n++;
+  if (focusOpen()) n++;
   if (ui.tab === 'ajustes' && ui.sub) n += BACK_TO[ui.sub] ? 2 : 1;
   return n;
 }
@@ -287,6 +289,7 @@ function goBack() {
   const sh = ui.sheet;
   if (sh) { if (sh.view || sh.to || sh.create) { sh.view = null; sh.to = null; sh.create = false; renderSheet(); } else closeSheet(); return; }
   if (!S.profile.onboarded || ui.ob) ui.ob.step--;
+  else if (focusOpen()) S.settings.focus = false, save();
   else if (ui.tab === 'ajustes' && ui.sub) ui.sub = BACK_TO[ui.sub] || null;
   else ui.tab = 'hoy';
   ui.confirm = null; ui.shareText = null; ui.guide = null; render(); window.scrollTo(0, 0);
@@ -367,6 +370,28 @@ view.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.ma
 view.addEventListener('submit', e => { if (e.target.id === 'mform') { e.preventDefault(); addMeasure(); } });
 $('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.sheet.q = e.target.value; renderSheetList(); } });
 
+/* Lo que pasa al marcar una serie (desde la lista o desde Focus): qué se abre después, descanso y avisos. */
+function markDone(i, j) {
+  const d = S.draft, ex = ui.cur[i], v = d.vals[ex.n][j];
+  v.done = true;
+  if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; }
+  /* aviso suave ante un salto grande de carga respecto a la última sesión */
+  const last = lastFor(ex.n, d.editingId), w = num(v.w);
+  const lastTop = last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0;
+  let note = '';
+  if (tType(ex) === 'w' && v.k !== 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
+  let runStart = i; while (runStart > 0 && ui.cur[runStart - 1].ss && ex.ss) runStart--;
+  const next = ui.cur[i + 1], pairFirst = !!(ex.ss && next && next.ss && (i - runStart) % 2 === 0);
+  /* qué queda abierto: la pareja de la superserie, este mismo si le faltan series, o el siguiente pendiente */
+  const pend = x => { const n = d.rows[x.n] || x.s || 1, a = d.vals[x.n] || []; for (let q = 0; q < n; q++) if (!(a[q] && a[q].done)) return true; return false; };
+  const prevEx = ui.cur[i - 1], pair = ex.ss ? (pairFirst ? next : prevEx && prevEx.ss && (i - runStart) % 2 === 1 ? prevEx : null) : null;
+  ui.openEx = pair && pend(pair) ? pair.n : pend(ex) ? ex.n : null;
+  save(); render();
+  if (ui.openEx !== ex.n) { const a = document.querySelector('article.ex'); if (a) showEx(+a.id.slice(3)); }
+  if (pairFirst) toast(T('Superserie: pasa a {n}', { n: exName(next.n) }));
+  else { if (ex.rest && !d.editingId) restFor(i, v.k === 'w' ? Math.min(60, ex.rest) : null); if (note) toast(note); }
+}
+
 async function act(b) {
   const a = b.dataset.act, d = S.draft;
   switch (a) {
@@ -437,23 +462,7 @@ async function act(b) {
         if (wEl) { if (wEl.value) v.w = wEl.value; else if (wEl.placeholder) v.w = wEl.placeholder; }
         if (rEl.value) v.r = rEl.value; else if (rEl.placeholder) v.r = rEl.placeholder;
         if (!(num(v.r) > 0)) { toast(tType(ex) === 'time' ? T('Escribe los segundos') : tType(ex) === 'dist' ? T('Escribe los minutos') : T('Escribe las repeticiones')); rEl.focus(); return; }
-        v.done = true;
-        if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; }
-        /* aviso suave ante un salto grande de carga respecto a la última sesión */
-        const last = lastFor(ex.n, d.editingId), w = num(v.w);
-        const lastTop = last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0;
-        let note = '';
-        if (tType(ex) === 'w' && v.k !== 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
-        let runStart = i; while (runStart > 0 && ui.cur[runStart - 1].ss && ex.ss) runStart--;
-        const next = ui.cur[i + 1], pairFirst = !!(ex.ss && next && next.ss && (i - runStart) % 2 === 0);
-        /* qué queda abierto: la pareja de la superserie, este mismo si le faltan series, o el siguiente pendiente */
-        const pend = x => { const n = d.rows[x.n] || x.s || 1, a = d.vals[x.n] || []; for (let q = 0; q < n; q++) if (!(a[q] && a[q].done)) return true; return false; };
-        const prevEx = ui.cur[i - 1], pair = ex.ss ? (pairFirst ? next : prevEx && prevEx.ss && (i - runStart) % 2 === 1 ? prevEx : null) : null;
-        ui.openEx = pair && pend(pair) ? pair.n : pend(ex) ? ex.n : null;
-        save(); render();
-        if (ui.openEx !== ex.n) { const a = document.querySelector('article.ex'); if (a) showEx(+a.id.slice(3)); }
-        if (pairFirst) toast(T('Superserie: pasa a {n}', { n: exName(next.n) }));
-        else { if (ex.rest && !d.editingId) restFor(i, v.k === 'w' ? Math.min(60, ex.rest) : null); if (note) toast(note); }
+        markDone(i, j);
         return;
       } else { v.done = false; ui.openEx = ex.n; }
       save(); render(); break;
