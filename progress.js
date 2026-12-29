@@ -214,6 +214,7 @@ function progFuerza() {
   if (series.length > 1) h += '<p class="muted small">' + T('La franja es el margen de la tendencia: cuanto más ancha, menos seguro es el cambio.') + '</p>';
   if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
   h += '</section>';
+  h += exRecordsHtml(ui.progEx);
   /* volumen por sesión */
   const vs = pts.slice(-12);
   if (vs.length >= 2 && vs.some(p => p.v > 0)) h += fold('exvol', t === 'w' ? T('Tonelaje por sesión (t)') : T('Repeticiones por sesión'), '<div class="chart">' + barChart(vs.map(p => ({ label: +p.d.slice(8) + '/' + +p.d.slice(5, 7), y: t === 'w' ? Math.round(p.v / 100) / 10 : p.v })), { label: T('Volumen por sesión'), dec: t === 'w' ? 1 : 0 }) + '</div>');
@@ -258,7 +259,7 @@ function progVolumen() {
     const v = (ms[g] || 0) / wk, p = (pm[g] || 0) / wk, st = v < 10 ? ['fl', 'Bajo'] : v <= 20 ? ['up', 'En rango'] : ['nf', 'Alto'], w = Math.min(100, v / 24 * 100);
     return '<div class="mb2"><div class="mh"><span>' + esc(gLabel(g)) + '</span><span class="chip ' + st[0] + '">' + T(st[1]) + '</span><b>' + fmt(v, 1) + '</b></div><div class="track" aria-hidden="true"><u></u><i style="width:' + w.toFixed(1) + '%"></i></div>' + (pm[g] ? '<small class="muted">' + T('Antes') + ': ' + fmt(p, 1) + ' ' + (v > p + 0.4 ? '▲' : v < p - 0.4 ? '▼' : '=') + '</small>' : '') + '</div>';
   }).join('') + '</div>';
-  h += '</section>' + ton;
+  h += '</section>' + muscleMapHtml() + matrixHtml() + ton;
   /* equilibrios */
   const f28 = addDays(t, -27), m28 = muscleSets(f28, t), pat = { push: 0, pull: 0 }, rep = [0, 0, 0];
   between(f28, t).forEach(s => s.ex.forEach(e => {
@@ -340,5 +341,5 @@ function progRecords() {
   h += '<section class="card"><div class="eyebrow">' + T('Últimos récords') + '</div>' + (all.length ? timeline(all.slice(0, 5)) : '<p class="empty">' + T('Todavía no has batido ningún récord. Se registran cuando superas una marca anterior.') + '</p>') + '</section>';
   if (all.length > 5) h += fold('tl', T('Récords anteriores'), timeline(all.slice(5, 24)));
   h += fold('best', T('Mejor marca de cada ejercicio'), '<div class="tablewrap"><table class="t"><tbody>' + best.map(b => '<tr><td>' + esc(exName(b.n)) + '<br><span class="muted small">' + fdate(b.date) + '</span></td><td class="m">' + esc(setTxt(b.t, b.z)) + (b.t === 'w' && b.z.w ? '<br>' + T('1RM est.') + ' ' + fmt(b.v) + ' kg' : '') + '</td></tr>').join('') + '</tbody></table></div>', best.length);
-  return h;
+  return h + milestonesHtml() + yearHtml();
 }

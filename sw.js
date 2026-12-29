@@ -2,7 +2,7 @@
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
 const CACHE = 'cuaderno-v4.2.0';
-const ASSETS = ['./', './index.html', './app.css', './i18n.js', './exercises.js', './core.js', './analysis.js', './views.js', './progress.js', './settings.js', './flow.js', './rest.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2'];
+const ASSETS = ['./', './index.html', './app.css', './i18n.js', './exercises.js', './core.js', './analysis.js', './views.js', './progress.js', './milestones.js', './muscles.js', './settings.js', './flow.js', './rest.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

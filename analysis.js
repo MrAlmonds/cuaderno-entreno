@@ -11,7 +11,8 @@ const ANA = {
   inactive: 28,      /* días sin registros para darlo por inactivo */
   skip: 1,           /* sesiones de familiarización que no cuentan en el índice */
   base: 3,           /* sesiones para la referencia y para la mediana móvil */
-  fresh: 42          /* días tras los que un registro deja de ser actual */
+  fresh: 42,         /* días tras los que un registro deja de ser actual */
+  secondary: 0.5     /* cuánto cuenta una serie para un músculo que solo ayuda */
 };
 function median(a) { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 
