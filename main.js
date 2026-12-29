@@ -277,7 +277,7 @@ function navDepth() {
   let n = sh ? (sh.view || sh.to || sh.create ? 2 : 1) : 0;
   if (onb) return n + (ui.ob ? ui.ob.step - 1 : 0);
   if (ui.tab !== 'hoy') n++;
-  if (ui.tab === 'ajustes' && ui.sub) n += BACK_TO[ui.sub] ? 2 : 1;
+  if (ui.tab === 'ajustes' && ui.sub) n += (BACK_TO[ui.sub] ? 2 : 1) - (inRoutines() ? 1 : 0);
   return n;
 }
 function syncNav() {
@@ -287,8 +287,8 @@ function goBack() {
   const sh = ui.sheet;
   if (sh) { if (sh.view || sh.to || sh.create) { sh.view = null; sh.to = null; sh.create = false; renderSheet(); } else closeSheet(); return; }
   if (!S.profile.onboarded || ui.ob) ui.ob.step--;
-  else if (ui.tab === 'ajustes' && ui.sub) ui.sub = BACK_TO[ui.sub] || null;
-  else ui.tab = 'hoy';
+  else if (ui.tab === 'ajustes' && ui.sub && ui.sub !== 'rutinas') ui.sub = BACK_TO[ui.sub] || null;
+  else { ui.tab = 'hoy'; ui.sub = null; }
   ui.confirm = null; ui.shareText = null; ui.guide = null; render(); window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', e => {
@@ -301,8 +301,8 @@ window.addEventListener('popstate', e => {
 document.addEventListener('click', syncNav);
 
 /* ---------- eventos ---------- */
-document.querySelector('.tabbar').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; ui.sub = null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
-$('#hsub').addEventListener('click', () => { if (P.list.length > 1) { ui.tab = 'ajustes'; ui.sub = 'perfil'; render(); window.scrollTo(0, 0); } });
+document.querySelector('.tabbar').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b) return; const rut = b.dataset.tab === 'rutinas'; ui.tab = rut ? 'ajustes' : b.dataset.tab; ui.sub = rut ? 'rutinas' : null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
+$('#hsub').addEventListener('click', () => { ui.tab = 'ajustes'; ui.sub = null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
 $('#livebar').addEventListener('click', () => { ui.tab = 'entreno'; ui.sub = null; render(); const c = document.querySelector('.ex.cur'); if (c) c.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); });
 $('#timer').addEventListener('click', e => {
   const b = e.target.closest('button[data-tact]'); if (!b || !ui.timer) return;

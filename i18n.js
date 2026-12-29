@@ -19,6 +19,20 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* v4.1: Hoy y navegación */
+  'Rutinas': 'Routines',
+  'Entrenar': 'Train',
+  'Te toca': 'Up next',
+  'unos {m} min': 'about {m} min',
+  'Objetivo de hoy': 'Today\'s goal',
+  'La última vez en {n} cambiaste de peso entre series. Hoy intenta una serie más con {w} kg.': 'Last time on {n} you changed weight between sets. Today try one more set at {w} kg.',
+  'La última vez hiciste {a} de {b} series de {n}. Hoy complétalas todas con {w} kg.': 'Last time you did {a} of {b} sets of {n}. Today finish them all at {w} kg.',
+  'En {n} completaste todas las repeticiones con {w} kg. Hoy prueba con {x} kg.': 'You hit every rep on {n} at {w} kg. Try {x} kg today.',
+  'La última vez en {n} hiciste {a} de {b} repeticiones con {w} kg. Hoy intenta una más.': 'Last time on {n} you did {a} of {b} reps at {w} kg. Try one more today.',
+  'Últimos 7 días': 'Last 7 days',
+  'Ver progreso': 'See progress',
+  'Nutrición de hoy': 'Today\'s nutrition',
+  'Apunta peso y repeticiones y marca cada serie: el descanso arranca solo. Toca el número de la serie para marcarla como calentamiento, al fallo o drop set.': 'Log weight and reps and tick each set: rest starts on its own. Tap the set number to mark it as warm-up, to failure or drop set.',
   /* v3.2 */
   "Cardio": "Cardio",
   "Subir {n}": "Move {n} up",
