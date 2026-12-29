@@ -159,6 +159,8 @@ function fitSession(list, minutes) {
   steps.forEach((pick, k) => { while (total() > limit) { const it = pick(); if (!it) break; if (drop[k]) it.s = 0; else it.s--; } });
   /* si al quitar un ejercicio ha sobrado hueco, se devuelven series a lo más prioritario */
   low.slice().reverse().forEach(it => { while (it.s && it.s < it.s0) { it.s++; if (total() > limit) { it.s--; break; } } });
+  /* y, si aún cabe, vuelve algún ejercicio que se había quedado fuera */
+  low.slice().reverse().forEach(it => { while (!it.s || (it.s < it.s0 && total() < limit)) { it.s++; if (total() > limit) { it.s--; break; } } });
   return { items, mins: Math.round(total() / 60) };
 }
 function dayPlan(k) { const R = AR(), D = R.days[k]; return D ? weekDay(R, D).ex : []; }

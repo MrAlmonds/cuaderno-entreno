@@ -155,6 +155,11 @@ function vEntreno() {
   h += '<p class="muted small">' + T('El ✓ marca la serie y arranca el descanso. Si dejas un campo vacío, se usa lo que aparece en gris.') + '</p>';
   if (plan && !cur && !d.editingId) h += '<p class="small note"><b>' + T('Todas las series hechas.') + '</b> ' + T('Pulsa Terminar y guardar.') + '</p>';
   if (ui.confirm === 'discard') h += '<div class="finish"><button class="btn danger" data-act="discard-yes">' + (d.editingId ? T('Descartar cambios') : T('Borrar esta sesión')) + '</button><button class="btn ghost" data-act="cancel">' + T('Seguir') + '</button></div>';
+  else if (ui.confirm === 'unchecked' && uncheckedSets(d, list).length) {
+    const un = uncheckedSets(d, list), n = un.reduce((a, x) => a + x.c, 0), some = list.some(e => (d.vals[e.n] || []).slice(0, d.rows[e.n] || e.s || 1).some(v => v && v.done && num(v.r) > 0));
+    h += '<div class="finish" id="unchecked" role="alert"><p><b>' + T(n === 1 ? 'Hay 1 serie con datos sin marcar' : 'Hay {n} series con datos sin marcar', { n }) + '</b><br><span class="small muted">' + un.map(x => esc(exName(x.n)) + ' (' + x.c + ')').join(', ') + '</span></p>' +
+      '<button class="btn" data-act="save" data-v="all">' + T('Guardar incluyéndolas') + '</button>' + (some ? '<button class="btn ghost" data-act="save" data-v="done">' + T('Guardar solo las marcadas') + '</button>' : '') + '<button class="btn ghost" data-act="cancel">' + T('Revisar') + '</button></div>';
+  }
   else h += '<div class="finish"><button class="btn" data-act="save">' + (d.editingId ? T('Guardar cambios') : T('Terminar y guardar')) + '</button><button class="btn ghost" data-act="discard">' + T('Descartar') + '</button></div>';
   view.innerHTML = h;
 }
