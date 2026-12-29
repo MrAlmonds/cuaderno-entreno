@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.2.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -602,13 +602,14 @@ function lineChart(series, o = {}) {
   const W = 360, H = 210, L = 40, R = 10, T = 18, B = 26;
   const all = series.flatMap(s => s.pts); if (!all.length) return '';
   const ts = all.map(p => parseD(p.d).getTime()), x0 = Math.min(...ts), x1 = Math.max(...ts);
-  let ys = all.map(p => p.y); if (o.ref != null) ys.push(o.ref);
+  let ys = all.map(p => p.y); series.forEach(s => (s.band || []).forEach(p => ys.push(p.lo, p.hi))); if (o.ref != null) ys.push(o.ref);
   const sc = niceScale(Math.min(...ys), Math.max(...ys));
   const X = d => x1 === x0 ? L + (W - L - R) / 2 : L + (parseD(d).getTime() - x0) / (x1 - x0) * (W - L - R);
   const Y = v => T + (sc.hi - v) / (sc.hi - sc.lo) * (H - T - B);
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Evolución') + '">';
   for (let v = sc.lo; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v) + '</text>'; }
   if (o.ref != null) { const y = Y(o.ref).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="' + (W - R) + '" y="' + (y - 6) + '" text-anchor="end" font-size="11" fill="var(--good)" font-family="' + FONT + '" font-weight="600">' + esc(o.refLabel || '') + '</text>'; }
+  series.forEach(s => { if (s.band) g += '<polygon points="' + s.band.map(p => X(p.d) + ',' + Y(p.hi)).concat(s.band.slice().reverse().map(p => X(p.d) + ',' + Y(p.lo))).join(' ') + '" fill="var(--muted)" opacity=".22"/>'; });
   series.forEach(s => {
     const Pt = s.pts.map(p => [X(p.d), Y(p.y)]); if (!Pt.length) return;
     if (s.area && Pt.length > 1) g += '<path d="M' + Pt[0][0] + ' ' + (H - B) + ' L' + Pt.map(p => p.join(' ')).join(' L') + ' L' + Pt[Pt.length - 1][0] + ' ' + (H - B) + ' Z" fill="var(--accent-soft)" opacity=".75"/>';
