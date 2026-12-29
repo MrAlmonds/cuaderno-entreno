@@ -155,7 +155,7 @@ const EN = {
   'Pega el enlace o el código que te ha enviado otra persona, o abre su archivo. Se añade a tu lista sin tocar tus datos.': 'Paste the link or code someone sent you, or open their file. It is added to your list without touching your data.',
   'Pega un código o un enlace': 'Paste a code or a link', 'Pegar una copia como texto': 'Paste a backup as text', 'Perfil': 'Profile', 'Perfil activo': 'Active profile', 'Perfil borrado': 'Profile deleted', 'Perfiles en este móvil': 'Profiles on this phone',
   'Permitir fallo': 'Allow failure', 'Peso objetivo (kg)': 'Target weight (kg)', 'Peso total (kg)': 'Total weight (kg)', 'Peso y medidas': 'Weight and measurements', 'Peso y repeticiones': 'Weight and reps', 'Peso, serie {n}': 'Weight, set {n}',
-  'Pitido y vibración al terminar el descanso': 'Beep and vibrate when rest is over', 'Por lado': 'Per side', 'Posición inicial': 'Starting position', 'Prot.': 'Prot.', 'Puedes crear uno propio.': 'You can create your own.',
+  'Por lado': 'Per side', 'Posición inicial': 'Starting position', 'Prot.': 'Prot.', 'Puedes crear uno propio.': 'You can create your own.',
   'Puedes tener varias rutinas y cambiar entre ellas. La activa es la que aparece en Hoy y en Entreno; el historial se conserva siempre.': 'You can keep several routines and switch between them. The active one is used on Today and Workout; your history is always kept.',
   'Pulsa Terminar y guardar.': 'Tap Finish and save.', 'Quitado de la sesión de hoy. La rutina no cambia.': "Removed from today's session. The routine doesn't change.", 'Quitar': 'Remove', 'Quitar superserie': 'Remove superset',
   'Qué discos poner a cada lado de la barra.': 'Which plates to load on each side of the bar.', 'Racha': 'Streak',
@@ -195,6 +195,17 @@ const EN = {
   'Última copia: {d}': 'Last backup: {d}', 'Última vez ({d})': 'Last time ({d})', 'último entreno el {d}': 'last workout {d}',
   /* elementos fijos del HTML */
   'Quitar 15 segundos': 'Remove 15 seconds', 'Añadir 15 segundos': 'Add 15 seconds', 'Temporizador de descanso': 'Rest timer', 'Cambiar idioma': 'Change language',
+  /* v3.6: avisos del descanso */
+  'Sonido, vibración y destello al terminar el descanso': 'Sound, vibration and screen flash when rest is over',
+  'Probar el aviso': 'Test the alert',
+  'Activa primero el sonido del aviso': 'Turn on the alert sound first',
+  'Notificación al bloquear el móvil': 'Notification when you lock the phone',
+  'Muestra a qué hora termina el descanso, sin cortar tu música. En iPhone solo funciona con la app añadida a la pantalla de inicio, y no puede avisar al terminar.': "Shows what time the rest ends, without stopping your music. On iPhone it only works with the app added to the Home Screen, and it can't alert you when time is up.",
+  'Cuenta atrás en la pantalla bloqueada': 'Countdown on the lock screen',
+  'Usa el reproductor del móvil para mostrar el tiempo que queda y avisar aunque esté bloqueado. Pausa la música o el pódcast de otras apps.': "Uses the phone's media player to show the time left and alert you even when locked. It pauses music or podcasts from other apps.",
+  'Descanso hasta las {h}': 'Rest until {h}',
+  'Este navegador no permite notificaciones. En iPhone, añade primero la app a la pantalla de inicio.': "This browser doesn't allow notifications. On iPhone, add the app to your Home Screen first.",
+  'Las notificaciones están bloqueadas. Actívalas en los ajustes del móvil.': "Notifications are blocked. Turn them on in your phone's settings.",
   /* v3.3 */
   'una sesión libre': 'a free session',
   '{n} ha completado {d}': '{n} completed {d}',

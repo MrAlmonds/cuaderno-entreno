@@ -594,6 +594,11 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 .key{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .key li{display:flex;align-items:center;gap:9px;font-size:13.5px}.key li i{width:11px;height:11px;border-radius:4px;flex:none}.key li span{flex:1}
 .prs.tl .mh2{font:700 11px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding-top:8px}
+.flash{position:fixed;inset:0;z-index:60;pointer-events:none;background:#ffb020;opacity:0}
+.flash.on{animation:flash .5s ease-in-out 4}
+@keyframes flash{50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.flash.on{animation:flashcalm 2s ease-out 1}}
+@keyframes flashcalm{0%,60%{opacity:.35}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -608,6 +613,7 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
     <div class="tb"><button data-tact="-15" data-ta="Quitar 15 segundos">−15</button><button data-tact="15" data-ta="Añadir 15 segundos">+15</button><button data-tact="stop">Saltar</button></div>
   </div>
 </div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <footer class="tabbar"><nav data-ta="Secciones" aria-label="Secciones">
@@ -624,6 +630,7 @@ details.rday[open] summary .caret{transform:rotate(180deg)}
 <script src="progress.js"></script>
 <script src="settings.js"></script>
 <script src="flow.js"></script>
+<script src="rest.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
