@@ -1,7 +1,7 @@
 /* Service worker: la app funciona sin conexión.
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
-const CACHE = 'cuaderno-v4.2.0';
+const CACHE = 'cuaderno-v4.3.0';
 const ASSETS = ['./', './index.html', './app.css', './i18n.js', './exercises.js', './core.js', './views.js', './progress.js', './settings.js', './flow.js', './focus.js', './rest.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2'];
 
 self.addEventListener('install', e => {
