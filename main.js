@@ -4,10 +4,12 @@
 /* ---------- sesiones ---------- */
 /* Si el ejercicio abierto no se ve entero, se sube hasta su cabecera, debajo de la barra. */
 function showEx(i) { const el = document.getElementById('ex-' + i); if (!el) return; const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: 'start' }); }
-function startDraft(day) {
+function startDraft(day, adapt) {
   if (S.draft && !S.draft.editingId && doneSets(S.draft) === 0) S.draft = null;
   if (S.draft) { ui.tab = 'entreno'; render(); toast(T('Termina o descarta antes la sesión en curso')); return; }
   S.draft = { day, rid: day === 'LIBRE' ? null : AR().id, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra: [], swap: {}, note: '', editingId: null };
+  if (adapt) Object.assign(S.draft, adapt);
+  if (day !== 'LIBRE') { const wk = planWeek(AR(), S.draft.date); if (wk) S.draft.wk = wk; S.draft.rx = snapshotRx(S.draft); }
   ui.summary = null; ui.tab = 'entreno'; ui.sub = null; ui.guide = null; ui.openEx = null; save(); render(); window.scrollTo(0, 0);
   toast(T('Sesión iniciada. El cronómetro está en marcha.'));
   if (day === 'LIBRE') openPicker('session');
@@ -41,6 +43,7 @@ function saveSession() {
   const dur = old ? old.dur || null : Math.max(1, Math.round(elapsed(d) / 60000));
   const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : d.dn || dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
   if (d.rid) sess.rid = d.rid;
+  Object.assign(sess, planFields(old || d));
   if (old) S.sessions = S.sessions.map(x => x.id === old.id ? sess : x); else S.sessions.push(sess);
   /* un día de cardio cuenta como día activo; si ese día ya hubo fuerza, se queda como entreno */
   const dR = d.rid ? routineById(d.rid) : null, cardio = (ex.length && ex.every(e => groupOf(e.n) === 'cardio')) || !!(dR && isCardioDay(dR.days[d.day]));
@@ -96,6 +99,7 @@ function importData(o) {
       note: String(s.note || '').slice(0, 2000), dur: s.dur ? +s.dur : null };
     if (s.dn) clean.dn = String(s.dn).slice(0, 60);
     if (s.rid && ridMap[s.rid]) clean.rid = ridMap[s.rid];
+    Object.assign(clean, planFields(s));
     if (!clean.ex.length) return;
     if (ids.has(clean.id) || sigs.has(sessSig(clean))) { dup++; return; }
     S.sessions.push(clean); ids.add(clean.id); sigs.add(sessSig(clean)); ns++;
@@ -182,7 +186,7 @@ async function exportData() {
 function renameEx(oldN, newN) {
   newN = canon(newN.trim().slice(0, 120)); if (!newN || newN === oldN) return false;
   S.routines.forEach(R => R.order.forEach(k => R.days[k].ex.forEach(e => { if (e.n === oldN) e.n = newN; })));
-  S.sessions.forEach(s => s.ex.forEach(e => { if (e.n === oldN) e.n = newN; }));
+  S.sessions.forEach(s => s.ex.concat(s.rx || []).forEach(e => { if (e.n === oldN) e.n = newN; }));
   S.customEx.forEach(x => { if (x.n === oldN) x.n = newN; });
   if (S.draft) { const d = S.draft; ['vals', 'rows', 'skip'].forEach(f => { if (d[f] && d[f][oldN] != null) { d[f][newN] = d[f][oldN]; delete d[f][oldN]; } }); (d.extra || []).forEach(e => { if (e.n === oldN) e.n = newN; }); }
   if (ui.progEx === oldN) ui.progEx = newN;
@@ -350,6 +354,7 @@ view.addEventListener('change', e => {
     if (t.value.trim() === '') { S.settings[k] = null; save(); return; }
     if (v != null && v > 30 && v < 250) { S.settings[k] = v; save(); } else { toast(T('Escribe un valor válido')); render(); } return;
   }
+  if (planChange(t)) return;
   const R = edR();
   if (t.dataset.rdn && R) { const v = t.value.trim(); if (v) { R.days[t.dataset.rdn].name = v.slice(0, 60); ui.rday = t.dataset.rdn; savedRoutine(R); } render(); return; }
   if (t.dataset.rd && R) {
@@ -603,11 +608,12 @@ async function act(b) {
     case 'swap-today': applySwap(false); break;
     case 'swap-both': applySwap(true); break;
     case 'swap-routine': applyRoutineSwap(); break;
+    case 'rx': case 'time': case 'timepick': case 'timestart': case 'expri': case 'planon': case 'planoff': case 'planoff-yes': case 'wkadd': case 'wkdel': case 'planshift': planAct(a, b); break;
   }
 }
 view.addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.fold; if (id) ui.fold[id] = e.target.open; }, true);
 view.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && view.contains(b)) act(b); });
-$('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.hasAttribute('data-opt')) closeSheet(); act(b); });
+$('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; b.planSheet = ui.sheet; if (b.hasAttribute('data-opt')) closeSheet(); act(b); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { keepAwake(); renderTimer(); } });
 window.addEventListener('pagehide', flush);
 window.addEventListener('hashchange', checkHash);

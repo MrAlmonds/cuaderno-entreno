@@ -419,7 +419,7 @@ function swapped(e, to) {
 }
 function exList(d) {
   const skip = d.skip || {}, sw = d.swap || {}, R = draftRoutine(d), day = R.days[d.day];
-  const base = (day ? day.ex : []).map(e => sw[e.n] ? swapped(e, sw[e.n]) : Object.assign({}, e)).filter(e => !skip[e.n]);
+  const base = (day ? day.ex : []).map(e => { const o = draftEx(e, d); return sw[e.n] ? swapped(o, sw[e.n]) : o; }).filter(e => e.s !== 0 && !skip[e.n]);
   const seen = new Set(base.map(e => e.n));
   (d.extra || []).forEach(e => { if (!seen.has(e.n) && !skip[e.n]) { base.push(Object.assign({}, e)); seen.add(e.n); } });
   Object.keys(d.vals).forEach(n => { if (!seen.has(n) && !skip[n]) { base.push(exDefaults(n, d.rows[n])); seen.add(n); } });
@@ -537,16 +537,17 @@ function cleanRoutine(r) {
       if (e.per) o.per = String(e.per).slice(0, 30);
       if (e.note) o.note = String(e.note).slice(0, 140);
       if (Array.isArray(e.alts)) { const al = e.alts.map(a => canon(String(a).slice(0, 120))).filter(a => a && a !== o.n); if (al.length) o.alts = [...new Set(al)].slice(0, 4); }
-      if (e.nf) o.nf = true; if (e.ss) o.ss = true;
+      if (e.nf) o.nf = true; if (e.ss) o.ss = true; if (e.pri) o.pri = true;
       const g = GROUP_L[e.g] ? e.g : GROUP_FROM_ES[e.g]; if (g) o.g = g;
       return o;
     }).filter(Boolean) };
   });
+  const plan = cleanPlan(r.plan); if (plan) out.plan = plan;
   return out.order.length ? out : null;
 }
 function routinePayload(r) {
   const videos = {}; r.order.forEach(k => r.days[k].ex.forEach(e => [e.n].concat(e.alts || []).forEach(n => { if (S.videos[n]) videos[n] = S.videos[n]; })));
-  const o = { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; if (Object.keys(videos).length) o.videos = videos; return o;
+  const o = { app: 'cuaderno-rutina', v: 2, name: r.name, order: r.order, days: r.days }; if (r.plan) o.plan = r.plan; if (Object.keys(videos).length) o.videos = videos; return o;
 }
 function shareCode(r) { return b64e(routinePayload(r)); }
 function shareLink(r) { return location.href.split('#')[0] + '#r=' + shareCode(r); }
