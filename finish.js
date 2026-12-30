@@ -42,21 +42,21 @@ function symbolSvg() { return '<svg viewBox="0 0 100 100"><path fill="currentCol
 const token = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 async function drawPoster(m) {
   const d = finishData(m), c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
-  const g = c.getContext('2d'), F = 'Archivo, system-ui, sans-serif', MONO = '"IBM Plex Mono", monospace';
-  try { await Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('600 40px "IBM Plex Mono"')]); } catch (e) { /* se usa la fuente del sistema */ }
+  const g = c.getContext('2d'), F = 'Archivo, system-ui, sans-serif';
+  try { await Promise.all([document.fonts.load('800 100px Archivo')]); } catch (e) { /* se usa la fuente del sistema */ }
   g.fillStyle = token('--forge-graphite'); g.fillRect(0, 0, W, H);
   g.fillStyle = token('--forge-blue'); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 300); g.lineTo(0, 300 + W * Math.tan(14 * Math.PI / 180)); g.fill();
   g.save(); g.translate(80, 70); g.scale(2.2, 2.2); g.fillStyle = '#FFFFFF'; g.fill(new Path2D(SYMBOL_PATH), 'evenodd'); g.restore();
   const fit = (text, size, weight, max) => { let s = size; do { g.font = weight + ' ' + s + 'px ' + F; s -= 4; } while (g.measureText(text).width > max && s > 24); };
   g.fillStyle = '#F7F9FC'; g.textBaseline = 'alphabetic';
   fit(m.name, 108, 800, W - 160); g.fillText(m.name, 80, 670);
-  g.font = '500 34px ' + MONO; g.fillStyle = '#C9CACE'; g.fillText(d.sess ? flong(d.sess.date) : '', 80, 730);
+  g.font = '450 34px ' + F; g.fillStyle = '#C9CACE'; g.fillText(d.sess ? flong(d.sess.date) : '', 80, 730);
   d.rows.forEach((r, i) => {
     const y = 850 + i * 110;
     g.fillStyle = '#4C4F55'; g.fillRect(80, y - 74, W - 160, 2);
     g.fillStyle = '#F7F9FC'; g.font = '450 40px ' + F; g.fillText(r[0], 80, y);
     g.textAlign = 'right'; g.font = '800 68px ' + F; g.fillText(r[1], W - 300, y);
-    g.font = '600 30px ' + MONO; g.fillStyle = '#C9CACE'; g.fillText(r[2], W - 80, y); g.textAlign = 'left';
+    g.font = '650 30px ' + F; g.fillStyle = '#C9CACE'; g.fillText(r[2], W - 80, y); g.textAlign = 'left';
   });
   g.fillStyle = token('--forge-polar'); g.font = 'italic 800 52px ' + F; g.fillText('FORJA', 80, H - 60);
   return new Promise(res => c.toBlob(res, 'image/png'));

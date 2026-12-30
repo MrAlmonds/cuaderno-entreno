@@ -119,7 +119,7 @@ function matrixHtml() {
   const d = matrixData(), W = 360, H = 300, m = 26;
   if (d.length < 2) return fold('matrix', T('Volumen frente a rendimiento'), '<p class="empty">' + T('Hacen falta unas ocho semanas de registros para compararlo.') + '</p>');
   const mx = Math.max(10, ...d.map(p => Math.abs(p.x))) * 1.15, my = Math.max(3, ...d.map(p => Math.abs(p.y))) * 1.15;
-  const X = v => W / 2 + v / mx * (W / 2 - m), Y = v => H / 2 - v / my * (H / 2 - m), txt = (x, y, s, anchor, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="' + (fill || 'var(--muted)') + '" font-family="' + FONT + '">' + s + '</text>';
+  const X = v => W / 2 + v / mx * (W / 2 - m), Y = v => H / 2 - v / my * (H / 2 - m), txt = (x, y, s, anchor, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="12" font-weight="650" fill="' + (fill || 'var(--muted)') + '" font-family="' + FONT + '">' + s + '</text>';
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + T('Volumen frente a rendimiento') + '"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '" stroke="var(--line)"/><line y1="0" y2="' + H + '" x1="' + W / 2 + '" x2="' + W / 2 + '" stroke="var(--line)"/>';
   g += txt(W / 2 + 6, 11, T('Más fuerza'), 'start') + txt(W / 2 + 6, H - 4, T('Menos fuerza'), 'start') + txt(W, H / 2 - 6, T('Más series'), 'end') + txt(0, H / 2 - 6, T('Menos series'), 'start');
   d.forEach(p => { const x = X(p.x), y = Y(p.y); g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + Math.min(14, 3 + Math.sqrt(p.sets)).toFixed(1) + '" fill="var(--map)" opacity=".75"/>' + txt(x.toFixed(1), (y - Math.min(14, 3 + Math.sqrt(p.sets)) - 3).toFixed(1), '', 'middle'); });
