@@ -19,6 +19,20 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* calorías gastadas */
+  "Gasto aproximado: {k}": "Approximate burn: {k}",
+  "Cómo se calcula": "How it's worked out",
+  "Cómo se calculan las kcal": "How kcal are worked out",
+  "sin tiempo, sin kcal": "no time, no kcal",
+  "sin estimación": "no estimate",
+  "Sin tu peso no se calcula. Apúntalo en Peso y medidas.": "It can't be worked out without your weight. Add it under Weight and measures.",
+  "Sin duración no se calcula.": "It can't be worked out without a duration.",
+  "No hay estimación para «Otra».": "There is no estimate for “Other”.",
+  "La duración guardada es muy corta para las series hechas, así que no se calcula.": "The saved duration is too short for the sets done, so it isn't worked out.",
+  "Es lo que gastas de más respecto a estar en reposo, a partir de tu peso, la duración y el tipo de actividad. En caminar, bici y correr también cuenta el ritmo si apuntas la distancia.": "This is what you burn on top of resting, based on your weight, the duration and the type of activity. For walking, cycling and running, pace also counts if you log the distance.",
+  "Es una aproximación. Sin pulsómetro el margen es amplio, sobre todo con las pesas: no sabe cuánto descansas, las cuestas, el viento ni si la bici es eléctrica.": "It is an approximation. Without a heart rate monitor the margin is wide, especially for lifting: it doesn't know how long you rest, the hills, the wind or whether the bike is electric.",
+  "Es solo informativo: no se suma a tu objetivo de calorías.": "For information only: it isn't added to your calorie target.",
+  "Valores del Compendio de Actividades Físicas para adultos, edición de 2024.": "Values from the Adult Compendium of Physical Activities, 2024 edition.",
   /* actividad fuera del gimnasio */
   "Caminatas y bici": "Walks and cycling",
   "Hoy te has movido {v}.": "You have been active for {v} today.",

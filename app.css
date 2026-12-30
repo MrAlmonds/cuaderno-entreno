@@ -1103,3 +1103,12 @@ details.sess+details.sess{margin-top:-8px}
 .recipe .ing.own .x{margin:0}
 .fsaved .link{flex:none;font-size:13.5px}
 #filist{flex:none;min-height:0;max-height:none;overflow:visible}
+
+/* calorías gastadas */
+.mvrow em{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.mvrow em small{font-weight:500}
+.mvhow{align-self:flex-start;font-size:13px}
+.kcline{margin:8px 0 0;font-size:13.5px}
+.kcline .link{font-size:13px;margin-left:8px}
+.finishcard .kcline{color:var(--panel-muted)}
+.finishcard .kcline b,.finishcard .kcline .link{color:var(--panel-text)}

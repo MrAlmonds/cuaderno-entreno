@@ -116,6 +116,7 @@ function renderSheet() {
   if (sh.mode === 'import') { el.innerHTML = importSheet(sh.p); return; }
   if (sh.mode === 'food') { foodSheet(el); return; }
   if (sh.mode === 'mv') { el.innerHTML = mvSheet(); return; }
+  if (sh.mode === 'kcal') { el.innerHTML = kcSheet(); return; }
   if (sh.mode === 'incoming') {
     const r = ui.incoming;
     el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Rutina compartida') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +

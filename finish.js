@@ -30,6 +30,7 @@ function finishHtml(m) {
   h += '<dl class="frows">' + d.rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd><dd class="fd">' + r[2] + '</dd></div>').join('') + '</dl>';
   h += '<p class="fcmp">' + (d.prev ? T('Comparado con tu {d} del {f}.', { d: esc(dayName(d.prev.day, d.prev)), f: fdate(d.prev.date) }) : T('Primera vez que registras esta sesión: la próxima podrás compararla.')) + '</p>';
   if (m.prs.length) h += '<ul class="fprs">' + m.prs.map(p => '<li><b>' + ico('pr') + esc(exName(p.n)) + '</b><span>' + esc(p.txt) + '</span></li>').join('') + '</ul>';
+  h += kcSessionHtml(d.sess);
   h += '<div class="factions">' + (m.id ? '<button class="btn" data-act="poster">' + T('Compartir imagen') + '</button><button class="link" data-act="sharesess" data-id="' + esc(m.id) + '">' + T('Compartir como texto') + '</button>' : '') + '<button class="link" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
   return h;
 }
