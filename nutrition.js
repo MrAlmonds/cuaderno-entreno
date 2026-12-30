@@ -86,7 +86,7 @@ function fromOff(p) {
   let kcal = v('energy-kcal'); if (kcal == null) { const kj = v('energy-kj') != null ? v('energy-kj') : v('energy'); if (kj != null) kcal = Math.round(kj / 4.184); }
   const name = p['product_name_' + LANG] || p.product_name || p.product_name_es || p.product_name_en;
   if (!name) return null;
-  const brand = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || '').split(',')[0];
+  const brand = String((Array.isArray(p.brands) ? p.brands[0] : String(p.brands || '').split(',')[0]) || '').replace(/^[a-z]{2}:/, '');
   return cleanItem({ name, brand: brand && brand.trim(), ref: p.code, src: 'off', unit: p.serving_quantity,
     per: { kcal, p: v('proteins'), c: v('carbohydrates'), f: v('fat'), fib: v('fiber'), sug: v('sugars'), sat: v('saturated-fat'), salt: v('salt') } });
 }

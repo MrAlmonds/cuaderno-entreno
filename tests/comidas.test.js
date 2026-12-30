@@ -42,7 +42,7 @@ test('las comidas viajan en la copia sin duplicarse y las copias antiguas siguen
 
 test('de Open Food Facts solo entra lo que trae, y los kJ se convierten', () => {
   const run = app();
-  const x = json(run, "fromOff({ code: '8480000160072', product_name: 'Yogur', brands: 'Marca,Otra', nutriments: { energy_100g: 418.4, proteins_100g: 10 } })");
+  const x = json(run, "fromOff({ code: '8480000160072', product_name: 'Yogur', brands: ['xx:Marca'], nutriments: { energy_100g: 418.4, proteins_100g: 10 } })");
   assert.strictEqual(x.per.kcal, 100);
   assert.strictEqual(x.per.c, null);
   assert.strictEqual(x.brand, 'Marca');
