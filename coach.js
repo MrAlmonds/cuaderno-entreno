@@ -41,12 +41,13 @@ function loadable(w, name, dir) {
 function rirTarget(e) { const m = String(e.rir || '').match(/\d+/g); return m ? [+m[0], +m[m.length - 1]] : null; }
 function meanRir(sets) { const v = sets.filter(z => z.rir != null).map(z => z.rir); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
 /* Sesiones con este ejercicio hasta la fecha dada, sin descargas, de la más antigua a la más reciente. */
-function pastFor(name, until, since) {
+function pastFor(name, until, since, grip) {
+  const ok = gripFilter(name, grip);
   return sortedSessions().filter(s => s.date <= until && (!since || s.date >= since) && !(s.wk && s.wk.k === 'deload') && sameGym(s, name))
-    .map(s => ({ date: s.date, sets: work((s.ex.find(x => x.n === name) || {}).sets).filter(z => z.w > 0) })).filter(s => s.sets.length);
+    .map(s => ({ date: s.date, sets: work((s.ex.find(x => x.n === name && ok(x)) || {}).sets).filter(z => z.w > 0) })).filter(s => s.sets.length);
 }
 function confidence(e, last) {
-  const n = pastFor(e.n, last.date, addDays(today(), -56)).length, days = daysBetween(last.date, today()), rir = last.sets.some(z => z.rir != null);
+  const n = pastFor(e.n, last.date, addDays(today(), -56), last.grip).length, days = daysBetween(last.date, today()), rir = last.sets.some(z => z.rir != null);
   const level = n >= 4 && days <= 14 && rir ? 'high' : n >= 2 && days <= 28 ? 'mid' : 'low';
   return { level, n, days, rir };
 }
@@ -65,7 +66,7 @@ function byModel(e, last, base) {
 
   if (prog === 'linear') {
     if (ws.length >= need && ws.every(z => z.r >= e.lo)) return goUp(did + ' ' + T('Completaste todas las series.'));
-    const prev = pastFor(e.n, last.date).slice(-2)[0];
+    const prev = pastFor(e.n, last.date, undefined, last.grip).slice(-2)[0];
     if (prev && prev.date !== last.date && Math.max(...prev.sets.map(z => z.w)) === top && prev.sets.some(z => z.r < e.lo)) { const w = down(0.9); return rec('down', w, T('Baja a {w} kg y vuelve a subir', { w: fmt(w) }), did + ' ' + T('Es la segunda sesión seguida sin completar.')); }
     return keep(null, did + ' ' + T('Para subir hacen falta {n} series de al menos {lo}.', { n: need, lo: e.lo }));
   }
@@ -118,7 +119,7 @@ function coachSuggest(e, last, base) {
 
 /* ---------- hoja «Por qué» ---------- */
 function coachSheet() {
-  const sh = ui.sheet, e = sh.e, d = S.draft, last = lastNormal(e.n, d.editingId), sg = planSuggest(e, d), c = last && confidence(e, last);
+  const sh = ui.sheet, e = sh.e, d = S.draft, last = lastNormal(e.n, d.editingId, curGrip(d, e.n)), sg = planSuggest(e, d), c = last && confidence(e, last);
   let h = '';
   if (sg) {
     h += '<p class="line sg' + (sg.kind === 'up' ? '' : ' hold') + '"><b>' + esc(sg.txt) + '</b></p><p>' + esc(sg.why || '') + '</p>' +

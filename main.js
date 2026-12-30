@@ -23,9 +23,9 @@ function togglePause() {
 function loadForEdit(id) {
   if (S.draft) { toast(T('Termina o descarta antes la sesión en curso')); return; }
   const s = S.sessions.find(x => x.id === id); if (!s) return;
-  const d = { day: s.day, rid: s.rid || null, date: s.date, startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra: [], swap: {}, note: s.note || '', editingId: s.id };
+  const d = { day: s.day, rid: s.rid || null, date: s.date, startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, grip: {}, skip: {}, extra: [], swap: {}, note: s.note || '', editingId: s.id };
   s.ex.forEach(e => { d.vals[e.n] = e.sets.map(z => Object.assign({ w: z.w == null ? '' : fmtIn(z.w), r: String(z.r), done: true }, setExtras(z))); d.rows[e.n] = e.sets.length; });
-  d.order = s.ex.map(e => e.n);
+  d.order = s.ex.map(e => e.n); s.ex.forEach(e => { d.grip[e.n] = e.grip || ''; });
   /* los ejercicios del día que no se hicieron no aparecen al editar */
   const R = draftRoutine(d); (R.days[d.day] ? R.days[d.day].ex : []).forEach(e => { if (!d.vals[e.n]) d.skip[e.n] = true; });
   S.draft = d; ui.confirm = null; ui.tab = 'entreno'; save(); render(); window.scrollTo(0, 0);
@@ -42,11 +42,12 @@ function saveSession(unchecked) {
     const t = tType(e), rows = d.rows[e.n] || e.s || 1;
     /* al editar se conserva el peso guardado aunque el ejercicio haya cambiado de tipo en la rutina */
     const sets = (d.vals[e.n] || []).slice(0, rows).filter(v => v && (v.done || unchecked === 'all')).map(v => Object.assign({ w: t === 'w' || t === 'dist' || d.editingId ? num(v.w) : null, r: num(v.r) }, setExtras(v))).filter(z => z.r != null && z.r > 0);
-    if (sets.length) ex.push({ n: e.n, sets });
+    const grip = curGrip(d, e.n);
+    if (sets.length) ex.push(grip ? { n: e.n, sets, grip } : { n: e.n, sets });
   });
   if (!ex.length) { toast(T('Apunta al menos una serie con repeticiones')); return; }
   const prs = [];
-  ex.forEach(e => { const t = exType(e.n), prev = bestFor(e.n, d.editingId); let cur = null, cs = null; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } }); if (prev != null && cur > prev + 1e-9) prs.push({ n: e.n, txt: setTxt(t, cs) + (t === 'w' && cs.w ? ' (' + T('1RM est.') + ' ' + fmt(cur) + ' kg)' : '') }); });
+  ex.forEach(e => { const t = exType(e.n), prev = bestFor(e.n, d.editingId, e.grip || ''); let cur = null, cs = null; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (cur == null || m > cur)) { cur = m; cs = z; } }); if (prev != null && cur > prev + 1e-9) prs.push({ n: e.n, grip: e.grip, txt: setTxt(t, cs) + (t === 'w' && cs.w ? ' (' + T('1RM est.') + ' ' + fmt(cur) + ' kg)' : '') }); });
   const old = d.editingId ? S.sessions.find(x => x.id === d.editingId) : null;
   const dur = old ? old.dur || null : Math.max(1, Math.round(elapsed(d) / 60000));
   const sess = { id: d.editingId || d.date + '-' + d.day + '-' + uid(), date: d.date || today(), ts: old ? old.ts : Date.now(), day: d.day, dn: old && old.dn ? old.dn : d.dn || dayName(d.day, d.rid ? { rid: d.rid } : null), ex, note: (d.note || '').slice(0, 2000), dur: dur > 300 ? null : dur };
@@ -123,7 +124,7 @@ function importData(o, dry) {
   o.sessions.forEach(s => {
     if (!s || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date) || !Array.isArray(s.ex)) return;
     const clean = { id: String(s.id || s.date + '-' + (s.day || 'X') + '-' + uid()), date: s.date, ts: +s.ts || parseD(s.date).getTime(), day: String(s.day || 'LIBRE'),
-      ex: s.ex.map(e => ({ n: canon(String(e && e.n || '').slice(0, 120)), sets: (e && Array.isArray(e.sets) ? e.sets : []).map(z => Object.assign({ w: z && z.w != null && isFinite(+z.w) ? +z.w : null, r: +(z && z.r) }, setExtras(z))).filter(z => z.r > 0 && isFinite(z.r)) })).filter(e => e.n && e.sets.length),
+      ex: s.ex.map(e => ({ n: canon(String(e && e.n || '').slice(0, 120)), sets: (e && Array.isArray(e.sets) ? e.sets : []).map(z => Object.assign({ w: z && z.w != null && isFinite(+z.w) ? +z.w : null, r: +(z && z.r) }, setExtras(z))).filter(z => z.r > 0 && isFinite(z.r)), ...(cleanGrip(e && e.grip) ? { grip: cleanGrip(e.grip) } : {}) })).filter(e => e.n && e.sets.length),
       note: String(s.note || '').slice(0, 2000), dur: s.dur ? +s.dur : null };
     if (s.dn) clean.dn = String(s.dn).slice(0, 60);
     if (typeof s.gym === 'string') clean.gym = s.gym.slice(0, 20);
@@ -191,8 +192,8 @@ async function shareOut(text, title) {
 function exportCsv() {
   const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
   const q = x => { x = String(x == null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; /* que la hoja no lo lea como fórmula */ return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-  const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)'), 'RIR', T('Descanso real (s)')]];
-  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '', z.rir != null ? rirTxt(z.rir) : '', z.gap || '']))));
+  const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)'), 'RIR', T('Descanso real (s)'), T('Agarre')]];
+  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '', z.rir != null ? rirTxt(z.rir) : '', z.gap || '', gripLabel(e.grip)]))));
   const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
   const blob = new Blob([text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'cuaderno-entreno-' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -424,7 +425,7 @@ function markDone(i, j) {
   if (prevAt && !d.editingId && !d.pausedAt && !(d.resumedAt > prevAt)) { const g = Math.round((v.at - prevAt) / 1000); if (g >= 20 && g <= 600) v.gap = g; }
   if (d.pausedAt) { d.pausedMs = (d.pausedMs || 0) + (Date.now() - d.pausedAt); d.pausedAt = null; }
   /* aviso suave ante un salto grande de carga respecto a la última sesión */
-  const last = lastNormal(ex.n, d.editingId), w = num(v.w);
+  const last = lastNormal(ex.n, d.editingId, curGrip(d, ex.n)), w = num(v.w);
   const lastTop = last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0;
   let note = '';
   if (tType(ex) === 'w' && v.k !== 'w' && w && lastTop > 0 && w > lastTop * 1.15 && !d.editingId) note = T('Subida del {p} % respecto a la última sesión. Si la técnica se mantiene, adelante.', { p: Math.round((w / lastTop - 1) * 100) });
@@ -443,6 +444,7 @@ function markDone(i, j) {
 async function act(b) {
   const a = b.dataset.act, d = S.draft;
   if (/^(why|decline|undecline|gym)/.test(a)) return coachAct(a, b);
+  if (/^grip/.test(a)) return gripAct(a, b);
   switch (a) {
     case 'lang': setLanguage(b.dataset.v); break;
     case 'start': startDraft(b.dataset.day); break;
@@ -461,7 +463,7 @@ async function act(b) {
     }
     case 'warmup': {
       const ex = ui.cur[+b.dataset.i]; if (!ex || !d) return;
-      const rows = d.rows[ex.n] || ex.s || 1, cur = d.vals[ex.n] || [], sg = planSuggest(ex, d), last = lastFor(ex.n, d.editingId);
+      const rows = d.rows[ex.n] || ex.s || 1, cur = d.vals[ex.n] || [], sg = planSuggest(ex, d), last = lastFor(ex.n, d.editingId, curGrip(d, ex.n));
       const typed = cur.map(v => v && num(v.w)).find(x => x > 0), w = typed || (sg ? sg.w : 0) || (last ? Math.max(0, ...last.sets.map(z => z.w || 0)) : 0);
       if (!(w > 0)) { toast(T('Escribe primero el peso de trabajo en la serie 1')); return; }
       const xi = exInfo(ex.n), ws = warmupSets(w, !!(xi && xi.eq === 'bb'));
@@ -474,7 +476,7 @@ async function act(b) {
       const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return;
       if (S.draft && !S.draft.editingId && doneSets(S.draft) > 0) { ui.tab = 'entreno'; render(); toast(T('Termina o descarta antes la sesión en curso')); return; }
       const extra = s.ex.map(e => { const x = exDefaults(e.n); x.s = Math.max(1, work(e.sets).length); delete x.alts; return x; });
-      S.draft = { day: 'LIBRE', dn: dayName(s.day, s), rid: null, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, skip: {}, extra, swap: {}, note: '', editingId: null };
+      S.draft = { day: 'LIBRE', dn: dayName(s.day, s), rid: null, date: today(), startedAt: Date.now(), pausedMs: 0, pausedAt: null, vals: {}, rows: {}, grip: Object.fromEntries(s.ex.map(e => [e.n, e.grip || ''])), skip: {}, extra, swap: {}, note: '', editingId: null };
       ui.summary = null; ui.tab = 'entreno'; ui.sub = null; ui.openEx = null; save(); render(); window.scrollTo(0, 0); toast(T('Sesión iniciada con los mismos ejercicios')); break;
     }
     case 'sess2routine': {
@@ -495,6 +497,7 @@ async function act(b) {
     case 'export': await exportData(); break;
     case 'daytype': S.dayTypes[today()] = b.dataset.v; save(); render(); break;
     case 'pper': ui.pper = b.dataset.v; render(); break;
+    case 'pgrip': ui.pgrip = { n: ui.progEx, g: b.dataset.v }; render(); break;
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;
     case 'mlayer': ui.mlayer = b.dataset.v; render(); break;
     case 'mus': ui.mgroup = ui.mgroup === b.dataset.v ? null : b.dataset.v; render(); break;
