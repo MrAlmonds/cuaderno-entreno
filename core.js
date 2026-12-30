@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '5.10.0';
+const APP_VERSION = '5.10.1';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -664,8 +664,8 @@ function lineChart(series, o = {}) {
   const X = d => x1 === x0 ? L + (W - L - R) / 2 : L + (parseD(d).getTime() - x0) / (x1 - x0) * (W - L - R);
   const Y = v => T + (sc.hi - v) / (sc.hi - sc.lo) * (H - T - B);
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Evolución') + '">';
-  for (let v = sc.lo; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v) + '</text>'; }
-  if (o.ref != null) { const y = Y(o.ref).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="' + (W - R) + '" y="' + (y - 6) + '" text-anchor="end" font-size="11" fill="var(--good)" font-family="' + FONT + '" font-weight="600">' + esc(o.refLabel || '') + '</text>'; }
+  for (let v = sc.lo; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + fmt(v) + '</text>'; }
+  if (o.ref != null) { const y = Y(o.ref).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="' + (W - R) + '" y="' + (y - 6) + '" text-anchor="end" font-size="12" fill="var(--good)" font-family="' + FONT + '" font-weight="650">' + esc(o.refLabel || '') + '</text>'; }
   series.forEach(s => { if (s.band) g += '<polygon points="' + s.band.map(p => X(p.d) + ',' + Y(p.hi)).concat(s.band.slice().reverse().map(p => X(p.d) + ',' + Y(p.lo))).join(' ') + '" fill="var(--muted)" opacity=".22"/>'; });
   series.forEach(s => {
     const Pt = s.pts.map(p => [X(p.d), Y(p.y)]); if (!Pt.length) return;
@@ -674,11 +674,11 @@ function lineChart(series, o = {}) {
     if (s.dots) Pt.forEach((p, i) => { const end = i === Pt.length - 1, pr = s.pts[i].pr && !end; g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (end ? 5 : pr ? 4.5 : 3) + '" fill="' + (end ? s.color : pr ? 'var(--warn)' : 'var(--surface)') + '" stroke="' + (pr ? 'var(--warn)' : s.color) + '" stroke-width="2"/>'; });
   });
   const main = series[0], lp = main.pts[main.pts.length - 1];
-  if (lp) { const px = X(lp.d), py = Y(lp.y); g += '<text x="' + Math.min(px, W - R) + '" y="' + Math.max(12, py - 11) + '" text-anchor="' + (main.pts.length > 1 ? 'end' : 'middle') + '" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="' + FONT + '">' + fmt(lp.y) + '</text>'; }
+  if (lp) { const px = X(lp.d), py = Y(lp.y); g += '<text x="' + Math.min(px, W - R) + '" y="' + Math.max(12, py - 11) + '" text-anchor="' + (main.pts.length > 1 ? 'end' : 'middle') + '" font-size="12" font-weight="650" fill="var(--ink)" font-family="' + FONT + '">' + fmt(lp.y) + '</text>'; }
   const f = all.reduce((a, p) => p.d < a ? p.d : a, all[0].d), l = all.reduce((a, p) => p.d > a ? p.d : a, all[0].d);
-  g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(f) + '</text>';
-  if (l !== f) g += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(l) + '</text>';
-  if (x1 - x0 >= 20 * 86400000) { const md = new Date((x0 + x1) / 2), mi = md.getFullYear() + '-' + String(md.getMonth() + 1).padStart(2, '0') + '-' + String(md.getDate()).padStart(2, '0'); g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fdate(mi) + '</text>'; }
+  g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + fdate(f) + '</text>';
+  if (l !== f) g += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + fdate(l) + '</text>';
+  if (x1 - x0 >= 20 * 86400000) { const md = new Date((x0 + x1) / 2), mi = md.getFullYear() + '-' + String(md.getMonth() + 1).padStart(2, '0') + '-' + String(md.getDate()).padStart(2, '0'); g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + fdate(mi) + '</text>'; }
   return g + '</svg>';
 }
 function barChart(data, o = {}) {
@@ -686,12 +686,12 @@ function barChart(data, o = {}) {
   const max = Math.max(1, ...data.map(d => d.y)), sc = niceScale(0, max);
   const bw = (W - L - R) / data.length, Y = v => T + (sc.hi - v) / (sc.hi - sc.lo) * (H - T - B);
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || '') + '">';
-  for (let v = 0; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + fmt(v, o.dec || 0) + '</text>'; }
+  for (let v = 0; v <= sc.hi + 1e-9; v += sc.step) { const y = Y(v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + fmt(v, o.dec || 0) + '</text>'; }
   data.forEach((d, i) => {
     const x = L + i * bw + bw * 0.18, w = bw * 0.64, y = Y(d.y), h = Y(0) - y, cur = i === data.length - 1;
     if (d.y > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (cur ? 'var(--accent)' : 'var(--accent-soft)') + '" stroke="var(--accent)" stroke-width="' + (cur ? 0 : 1) + '"/>';
-    if (d.y > 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="' + FONT + '" font-weight="600">' + fmt(d.y, o.dec || 0) + '</text>';
-    if (data.length <= 8 || (data.length - 1 - i) % 2 === 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="' + FONT + '" font-weight="600">' + esc(d.label) + '</text>';
+    if (d.y > 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="' + FONT + '" font-weight="650">' + fmt(d.y, o.dec || 0) + '</text>';
+    if (data.length <= 8 || (data.length - 1 - i) % 2 === 0) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="' + FONT + '" font-weight="650">' + esc(d.label) + '</text>';
   });
   return g + '</svg>';
 }
