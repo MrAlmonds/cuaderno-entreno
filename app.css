@@ -1102,4 +1102,4 @@ details.sess+details.sess{margin-top:-8px}
 .recipe .ing.own{grid-template-columns:1fr 84px 14px 44px}
 .recipe .ing.own .x{margin:0}
 .fsaved .link{flex:none;font-size:13.5px}
-#filist{min-height:0}
+#filist{flex:none;min-height:0;max-height:none;overflow:visible}
