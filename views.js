@@ -293,8 +293,8 @@ function optsSheet() {
   if (!e) return '';
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1, x = exInfo(e.n);
   const fresh = !vals.some(v => v && v.done);
-  const icons = { addset: 'sets', warmup: 'warmup', rest: 'rest', swap: 'swap' };
-  const opt = (act, title, sub, extra) => '<button class="opt' + (extra || '') + '" data-act="' + act + '" data-i="' + sh.i + '" data-opt><b>' + (icons[act] ? ico(icons[act]) : '<svg class="ic" aria-hidden="true"></svg>') + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+  const icons = { addset: 'setadd', delset: 'setdel', warmup: 'warmup', grip: 'grip', rest: 'rest', swap: 'swap', exskip: 'skip' };
+  const opt = (act, title, sub, extra) => '<button class="opt' + (extra || '') + '" data-act="' + act + '" data-i="' + sh.i + '" data-opt>' + ico(icons[act]) + '<b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   let h = '<div class="opts2">' + opt('addset', T('Añadir serie'), T('Ahora son {n}', { n: rows })) + (rows > 1 ? opt('delset', T('Quitar serie'), T('Quita la última')) : '');
   if (t === 'w' && !d.editingId && fresh && !vals.some(v => v && v.k === 'w')) h += opt('warmup', T('Añadir calentamiento'), T('Series de aproximación hasta el peso de trabajo'));
   if (!gripShown(e, d) && (t === 'w' || t === 'reps')) h += opt('grip', T('Anotar agarre'), T('Barra, MAG, cuerda…'));

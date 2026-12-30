@@ -3,8 +3,13 @@
 const ICONS = {
   /* disco de frente y de canto */
   plates: '<circle cx="9" cy="12" r="7"/><circle cx="9" cy="12" r="1.8"/><path d="M19 6.5v11M22 9v6"/>',
-  /* series: tres marcas inclinadas */
-  sets: '<path d="M6.5 5l-3 14M13.5 5l-3 14M20.5 5l-3 14"/>',
+  /* añadir y quitar serie: dos marcas inclinadas con su signo */
+  setadd: '<path d="M6.5 5l-3 14M12.5 5l-3 14M18 9v8M14 13h8"/>',
+  setdel: '<path d="M6.5 5l-3 14M12.5 5l-3 14M14 13h8"/>',
+  /* agarre: la empuñadura sobre la barra */
+  grip: '<path d="M2 12h4M18 12h4M6 7.5h12v9H6zM10 7.5v9M14 7.5v9"/>',
+  /* quitar de hoy: la hoja del día con un menos */
+  skip: '<path d="M4 5.5h16v15H4zM4 10.5h16M8 3v5M16 3v5M9 15.5h6"/>',
   /* calentamiento: escalera hasta el peso de trabajo */
   warmup: '<path d="M4 20v-4M10 20v-8M16 20V8M20.5 20V4"/>',
   /* récord: barra que supera la línea anterior */
