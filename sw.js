@@ -1,7 +1,7 @@
 /* Service worker: la app funciona sin conexión.
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
-const CACHE = 'cuaderno-v5.8.0';
+const CACHE = 'cuaderno-v5.9.0';
 const ASSETS = ['./', './icon-16.png', './icon-32.png', './index.html', './app.css', './i18n.js', './exercises.js', './videos.js', './core.js', './grip.js', './analysis.js', './plan.js', './predict.js', './views.js', './activity.js', './foods.js', './dishes.js', './nutrition.js', './vendor/zxing-reader.js', './vendor/zxing_reader.wasm', './progress.js', './milestones.js', './bodymap.js', './muscles.js', './settings.js', './flow.js', './focus.js', './coach.js', './rest.js', './finish.js', './icons.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2'];
 
 self.addEventListener('install', e => {
