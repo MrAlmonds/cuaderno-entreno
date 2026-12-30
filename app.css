@@ -705,3 +705,109 @@ h2.eyebrow{margin:0;font:900 18px/1.2 var(--f);font-stretch:108%}
 .logo{width:36px}
 .tabbar svg.bb{width:36px;height:25px;margin-block:-1px 0}
 .tabbar .main .dot{left:calc(50% + 18px)}
+
+/* ---------- 5.0: la misma identidad, llevada a fondo ----------
+   Voz de marcador (mayúsculas condensadas), el disco como forma y los palotes del logo. */
+:root{--bg:#e9e8e2;--tabbar:66px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0a}}
+:root[data-theme="dark"]{--bg:#0a0a0a}
+
+/* cabecera */
+header.top>.wrap:first-child{min-height:66px}
+.logo{width:42px;height:34px}
+header.top h1{font:900 34px/1 var(--f);font-stretch:68%;text-transform:uppercase;letter-spacing:.01em}
+main.wrap{gap:8px}
+
+/* rótulos */
+h2.eyebrow,.eyebrow{font:900 21px/1.1 var(--f);font-stretch:72%;text-transform:uppercase;letter-spacing:.01em}
+.hero .eyebrow{font-size:17px;opacity:1}
+.card{padding-block:20px 22px}
+
+/* botones: el principal manda */
+.btn{font-weight:900;font-stretch:80%;font-size:18px;text-transform:uppercase;letter-spacing:.025em}
+.btn.small{font-size:15px}
+.hero .btn{min-height:66px;font-size:23px}
+.hero .btn::after{width:14px;height:14px;border-width:4px 4px 0 0}
+.card .row.between>.link{font-stretch:85%;text-transform:uppercase;font-size:13.5px;letter-spacing:.03em}
+
+/* portada: un disco enorme asoma por la esquina */
+.card.hero{position:relative;overflow:hidden;isolation:isolate;padding-top:14px}
+.card.hero::before{content:"";position:absolute;z-index:-1;width:330px;height:330px;right:-150px;top:-120px;border-radius:50%;border:58px solid rgba(0,0,0,.11);box-shadow:inset 0 0 0 14px transparent}
+.card.hero::after{content:"";position:absolute;z-index:-1;width:118px;height:118px;right:-44px;top:-14px;border-radius:50%;border:12px solid rgba(0,0,0,.11)}
+.card.hero.p2::before,.card.hero.p2::after,.card.hero.p4::before,.card.hero.p4::after{border-color:rgba(0,0,0,.075)}
+.hero .rlink{opacity:1}
+.heroday{font-size:148px;font-stretch:62%}
+.heroday.sm{font-size:76px}
+.hero h2{font-size:38px;font-stretch:68%;text-transform:uppercase;line-height:.95}
+.hero .herotxt p{font-size:15px}
+.hero .goal{border-left:6px solid currentColor}
+.hero .goal b{font:900 16px/1 var(--f);font-stretch:75%;text-transform:uppercase;letter-spacing:.03em;opacity:1}
+.startlist span{font-size:15px}
+
+/* semana: discos */
+.week{gap:6px}
+.week i{max-width:42px;font-size:17px}
+.week i.on{box-shadow:inset 0 0 0 5px var(--day,var(--ink)),inset 0 0 0 7px color-mix(in srgb,var(--on-day,#fff) 70%,transparent)}
+.week div{font-weight:850}
+.week .today{position:relative}
+.week .today::after{content:"";width:100%;max-width:42px;height:4px;background:var(--yellow);margin-top:-2px}
+
+/* cifras */
+.kpis{gap:0}
+.kpis div{border-left:2px solid var(--line);padding-left:12px}
+.kpis div:first-child{border-left:0;padding-left:0}
+.kpis b{font-size:44px;font-stretch:62%}
+.stat{border-top-width:4px}
+.stat b{font-size:40px;font-stretch:62%}
+.nutri-sum .nk b,.kcal b{font-stretch:62%}
+.nutri-sum .nk b{font-size:42px}
+
+/* selectores: la opción activa es un bloque */
+.seg{border:2px solid var(--rule);gap:0;background:var(--surface)}
+.seg button{margin:0;border:0;min-height:44px;font-stretch:82%;text-transform:uppercase;font-weight:850;letter-spacing:.02em}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--surface)}
+.seg.five button{font-size:12.5px;font-stretch:72%}
+main.wrap>.seg:first-child{margin-top:8px}
+
+/* entreno */
+.daychip b{font-size:52px}
+.daychip span{font-stretch:82%;text-transform:uppercase;font-weight:850}
+.pbadge{font-size:84px}
+.prevhead h2{font-size:30px;font-stretch:68%;text-transform:uppercase}
+.live-title h2{font-size:23px;font-stretch:70%;text-transform:uppercase}
+.live-clock{font-size:52px}
+.ex h3{font-size:32px;font-stretch:68%}
+.exrow b{font-size:16px;font-stretch:92%;font-weight:800}
+
+/* historial, rutinas y ajustes */
+.sess .d{border-radius:50%;width:50px;height:50px;font-size:23px;box-shadow:inset 0 0 0 3px var(--day,var(--ink)),inset 0 0 0 5px color-mix(in srgb,var(--on-day,#fff) 60%,transparent)}
+.sess .d.sm{font-size:17px}
+.sess .v{font-size:21px}
+.calh b{font:900 21px var(--f);font-stretch:72%;text-transform:uppercase}
+.mrow{min-height:74px}
+.mrow b{display:block;font:900 20px/1.15 var(--f);font-stretch:74%;text-transform:uppercase}
+.mrow i{font-size:30px;font-weight:900}
+.rname b{font:900 25px/1.05 var(--f);font-stretch:70%;text-transform:uppercase}
+.rdays span{background:var(--day,var(--surface-2));color:var(--on-day,var(--ink));padding:6px 10px;font-weight:850;font-stretch:80%;text-transform:uppercase}
+.rcard.on{border-top:0;box-shadow:inset 6px 0 0 var(--ink)}
+.empty{font-size:15px}
+
+/* bienvenida */
+.onb .card h2{font-size:44px;line-height:.95}
+
+/* barra inferior: el centro es un disco */
+.tabbar nav{overflow:visible}
+.tabbar button{font-stretch:78%;text-transform:uppercase;font-size:11.5px;font-weight:850;letter-spacing:.03em}
+.tabbar button.main,.tabbar button.main[aria-current="page"]{background:none;border-top-color:transparent;color:#fff;justify-content:flex-end;padding-bottom:6px;gap:3px}
+.tabbar button.main::before{content:"";position:absolute;left:50%;top:-22px;box-sizing:border-box;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:var(--yellow);border:5px solid var(--black);box-shadow:inset 0 0 0 3px var(--yellow),inset 0 0 0 5px rgba(0,0,0,.28)}
+.tabbar button.main[aria-current="page"]::before{box-shadow:inset 0 0 0 3px var(--yellow),inset 0 0 0 5px #14140f}
+.tabbar button.main svg.bb{position:absolute;top:-4px;left:50%;margin:0 0 0 -18px;fill:#14140f}
+.tabbar .main .dot{top:-18px;left:calc(50% + 19px);border-color:var(--black)}
+.tabbar button.main[aria-current="page"] span:not(.dot){color:var(--yellow)}
+.timer{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px))}
+.timer .wrap{padding-bottom:30px}
+body.timing{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 165px)}
+@media (max-width:370px){header.top h1{font-size:30px}.heroday{font-size:116px}.hero h2{font-size:30px}.kpis b{font-size:36px}}
+.seg.five button{font-size:11.5px;font-stretch:68%;letter-spacing:0;padding-inline:0}
+.oblogo{background:#121212;margin:-20px calc(-1 * var(--gut)) 0;padding:28px var(--gut);display:flex;justify-content:center}
+.oblogo .logo{width:150px;height:119px}
