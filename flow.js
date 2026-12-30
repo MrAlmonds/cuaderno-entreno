@@ -92,6 +92,7 @@ function sheetTitle(sh) {
   if (sh.mode === 'coach') return exName(sh.e.n);
   if (sh.mode === 'opts') { const e = ui.cur[sh.i]; return e ? exName(e.n) : ''; }
   if (sh.mode === 'grip') return T('Agarre');
+  if (sh.mode === 'rir') return T('Qué es el RIR');
   if (sh.mode === 'time') return T('Hoy tengo poco tiempo');
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
@@ -124,17 +125,22 @@ function renderSheet() {
   if (sh.mode === 'opts') body = optsSheet();
   else if (sh.mode === 'coach') body = coachSheet();
   else if (sh.mode === 'grip') body = gripSheet();
+  else if (sh.mode === 'rir') body = rirSheet();
   else if (sh.mode === 'time') body = timeSheet();
   else if (sh.create) body = sheetCreate();
   else if (sh.to) body = sheetSwapConfirm();
   else if (sh.view) body = sheetView();
   else body = sheetBody();
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
-  if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'grip' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
+  if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'grip' && sh.mode !== 'rir' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
 /* Ejercicios marcados como favoritos (se guardan con los ajustes del perfil). */
 function favList() { return Array.isArray(S.settings.favs) ? S.settings.favs : []; }
 function toggleFav(n) { const f = favList(); S.settings.favs = f.includes(n) ? f.filter(x => x !== n) : f.concat(n); save(); renderSheet(); }
+function rirSheet() {
+  return '<p>' + T('Son las repeticiones en reserva: cuántas más podrías haber hecho con buena técnica al terminar la serie.') + '</p>' +
+    '<ul class="inlist"><li><b>RIR 2</b> <span class="muted">' + T('Te quedaban dos.') + '</span></li><li><b>RIR 1</b> <span class="muted">' + T('Te quedaba una.') + '</span></li><li><b>RIR 0</b> <span class="muted">' + T('No podías hacer ninguna más.') + '</span></li></ul>';
+}
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
   let h = '';

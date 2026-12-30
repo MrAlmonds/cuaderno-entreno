@@ -231,12 +231,14 @@ function previewCard(R, sel, SD) {
     (grp.length ? '<div class="pgroups">' + grp.slice(0, 6).map(g => '<span>' + esc(gLabel(g)) + '</span>').join('') + '</div>' : '') + '<ol class="pl">' +
     ex.map((e, i) => {
       const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : '', unit = t === 'time' ? ' s' : t === 'dist' ? ' min' : '';
-      const bits = []; if (e.per) bits.push(esc(T(e.per))); if (e.rir && e.rir !== '—') bits.push(ico('rir') + 'RIR ' + esc(e.rir)); if (e.rest) bits.push(ico('rest') + T('Descanso') + ' ' + mmss(e.rest));
+      const bits = []; if (e.per) bits.push(esc(T(e.per))); if (e.rir && e.rir !== '—') bits.push(rirHelp(e.rir)); if (e.rest) bits.push(ico('rest') + T('Descanso') + ' ' + mmss(e.rest));
       return '<li><span class="pn">' + (i + 1) + '</span><div class="pt"><b>' + esc(exName(e.n)) + '</b><span class="ps"><span class="sx">' + (e.s || 1) + ' × ' + range + unit + '</span>' + bits.map(x => '<span>' + x + '</span>').join('') + '</span></div>' +
         (e.ss || e.nf ? '<span class="ptags">' + (e.ss ? '<span class="chip ss">' + ico('superset') + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + '</span>' : '') + '</li>';
     }).join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button>' + (planWeek(R) ? '<p class="small">' + esc(weekLabel(planWeek(R))) + '</p>' : '') + '<button class="link" data-act="time" data-day="' + esc(sel) + '">' + T('Hoy tengo poco tiempo') + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p></section>';
   return h;
 }
+/* «RIR 1» como botón: al tocarlo se explica qué es. */
+function rirHelp(rir) { return '<button class="rirq" data-act="rirhelp" aria-haspopup="dialog">RIR ' + esc(rir) + '</button>'; }
 function targetTxt(e, rows) {
   const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : '';
   return (e.s || rows) + ' × ' + range + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + (e.per ? ' ' + T(e.per) : '') + (e.rir && e.rir !== '—' ? ', RIR ' + e.rir : '');
@@ -254,7 +256,7 @@ function exCard(e, i, d, isCur) {
   const last = lastFor(e.n, d.editingId, curGrip(d, e.n)), sg = planSuggest(e, d), info = exInfo(e.n);
   const sw = Object.values(d.swap || {}).includes(e.n);
   let allDone = true; for (let j = 0; j < rows; j++) if (!(vals[j] && vals[j].done)) allDone = false;
-  let h = '<article class="ex' + (allDone ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '"><header' + (d.editingId ? '' : ' data-act="exopen" data-i="' + i + '"') + '><span class="num">' + (allDone ? '✓' : i + 1) + '</span><div class="hd">' + (isCur ? '<span class="nowtag">' + T('Ahora') + '</span>' : '') + '<h3>' + (d.editingId ? esc(exName(e.n)) : '<button class="xt" aria-expanded="true">' + esc(exName(e.n)) + '</button>') + '</h3><div class="target">' + esc(targetTxt(e, rows)) + '</div></div><div class="chips">' +
+  let h = '<article class="ex' + (allDone ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '"><header' + (d.editingId ? '' : ' data-act="exopen" data-i="' + i + '"') + '><span class="num">' + (allDone ? '✓' : i + 1) + '</span><div class="hd">' + (isCur ? '<span class="nowtag">' + T('Ahora') + '</span>' : '') + '<h3>' + (d.editingId ? esc(exName(e.n)) : '<button class="xt" aria-expanded="true">' + esc(exName(e.n)) + '</button>') + '</h3><div class="target">' + (esc(targetTxt(e, rows))).replace(/RIR ([^,<]+)/, (m, v) => rirHelp(v)) + '</div></div><div class="chips">' +
     (sg && sg.kind === 'up' ? '<span class="chip up">' + T('Sube peso') + '</span>' : '') + (e.ss ? '<span class="chip ss">' + ico('superset') + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + (sw ? '<span class="chip ss">' + T('Cambiado hoy') + '</span>' : '') + '</div>' +
     '</header>';
   h += gripLine(e, i, d, last);
