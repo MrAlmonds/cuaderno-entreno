@@ -231,9 +231,9 @@ function previewCard(R, sel, SD) {
     (grp.length ? '<div class="pgroups">' + grp.slice(0, 6).map(g => '<span>' + esc(gLabel(g)) + '</span>').join('') + '</div>' : '') + '<ol class="pl">' +
     ex.map((e, i) => {
       const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : '', unit = t === 'time' ? ' s' : t === 'dist' ? ' min' : '';
-      const bits = []; if (e.per) bits.push(T(e.per)); if (e.rir && e.rir !== '—') bits.push('RIR ' + e.rir); if (e.rest) bits.push(T('Descanso') + ' ' + mmss(e.rest));
-      return '<li><span class="pn">' + (i + 1) + '</span><div class="pt"><b>' + esc(exName(e.n)) + '</b><span class="ps"><span class="sx">' + (e.s || 1) + ' × ' + range + unit + '</span>' + bits.map(x => '<span>' + esc(x) + '</span>').join('') + '</span></div>' +
-        (e.ss || e.nf ? '<span class="ptags">' + (e.ss ? '<span class="chip ss">' + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + '</span>' : '') + '</li>';
+      const bits = []; if (e.per) bits.push(esc(T(e.per))); if (e.rir && e.rir !== '—') bits.push(ico('rir') + 'RIR ' + esc(e.rir)); if (e.rest) bits.push(ico('rest') + T('Descanso') + ' ' + mmss(e.rest));
+      return '<li><span class="pn">' + (i + 1) + '</span><div class="pt"><b>' + esc(exName(e.n)) + '</b><span class="ps"><span class="sx">' + (e.s || 1) + ' × ' + range + unit + '</span>' + bits.map(x => '<span>' + x + '</span>').join('') + '</span></div>' +
+        (e.ss || e.nf ? '<span class="ptags">' + (e.ss ? '<span class="chip ss">' + ico('superset') + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + '</span>' : '') + '</li>';
     }).join('') + '</ol><button class="btn" data-act="start" data-day="' + esc(sel) + '">' + T('Empezar') + ' ' + esc(sel) + '</button>' + (planWeek(R) ? '<p class="small">' + esc(weekLabel(planWeek(R))) + '</p>' : '') + '<button class="link" data-act="time" data-day="' + esc(sel) + '">' + T('Hoy tengo poco tiempo') + '</button><p class="muted small">' + T('Los días van en orden: {o}. Si un día no puedes entrenar, haz el siguiente cuando vuelvas.', { o: R.order.join(' → ') }) + '</p></section>';
   return h;
 }
@@ -255,7 +255,7 @@ function exCard(e, i, d, isCur) {
   const sw = Object.values(d.swap || {}).includes(e.n);
   let allDone = true; for (let j = 0; j < rows; j++) if (!(vals[j] && vals[j].done)) allDone = false;
   let h = '<article class="ex' + (allDone ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '"><header' + (d.editingId ? '' : ' data-act="exopen" data-i="' + i + '"') + '><span class="num">' + (allDone ? '✓' : i + 1) + '</span><div class="hd">' + (isCur ? '<span class="nowtag">' + T('Ahora') + '</span>' : '') + '<h3>' + (d.editingId ? esc(exName(e.n)) : '<button class="xt" aria-expanded="true">' + esc(exName(e.n)) + '</button>') + '</h3><div class="target">' + esc(targetTxt(e, rows)) + '</div></div><div class="chips">' +
-    (sg && sg.kind === 'up' ? '<span class="chip up">' + T('Sube peso') + '</span>' : '') + (e.ss ? '<span class="chip ss">' + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + (sw ? '<span class="chip ss">' + T('Cambiado hoy') + '</span>' : '') + '</div>' +
+    (sg && sg.kind === 'up' ? '<span class="chip up">' + T('Sube peso') + '</span>' : '') + (e.ss ? '<span class="chip ss">' + ico('superset') + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + (sw ? '<span class="chip ss">' + T('Cambiado hoy') + '</span>' : '') + '</div>' +
     '</header>';
   h += gripLine(e, i, d, last);
   if (e.note) h += '<div class="line exnote">' + esc(e.note) + '</div>';
@@ -291,7 +291,8 @@ function optsSheet() {
   if (!e) return '';
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1, x = exInfo(e.n);
   const fresh = !vals.some(v => v && v.done);
-  const opt = (act, title, sub, extra) => '<button class="opt' + (extra || '') + '" data-act="' + act + '" data-i="' + sh.i + '" data-opt><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+  const icons = { addset: 'sets', warmup: 'warmup', rest: 'rest', swap: 'swap' };
+  const opt = (act, title, sub, extra) => '<button class="opt' + (extra || '') + '" data-act="' + act + '" data-i="' + sh.i + '" data-opt><b>' + (icons[act] ? ico(icons[act]) : '<svg class="ic" aria-hidden="true"></svg>') + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   let h = '<div class="opts2">' + opt('addset', T('Añadir serie'), T('Ahora son {n}', { n: rows })) + (rows > 1 ? opt('delset', T('Quitar serie'), T('Quita la última')) : '');
   if (t === 'w' && !d.editingId && fresh && !vals.some(v => v && v.k === 'w')) h += opt('warmup', T('Añadir calentamiento'), T('Series de aproximación hasta el peso de trabajo'));
   if (!gripShown(e, d) && (t === 'w' || t === 'reps')) h += opt('grip', T('Anotar agarre'), T('Barra, MAG, cuerda…'));
@@ -326,8 +327,8 @@ function calendarHtml(all) {
   let h = '<section class="card cal"><div class="row between calh"><button class="link" data-act="calm" data-v="' + k(prev) + '" aria-label="' + T('Mes anterior') + '">‹</button><b>' + esc(label) + '</b><button class="link" data-act="calm" data-v="' + k(next) + '"' + (k(next) > t.slice(0, 7) ? ' disabled' : '') + ' aria-label="' + T('Mes siguiente') + '">›</button></div>';
   h += '<div class="calg" role="grid">' + DAYN().map(n => '<span class="cdn">' + n + '</span>').join('') + '<span></span>'.repeat(pad);
   for (let d = 1; d <= days; d++) {
-    const ds = ym + '-' + String(d).padStart(2, '0'), ss = byDate[ds] || [], c = ss.length ? (ss.every(x => x.cardio) ? ' cardio' : ' tr ' + dayTone(ss[0].day, ss[0].rid)) : '';
-    h += ss.length ? '<button class="cd' + c + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + plural(ss.length, 'sesión', 'sesiones') + '">' + d + '</button>' : '<span class="cd' + (ds === t ? ' today' : '') + '">' + d + '</span>';
+    const ds = ym + '-' + String(d).padStart(2, '0'), ss = byDate[ds] || [], c = ss.length ? (ss.every(x => x.cardio) ? ' cardio' : ' tr ' + dayTone(ss[ss.length - 1].day, ss[ss.length - 1].rid)) : '';
+    h += ss.length ? '<button class="cd' + c + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + plural(ss.length, 'sesión', 'sesiones') + ', ' + esc(ss.map(x => dayName(x.day, x)).join(', ')) + '">' + d + '<small aria-hidden="true">' + esc(dayBadge(ss[ss.length - 1].day)) + '</small></button>' : '<span class="cd' + (ds === t ? ' today' : '') + '">' + d + '</span>';
   }
   const sk = streak();
   h += '</div><div class="calf small muted"><span>' + plural(monthSess.length, 'sesión este mes', 'sesiones este mes') + '</span>' + (sk > 0 ? '<span>' + T('Racha') + ': ' + plural(sk, 'semana', 'semanas') + '</span>' : '') + '</div></section>';

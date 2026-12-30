@@ -1,0 +1,21 @@
+'use strict';
+/* FORJA: iconos propios. Rejilla de 24, trazo uniforme, puntas redondas y el color del texto. */
+const ICONS = {
+  /* disco de frente y de canto */
+  plates: '<circle cx="9" cy="12" r="7"/><circle cx="9" cy="12" r="1.8"/><path d="M19 6.5v11M22 9v6"/>',
+  /* series: tres marcas inclinadas */
+  sets: '<path d="M6.5 5l-3 14M13.5 5l-3 14M20.5 5l-3 14"/>',
+  /* calentamiento: escalera hasta el peso de trabajo */
+  warmup: '<path d="M4 20v-4M10 20v-8M16 20V8M20.5 20V4"/>',
+  /* récord: barra que supera la línea anterior */
+  pr: '<path d="M4 15h16" stroke-dasharray="2 3"/><path d="M12 21V4M6.5 9.5L12 4l5.5 5.5"/>',
+  /* superserie: dos ejercicios enlazados */
+  superset: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  /* descanso: cronómetro de corte */
+  rest: '<circle cx="12" cy="14" r="7.5"/><path d="M9.5 2.5h5M12 6.5V3M12 14l3-3.5"/>',
+  /* RIR: repeticiones hechas y las que quedan */
+  rir: '<path d="M4 6v12M9 6v12"/><path d="M15 6v12M20 6v12" stroke-dasharray="1.5 3.6"/>',
+  /* sustituir ejercicio: una pesa por otra */
+  swap: '<path d="M3 7h14l-3-3M21 17H7l3 3"/><path d="M7 11v4M17 9v4"/>'
+};
+function ico(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; }
