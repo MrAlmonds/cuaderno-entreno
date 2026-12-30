@@ -67,7 +67,7 @@ function vHoy() {
     const nx = nextDay(), D = weekDay(R, R.days[nx]), wk = planWeek(R);
     h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar sesión') + '</button>' + todayGoal(D) + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
-  h += weekCard(t) + progressCard(t);
+  h += weekCard(t) + mvCard(t) + progressCard(t);
   if (S.settings.nutrition) h += nutriCard(t);
   else h += '<section class="card"><div class="eyebrow">' + T('Nutrición de hoy') + '</div><div class="row between"><b>' + esc(tLabel(type)) + '</b><button class="link" data-act="gonutri">' + T('Activar calorías y macros') + '</button></div></section>';
   const ws = S.metrics.filter(m => m.weight != null).sort((a, b) => a.date < b.date ? -1 : 1);
@@ -83,7 +83,8 @@ function weekCard(t) {
     const dd = addDays(mon, i), ss = S.sessions.filter(s => s.date === dd);
     cnt += ss.length; ss.forEach(s => (wsets += nSets(s)));
     const dt = dayType(dd);
-    wk += '<div class="' + (dd === t ? 'today' : '') + '"><i class="' + (ss.length ? 'on ' + dayTone(ss[0].day, ss[0].rid) : dt === 'bike' ? 'bike' : '') + '" title="' + esc(tLabel(dt)) + '">' + (ss.length ? esc(ss[0].day === 'LIBRE' ? '✓' : ss[0].day) : dt === 'bike' ? esc(tLabel('bike').slice(0, 4).toLowerCase()) : '') + '</i>' + DAYN()[i] + '</div>';
+    const mv = mvOn(dd).length;
+    wk += '<div class="' + (dd === t ? 'today' : '') + '"><i class="' + (ss.length ? 'on ' + dayTone(ss[0].day, ss[0].rid) : dt === 'bike' ? 'bike' : '') + (mv ? ' mv' : '') + '" title="' + esc(tLabel(dt) + (mv ? ', ' + T('Caminatas y bici') : '')) + '">' + (ss.length ? esc(ss[0].day === 'LIBRE' ? '✓' : ss[0].day) : dt === 'bike' ? esc(tLabel('bike').slice(0, 4).toLowerCase()) : '') + '</i>' + DAYN()[i] + '</div>';
   }
   return '<section class="card weekcard"><div class="row between"><div><h2 class="eyebrow">' + T('Esta semana') + '</h2><p class="small muted">' + esc(flong(t)) + '</p></div><span class="small muted wkn">' + T('{n} de {g} sesiones', { n: cnt, g: goal }) + ', ' + plural(wsets, 'serie', 'series') + '</span></div><div class="week">' + wk + '</div>' +
     (sk > 0 ? '<p class="small streak"><b>' + T('Racha') + ' ' + plural(sk, 'semana', 'semanas') + '</b> <span class="muted">' + T('cumpliendo tu objetivo semanal') + '</span></p>' : '') + '</section>';
@@ -319,7 +320,9 @@ function calendarHtml(all) {
   h += '<div class="calg" role="grid">' + DAYN().map(n => '<span class="cdn">' + n + '</span>').join('') + '<span></span>'.repeat(pad);
   for (let d = 1; d <= days; d++) {
     const ds = ym + '-' + String(d).padStart(2, '0'), ss = byDate[ds] || [], c = ss.length ? (ss.every(x => x.cardio) ? ' cardio' : ' tr ' + dayTone(ss[ss.length - 1].day, ss[ss.length - 1].rid)) : '';
-    h += ss.length ? '<button class="cd' + c + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + plural(ss.length, 'sesión', 'sesiones') + ', ' + esc(ss.map(x => dayName(x.day, x)).join(', ')) + '">' + d + '<small aria-hidden="true">' + esc(dayBadge(ss[ss.length - 1].day)) + '</small></button>' : '<span class="cd' + (ds === t ? ' today' : '') + '">' + d + '</span>';
+    const mv = mvOn(ds).length ? ' mv' : '';
+    if (!ss.length && mv) h += '<button class="cd mv' + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + T('Caminatas y bici') + '">' + d + '</button>';
+    else h += ss.length ? '<button class="cd' + c + mv + (ds === t ? ' today' : '') + (ui.hday === ds ? ' sel' : '') + '" data-act="calday" data-v="' + ds + '" aria-label="' + esc(flong(ds)) + ': ' + plural(ss.length, 'sesión', 'sesiones') + ', ' + esc(ss.map(x => dayName(x.day, x)).join(', ')) + '">' + d + '<small aria-hidden="true">' + esc(dayBadge(ss[ss.length - 1].day)) + '</small></button>' : '<span class="cd' + (ds === t ? ' today' : '') + '">' + d + '</span>';
   }
   const sk = streak();
   h += '</div><div class="calf small muted"><span>' + plural(monthSess.length, 'sesión este mes', 'sesiones este mes') + '</span>' + (sk > 0 ? '<span>' + T('Racha') + ': ' + plural(sk, 'semana', 'semanas') + '</span>' : '') + '</div></section>';
@@ -331,10 +334,11 @@ function trashHtml() {
 }
 function vHist() {
   const all = sortedSessions().reverse();
-  if (!all.length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>' + trashHtml(); return; }
+  if (!all.length && !mvList().length) { view.innerHTML = '<p class="empty">' + T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.') + '</p>' + trashHtml(); return; }
   const q = norm(ui.hq), byDay = ui.hday ? all.filter(x => x.date === ui.hday) : all, s = q ? byDay.filter(x => norm(dayName(x.day, x)).includes(q) || x.ex.some(e => norm(exName(e.n)).includes(q) || norm(e.n).includes(q)) || norm(x.note).includes(q)) : byDay;
   let h = calendarHtml(all) + (ui.hday ? '<div class="row between"><b>' + esc(flong(ui.hday)) + '</b><button class="link" data-act="calday" data-v="">' + T('Ver todas') + '</button></div>' : '') + '<label class="fld" for="hq">' + T('Buscar') + '<input type="search" id="hq" placeholder="' + T('Ejercicio, sesión o nota') + '" value="' + esc(ui.hq) + '" autocomplete="off"></label>', curM = '';
-  if (!s.length) h += '<p class="empty">' + T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) + '</p>';
+  if (ui.hday) h += mvDay(ui.hday);
+  if (!s.length && !(ui.hday && !q && mvOn(ui.hday).length)) h += '<p class="empty">' + (all.length ? T('No hay sesiones que coincidan con «{q}».', { q: esc(ui.hq) }) : T('Aún no hay sesiones. Ve a Entreno, apunta tus series y pulsa Terminar y guardar.')) + '</p>';
   const mo = x => parseD(x.date).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
   /* sin búsqueda ni día elegido, solo las últimas; el resto a un toque */
   const lim = q || ui.hday ? s.length : ui.hlim;
@@ -349,5 +353,5 @@ function vHist() {
     h += '</div></details>';
   });
   if (s.length > lim) h += '<button class="btn ghost block" data-act="hmore">' + T('Ver sesiones anteriores ({n})', { n: s.length - lim }) + '</button>';
-  view.innerHTML = h + trashHtml();
+  view.innerHTML = h + (ui.hday || q ? '' : mvHistory()) + trashHtml();
 }

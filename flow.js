@@ -102,10 +102,10 @@ function sheetTitle(sh) {
 /* Vista previa de una copia antes de importarla. */
 function importSheet(p) {
   const li = (l, v) => '<li><b>' + v + '</b> <span class="muted small">' + l + '</span></li>';
-  const nothing = !p.ns && !p.nm && !p.nf && !p.fixed && p.routines <= 0;
+  const nothing = !p.ns && !p.nm && !p.nf && !p.na && !p.fixed && p.routines <= 0;
   return '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Revisar la copia') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
     '<p>' + (p.name ? '<b>' + esc(p.name) + '</b><br>' : '') + (p.exportedAt ? T('Copia del {d}', { d: fdate(p.exportedAt) }) + '<br>' : '') + (p.from ? T('Sesiones del {a} al {b}', { a: fdate(p.from), b: fdate(p.to) }) : T('La copia no tiene sesiones')) + '</p>' +
-    '<ul class="inlist">' + li(T('sesiones en la copia'), p.total) + li(T('sesiones nuevas'), p.ns) + li(T('ya las tienes'), p.dup) + li(T('medidas nuevas'), p.nm) + (p.nf ? li(T('comidas apuntadas nuevas'), p.nf) : '') + li(T('rutinas nuevas'), Math.max(0, p.routines)) + (p.fixed ? li(T('sesiones que recuperan el tipo de serie'), p.fixed) : '') + '</ul>' +
+    '<ul class="inlist">' + li(T('sesiones en la copia'), p.total) + li(T('sesiones nuevas'), p.ns) + li(T('ya las tienes'), p.dup) + li(T('medidas nuevas'), p.nm) + (p.na ? li(T('actividades nuevas'), p.na) : '') + (p.nf ? li(T('comidas apuntadas nuevas'), p.nf) : '') + li(T('rutinas nuevas'), Math.max(0, p.routines)) + (p.fixed ? li(T('sesiones que recuperan el tipo de serie'), p.fixed) : '') + '</ul>' +
     '<p class="small muted">' + T('Importar suma lo que no tengas ya: no borra nada ni duplica sesiones. La copia es del perfil activo ({n}).', { n: esc(S.profile.name || T('sin nombre')) }) + '</p>' +
     '<div class="row">' + (nothing ? '<p class="small">' + T('Esta copia no añade nada.') + '</p>' : '<button class="btn" data-act="import-yes">' + T('Importar') + '</button>') + '<button class="btn ghost" data-act="sheetclose">' + T('Cancelar') + '</button></div></div>';
 }
@@ -115,6 +115,7 @@ function renderSheet() {
   document.body.classList.add('sheet-open'); el.hidden = false;
   if (sh.mode === 'import') { el.innerHTML = importSheet(sh.p); return; }
   if (sh.mode === 'food') { foodSheet(el); return; }
+  if (sh.mode === 'mv') { el.innerHTML = mvSheet(); return; }
   if (sh.mode === 'incoming') {
     const r = ui.incoming;
     el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Rutina compartida') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
