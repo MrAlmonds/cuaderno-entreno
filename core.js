@@ -75,7 +75,7 @@ const METRICS = [
 ];
 
 /* Comidas apuntadas, alimentos propios, comidas guardadas y días completos (el resto está en nutrition.js). */
-function freshFood() { return { log: [], own: [], meals: [], done: {} }; }
+function freshFood() { return { log: [], own: [], meals: [], dishes: [], done: {} }; }
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
     sessions: [], trash: [], metrics: [], activities: [], food: freshFood(), routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},

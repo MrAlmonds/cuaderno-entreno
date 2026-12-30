@@ -1099,3 +1099,7 @@ details.sess+details.sess{margin-top:-8px}
 .recipe .ing{display:grid;grid-template-columns:1fr 84px 14px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 .recipe .ing input{margin:0;text-align:right;min-height:44px}
 #flist .chips2 .btn{margin:0;width:auto}
+.recipe .ing.own{grid-template-columns:1fr 84px 14px 44px}
+.recipe .ing.own .x{margin:0}
+.fsaved .link{flex:none;font-size:13.5px}
+#filist{min-height:0}
