@@ -1023,3 +1023,6 @@ details.sess+details.sess{margin-top:-8px}
 .fhd{background:var(--forge-blue);color:#FFFFFF}
 .finishcard .btn{background:var(--action-primary);color:var(--action-primary-text)}
 :root[data-theme="dark"] .finishcard .btn{background:var(--action-primary);color:#FFFFFF}
+/* RIR: se toca para saber qué es */
+.rirq{display:inline;border:0;background:none;padding:12px 6px;margin:-12px -6px;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.btn:not(.ghost,.soft,.danger){background:var(--action-primary);color:var(--action-primary-text)}

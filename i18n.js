@@ -49,6 +49,9 @@ const EN = {
   "La anchura sale de cuánto se habría equivocado este método en tus series anteriores. No supone ninguna distribución, pero sí que tus próximas series se parecen a las recientes.": "The width comes from how wrong this method would have been on your past sets. It assumes no distribution, but it does assume your next sets resemble recent ones.",
   "Cuenta solo lo previsto antes de marcar la serie. No sabe nada de cómo has dormido, del orden de los ejercicios ni de cuánto has descansado, y supone que te acercas al fallo como sueles.": "Only what was predicted before marking the set counts. It knows nothing about your sleep, exercise order or rest, and assumes you get as close to failure as usual.",
   /* v5.1: resumen y favoritos */
+  'Qué es el RIR': 'What RIR means',
+  'Son las repeticiones en reserva: cuántas más podrías haber hecho con buena técnica al terminar la serie.': 'Reps in reserve: how many more you could have done with good form when you ended the set.',
+  'Te quedaban dos.': 'You had two left.', 'Te quedaba una.': 'You had one left.', 'No podías hacer ninguna más.': 'You could not do another one.',
   'Frente al {f}': 'Compared with {f}',
   'Favoritos': 'Favourites',
   'En favoritos': 'In favourites',

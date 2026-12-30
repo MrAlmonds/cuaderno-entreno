@@ -671,6 +671,7 @@ async function act(b) {
     case 'sheq': ui.sheet.eq = b.dataset.v; renderSheet(); break;
     case 'sheetpick': pickExercise(b.dataset.n); break;
     case 'fav': toggleFav(b.dataset.n); break;
+    case 'rirhelp': openPicker('rir'); break;
     case 'sheetview': ui.sheet.view = b.dataset.n; renderSheet(); $('.sheet-card').scrollTop = 0; break;
     case 'sheetunview': ui.sheet.view = null; renderSheet(); break;
     case 'sheetunpick': ui.sheet.to = null; renderSheet(); break;

@@ -18,8 +18,6 @@ const ICONS = {
   superset: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
   /* descanso: cronómetro de corte */
   rest: '<circle cx="12" cy="14" r="7.5"/><path d="M9.5 2.5h5M12 6.5V3M12 14l3-3.5"/>',
-  /* RIR: repeticiones hechas y las que quedan */
-  rir: '<path d="M4 6v12M9 6v12"/><path d="M15 6v12M20 6v12" stroke-dasharray="1.5 3.6"/>',
   /* sustituir ejercicio: una pesa por otra */
   swap: '<path d="M3 7h14l-3-3M21 17H7l3 3"/><path d="M7 11v4M17 9v4"/>'
 };
