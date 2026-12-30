@@ -999,3 +999,14 @@ details.sess+details.sess{margin-top:-8px}
   :root:not([data-theme="light"]) :is(.week i.on,.calg .cd.tr){color:#171518}}
 :root[data-theme="dark"] :is(.p0,.p1,.p2,.p3,.p4,.px){--tone:var(--tone-lit)}
 :root[data-theme="dark"] :is(.week i.on,.calg .cd.tr){color:#171518}
+
+/* predicciones de repeticiones */
+.line.pred{color:var(--ink)}
+.line.pred small,.fpred small{color:var(--muted)}
+.predres{margin:-4px 0 2px 38px;font-size:12.5px;font-weight:700;color:var(--good)}
+.predres.out{color:var(--warn)}
+.fpred{margin:0;font-size:13.5px;line-height:1.35}
+.frest .fpred,.frest .fcue{color:inherit}
+.predbig{font-size:15px}
+.predbig b{display:block;font:800 34px/1.1 var(--f);font-stretch:75%}
+@media (max-height:740px){.frest .fcue{display:none}.fpred{font-size:12.5px}}

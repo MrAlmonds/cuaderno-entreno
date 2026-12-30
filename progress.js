@@ -79,7 +79,7 @@ function vProg() {
   if (!tabs.some(x => x[0] === ui.prog)) ui.prog = 'resumen';
   let h = '<div class="seg five" role="radiogroup" aria-label="' + T('Vista') + '">' + tabs.map(([k, l]) => '<button role="radio" aria-checked="' + (ui.prog === k) + '" data-act="prog" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
   try {
-    h += ui.prog === 'resumen' ? progResumen() : ui.prog === 'fuerza' ? progFuerza() : ui.prog === 'volumen' ? progVolumen() : ui.prog === 'cuerpo' ? progCuerpo() : progRecords();
+    h += ui.prog === 'resumen' ? progResumen() + predCard() : ui.prog === 'fuerza' ? progFuerza() : ui.prog === 'volumen' ? progVolumen() : ui.prog === 'cuerpo' ? progCuerpo() : progRecords();
   } catch (err) {
     console.error(err);
     h += emptyCard(T('No se ha podido mostrar esta vista. Prueba con otra pestaña.'));
