@@ -339,7 +339,7 @@ function progRecords() {
   h += '</section>';
   const timeline = list => {
     let cm = '';
-    return '<ul class="prs tl">' + list.map(p => { const m = p.date.slice(0, 7); let hd = ''; if (m !== cm) { cm = m; hd = '<li class="mh2">' + esc(parseD(m + '-01').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })) + '</li>'; } return hd + '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span> <span class="muted small">' + fdate(p.date) + '</span></li>'; }).join('') + '</ul>';
+    return '<ul class="prs tl">' + list.map(p => { const m = p.date.slice(0, 7); let hd = ''; if (m !== cm) { cm = m; hd = '<li class="mh2">' + esc(parseD(m + '-01').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })) + '</li>'; } return hd + '<li><span class="chip pr">' + ico('pr') + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span> <span class="muted small">' + fdate(p.date) + '</span></li>'; }).join('') + '</ul>';
   };
   h += '<section class="card"><div class="eyebrow">' + T('Últimos récords') + '</div>' + (all.length ? timeline(all.slice(0, 5)) : '<p class="empty">' + T('Todavía no has batido ningún récord. Se registran cuando superas una marca anterior.') + '</p>') + '</section>';
   if (all.length > 5) h += fold('tl', T('Récords anteriores'), timeline(all.slice(5, 24)));

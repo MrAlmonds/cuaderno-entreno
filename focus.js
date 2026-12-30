@@ -64,7 +64,7 @@ function renderFocus() {
     '<b class="fclock" data-clock>' + mmss(elapsed(d) / 1000) + '</b><button class="fexit" data-f="exit">' + T('Lista') + '</button></div>' + barLoad(d, list) + '</section>';
 
   h += '<div class="fbody' + (changed ? ' enter' : '') + '"><div class="fname"><h2>' + esc(exName(e.n)) + '</h2>' + gripButton(e, i, d, true) + '</div><div class="fhead">' + (muscles ? '<p class="muted fmus">' + esc(muscles) + '</p>' : '') +
-    '<p class="ftarget"><b>' + esc(target) + '</b>' + (e.rir && e.rir !== '—' ? '<span>RIR ' + esc(e.rir) + '</span>' : '') + (e.rest ? '<span>' + T('Descanso') + ' ' + mmss(e.rest) + '</span>' : '') + (e.ss ? '<span>' + T('Superserie') + '</span>' : '') + '</p>' +
+    '<p class="ftarget"><b>' + esc(target) + '</b>' + (e.rir && e.rir !== '—' ? '<span>' + ico('rir') + 'RIR ' + esc(e.rir) + '</span>' : '') + (e.rest ? '<span>' + ico('rest') + T('Descanso') + ' ' + mmss(e.rest) + '</span>' : '') + (e.ss ? '<span>' + ico('superset') + T('Superserie') + '</span>' : '') + '</p>' +
     (gripNote(d, e.n, s.last) ? '<p class="small muted">' + gripNote(d, e.n, s.last) + '</p>' : '') +
     (e.note ? '<p class="line exnote">' + esc(e.note) + '</p>' : '') + (s.sg ? '<button class="fwhy line sg' + (s.sg.kind === 'up' ? '' : ' hold') + '" data-act="why" data-i="' + i + '" aria-haspopup="dialog"><b>' + esc(s.sg.txt) + '</b><span>' + T('Por qué') + '</span></button>' : '') + '</div>';
   h += '<div class="fsets"><div class="fsh' + (s.fields.length === 1 ? ' one' : '') + '" aria-hidden="true"><span>' + T('Serie') + '</span><span>' + T('Anterior') + '</span>' + s.fields.map(f => '<span>' + unitOf(t, f) + '</span>').join('') + '<span></span></div>';
