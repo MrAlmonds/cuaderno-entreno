@@ -3,7 +3,7 @@
    así que no cuenta en series, volumen, récords ni racha.
    S.activities: [{ id, date, ts, t, min?, km?, name? }] */
 const MV_TYPES = { walk: 'Caminar', bike: 'Bici', run: 'Correr', other: 'Otra' };
-/* A partir de estos minutos, un día de descanso previsto pasa a contar como activo. */
+/* A partir de estos minutos, en un día de descanso se ofrece usar el objetivo de día activo. No cambia solo. */
 const MV_ACTIVE_MIN = 30;
 
 function mvClean(x) {
@@ -45,6 +45,8 @@ function mvCard(t) {
   if (now.length) h += '<div><p class="small muted">' + T('Hoy') + '</p><ul class="mvlist">' + now.map(a => mvRow(a)).join('') + '</ul></div>';
   else if (!habits.length) h += '<p class="small muted">' + T('Apunta un paseo o el trayecto en bici, con tiempo, distancia o sin nada más.') + '</p>';
   if (habits.length) h += '<div><p class="small muted">' + T('Repetir hoy con un toque') + '</p><div class="mvquick">' + habits.map(a => '<button class="mvchip" data-act="mvquick" data-id="' + esc(a.id) + '"><b>+ ' + esc(mvTitle(a)) + '</b>' + (a.min || a.km ? '<small>' + esc(mvNums(a.min, a.km)) + '</small>' : '') + '</button>').join('') + '</div></div>';
+  if (S.settings.nutrition && !S.dayTypes[t] && dayType(t) === 'rest' && mvMinutes(t) >= MV_ACTIVE_MIN)
+    h += '<div class="row between"><span class="small muted">' + T('Hoy te has movido {v}.', { v: mvDur(mvMinutes(t)) }) + '</span><button class="link" data-act="daytype" data-v="bike">' + T('Usar objetivo {n}, {k} kcal', { n: esc(tLabel('bike')), k: fmt(S.settings.targets.bike.kcal, 0) }) + '</button></div>';
   return h + '<button class="btn ghost" data-act="mvnew">' + T('Apuntar actividad') + '</button></section>';
 }
 

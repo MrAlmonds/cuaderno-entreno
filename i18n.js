@@ -21,6 +21,8 @@ function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', '
 const EN = {
   /* actividad fuera del gimnasio */
   "Caminatas y bici": "Walks and cycling",
+  "Hoy te has movido {v}.": "You have been active for {v} today.",
+  "Usar objetivo {n}, {k} kcal": "Use the {n} target, {k} kcal",
   "Caminar": "Walk",
   "Bici": "Bike",
   "Correr": "Run",

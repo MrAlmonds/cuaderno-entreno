@@ -405,8 +405,7 @@ function nextDay() {
 function dayType(date) {
   if (S.dayTypes[date]) return S.dayTypes[date];
   if (S.sessions.some(s => s.date === date)) return 'train';
-  const planned = S.settings.weekPattern[wdIdx(date)] || 'rest';
-  return planned === 'rest' && mvMinutes(date) >= MV_ACTIVE_MIN ? 'bike' : planned;
+  return S.settings.weekPattern[wdIdx(date)] || 'rest';
 }
 function weeklyGoal() { return Math.max(1, S.settings.weekPattern.filter(x => x === 'train').length); }
 function dayName(k, s) {
