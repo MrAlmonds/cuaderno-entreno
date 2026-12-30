@@ -21,7 +21,7 @@ function subMenu() {
     mrow('tools', T('Herramientas'), T('Calculadora de 1RM y de discos')) +
     mrow('datos', T('Copia y datos'), le ? T('Última copia: {d}', { d: fdate(le.slice(0, 10)) }) : T('Aún sin copia de seguridad')) +
     mrow('prefs', T('Preferencias'), T('Idioma, tema, sonido, instalar y compartir la app')) + '</section>';
-  h += '<p class="small muted" style="text-align:center">' + T('Cuaderno de entreno {v}, funciona sin conexión', { v: APP_VERSION }) + '</p>';
+  h += '<p class="small muted" style="text-align:center">' + T('FORJA {v}, funciona sin conexión', { v: APP_VERSION }) + '</p>';
   view.innerHTML = h;
 }
 
@@ -54,7 +54,7 @@ function subRutinas() {
   list.forEach(r => {
     const act = r.id === S.activeRoutine, nEx = r.order.reduce((a, k) => a + r.days[k].ex.length, 0), last = sessionsOf(r).pop();
     h += '<article class="rcard' + (act ? ' on' : '') + '"><div class="rtop"><div class="rname"><b>' + esc(r.name) + '</b><small>' + plural(r.order.length, 'día', 'días') + ', ' + plural(nEx, 'ejercicio', 'ejercicios') + (last ? ', ' + T('último entreno el {d}', { d: fdate(last.date) }) : '') + '</small></div>' + (act ? '<span class="chip up">' + T('Activa') + '</span>' : '') + '</div>' +
-      '<div class="rdays">' + r.order.map(k => '<span class="' + dayTone(k, r.id) + '">' + esc(r.days[k].name) + '</span>').join('') + '</div><div class="row racts">' +
+      '<div class="rdays">' + r.order.map(k => '<span>' + esc(r.days[k].name) + '</span>').join('') + '</div><div class="row racts">' +
       (act ? '' : '<button class="btn small" data-act="ruse" data-id="' + esc(r.id) + '">' + T('Usar esta') + '</button>') +
       '<button class="btn ghost small" data-act="redit" data-id="' + esc(r.id) + '">' + T('Editar') + '</button><button class="btn ghost small" data-act="rdup" data-id="' + esc(r.id) + '">' + T('Duplicar') + '</button>' +
       (ui.confirm === 'rd:' + r.id ? '<button class="btn danger small" data-act="rdel-yes" data-id="' + esc(r.id) + '">' + T('Sí, eliminar') + '</button><button class="btn ghost small" data-act="cancel">' + T('No') + '</button>' : '<button class="link danger-t" data-act="rdel" data-id="' + esc(r.id) + '">' + T('Eliminar') + '</button>') + '</div></article>';

@@ -11,7 +11,8 @@ function translateStatic() {
 function render() {
   const onb = !S.profile.onboarded || ui.ob;
   document.body.classList.toggle('onb', !!onb);
-  applyTheme(); translateStatic();
+  applyTheme(); paintSystemBar(); translateStatic();
+  document.body.dataset.tab = ui.tab;
   if (onb) { document.body.classList.remove('training'); vOnboard(); renderTimer(); renderLive(); renderFocus(); return; }
   const nav = inRoutines() ? 'rutinas' : ui.tab;
   document.querySelectorAll('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === nav ? 'page' : 'false'));
@@ -76,7 +77,7 @@ function vHoy() {
     h += '<section class="card hero"><div class="eyebrow">' + T('Empieza aquí') + '</div><div class="herotxt"><h2>' + T('Aún no tienes rutina') + '</h2><p class="muted">' + T('Elige una plantilla, importa la de otra persona o crea la tuya desde cero.') + '</p></div><button class="btn" data-act="gorutinas">' + T('Elegir rutina') + '</button><div class="herolinks"><button class="link" data-act="startfree">' + T('Entrenar sin rutina') + '</button></div></section>';
   } else {
     const nx = nextDay(), D = weekDay(R, R.days[nx]), wk = planWeek(R);
-    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + todayGoal(D) + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button>' + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
+    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar sesión') + '</button>' + todayGoal(D) + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
   h += weekCard(t) + progressCard(t);
   if (S.settings.nutrition && !ui.nutriOpen) {

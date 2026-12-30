@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cuaderno de entreno</title>
-<meta name="theme-color" content="#121212">
+<title>FORJA</title>
+<meta name="theme-color" content="#F5F3F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Entreno">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FORJA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -17,15 +17,17 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="brand"><svg class="logo" viewBox="7 16 86 68" aria-hidden="true"><rect x="19" y="20" width="11" height="60" rx="5.5" fill="#d8262f"/><rect x="35" y="20" width="11" height="60" rx="5.5" fill="#2467c9"/><rect x="51" y="20" width="11" height="60" rx="5.5" fill="#f6c416"/><rect x="67" y="20" width="11" height="60" rx="5.5" fill="#1d9a5e"/><path d="M11 67L89 33" stroke="#121212" stroke-width="17" stroke-linecap="round"/><path d="M11 67L89 33" stroke="#f4f4ef" stroke-width="9" stroke-linecap="round"/></svg><h1 id="ttl">Hoy</h1></div><div class="hright"><button id="hsub" type="button" hidden></button></div></div>
+<header class="top"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 730 166" role="img" aria-label="FORJA"><g transform="translate(4 3) scale(1.6)" fill="currentColor"><path fill-rule="evenodd" d="M24 39L20 27C16 14 25 5 38 5H62C75 5 84 14 80 27L76 39C85 46 90 56 90 67Q90 82 76 94H67L66 90L61 85C56 78 61 67 82 65V56H36V59H16C23 66 31 69 39 70C46 71 48 80 45 85L39 90L38 94H24Q10 82 10 67C10 56 15 46 24 39ZM35 33Q50 29 65 33L68 24Q70 16 61 16H39Q30 16 32 24Z"/></g><g transform="translate(190 32) scale(1)" fill="currentColor"><g transform="translate(24 0) skewX(-14)" fill-rule="evenodd"><path d="M0 100V0H90C85 16 76 25 59 25H31V42H75L70 66H31V100Z"/><path d="M120 -1H164Q191 -1 191 25V73Q191 101 164 101H120Q93 101 93 75V27Q93 -1 120 -1ZM133 24Q124 24 124 33V67Q124 76 133 76H151Q160 76 160 67V33Q160 24 151 24Z"/><path d="M201 100V0H269Q296 0 296 25V41Q296 60 277 64L301 100H266L246 68H232V100ZM232 24V46H257Q265 46 265 38V32Q265 24 257 24Z"/><path d="M345 0H376V72Q376 100 347 100H315L299 76H335Q345 76 345 66Z"/><path d="M381 100L415 0H459L496 100H463L458 83H417L412 100ZM422 61H451L437 19Z"/></g></g></svg><h1 id="ttl">Hoy</h1></div><div class="hright"><button id="hsub" type="button" hidden></button></div></div>
 <div class="wrap"><button id="livebar" class="livebar" type="button" hidden></button></div></header>
-<main class="wrap" id="view"></main>
+<main class="wrap" id="view"><div class="splash"><svg class="stacked" viewBox="0 0 540 390" role="img" aria-label="FORJA"><g transform="translate(20 14) scale(1)" fill="currentColor"><g transform="translate(130 0) scale(2.4)" fill="currentColor"><path fill-rule="evenodd" d="M24 39L20 27C16 14 25 5 38 5H62C75 5 84 14 80 27L76 39C85 46 90 56 90 67Q90 82 76 94H67L66 90L61 85C56 78 61 67 82 65V56H36V59H16C23 66 31 69 39 70C46 71 48 80 45 85L39 90L38 94H24Q10 82 10 67C10 56 15 46 24 39ZM35 33Q50 29 65 33L68 24Q70 16 61 16H39Q30 16 32 24Z"/></g><g transform="translate(0 254) scale(1)" fill="currentColor"><g transform="translate(24 0) skewX(-14)" fill-rule="evenodd"><path d="M0 100V0H90C85 16 76 25 59 25H31V42H75L70 66H31V100Z"/><path d="M120 -1H164Q191 -1 191 25V73Q191 101 164 101H120Q93 101 93 75V27Q93 -1 120 -1ZM133 24Q124 24 124 33V67Q124 76 133 76H151Q160 76 160 67V33Q160 24 151 24Z"/><path d="M201 100V0H269Q296 0 296 25V41Q296 60 277 64L301 100H266L246 68H232V100ZM232 24V46H257Q265 46 265 38V32Q265 24 257 24Z"/><path d="M345 0H376V72Q376 100 347 100H315L299 76H335Q345 76 345 66Z"/><path d="M381 100L415 0H459L496 100H463L458 83H417L412 100ZM422 61H451L437 19Z"/></g></g></g></svg></div></main>
 <div class="timer" id="timer" role="timer" data-ta="Temporizador de descanso" hidden>
   <div class="bar"><i id="tfill"></i></div>
   <div class="wrap">
+    <p id="tdone"></p>
     <div class="tring" id="tring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 1.6 3.2L12 12l2.4-2.3A4 4 0 0 0 16 6.5V3M8 21v-3.5a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2V21"/></svg></div>
     <div class="tl"><small id="tlabel">Descanso</small><b id="tleft">0:00</b><small id="tnext"></small></div>
     <div class="tb"><button data-tact="-15" data-ta="Quitar 15 segundos">−15</button><button data-tact="15" data-ta="Añadir 15 segundos">+15</button><button data-tact="stop">Saltar</button></div>
+    <button class="tmin" data-tact="min" data-t="Ver la sesión">Ver la sesión</button>
   </div>
 </div>
 <div class="focus" id="focus" hidden></div>
@@ -33,11 +35,11 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <footer class="tabbar"><nav data-ta="Secciones" aria-label="Secciones">
-  <button data-tab="hoy"><svg viewBox="0 0 24 24"><path d="M5 2h3v3h8V2h3v3h2v16H3V5h2zm0 8v9h14v-9zm2 2h5v5H7z"/></svg><span data-t="Hoy">Hoy</span></button>
-  <button data-tab="rutinas"><svg viewBox="0 0 24 24"><path d="M6 2h15v17H6zM3 6h2v14h12v2H3zM9 6v2h9V6zm0 4v2h9v-2zm0 4v2h6v-2z" fill-rule="evenodd"/></svg><span data-t="Rutinas">Rutinas</span></button>
-  <button data-tab="entreno" class="main"><svg class="bb" viewBox="0 0 34 24"><rect x="0" y="10.5" width="34" height="3" rx="1.5"/><rect x="4" y="6" width="3.5" height="12" rx="1.2"/><rect x="9" y="2" width="4.5" height="20" rx="1.5"/><rect x="20.5" y="2" width="4.5" height="20" rx="1.5"/><rect x="26.5" y="6" width="3.5" height="12" rx="1.2"/></svg><span data-t="Entrenar">Entrenar</span><span class="dot" id="tdot" hidden></span></button>
-  <button data-tab="progreso"><svg viewBox="0 0 24 24"><path d="M3 13h5v8H3zM9.5 8h5v13h-5zM16 3h5v18h-5z"/></svg><span data-t="Progreso">Progreso</span></button>
-  <button data-tab="historial"><svg viewBox="0 0 24 24"><path d="M3 4h4v4H3zm6 0h12v4H9zM3 10h4v4H3zm6 0h12v4H9zM3 16h4v4H3zm6 0h12v4H9z"/></svg><span data-t="Historial">Historial</span></button>
+  <button data-tab="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/></svg><span data-t="Hoy">Hoy</span></button>
+  <button data-tab="rutinas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v4H9z"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span data-t="Rutinas">Rutinas</span></button>
+  <button data-tab="entreno" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4 9v6"/><path d="M7 6v12"/><path d="M17 6v12"/><path d="M20 9v6"/><path d="M7 12h10"/></svg><span data-t="Entrenar">Entrenar</span><span class="dot" id="tdot" hidden></span></button>
+  <button data-tab="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg><span data-t="Progreso">Progreso</span></button>
+  <button data-tab="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span data-t="Historial">Historial</span></button>
 </nav></footer>
 <script src="i18n.js"></script>
 <script src="exercises.js"></script>
