@@ -306,11 +306,12 @@ function optsSheet() {
   return h + opt('exskip', d.editingId ? T('Quitar') : T('Quitar de hoy'), T('La rutina no cambia'), ' danger-t') + '</div>';
 }
 function videoHtml(n) {
-  const v = S.videos[n];
+  const own = S.videos[n], def = stockVideo(n), v = own || def;
   let h = '<div class="vid">';
-  if (v) h += '<button class="vthumb" data-act="vidplay" data-v="' + esc(v) + '" aria-label="' + T('Reproducir vídeo de {n}', { n: esc(exName(n)) }) + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v) + '/hqdefault.jpg"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>';
-  h += '<div class="vacts"><a class="btn ghost small" href="' + esc(videoSearchUrl(n)) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15l5-3-5-3z"/><rect x="2.5" y="5" width="19" height="14" rx="4"/></svg>' + (v ? T('Ver más vídeos') : T('Ver vídeos en YouTube')) + '</a>' + (v ? '<button class="link danger-t" data-act="viddel" data-n="' + esc(n) + '">' + T('Quitar vídeo') + '</button>' : '') + '</div>';
-  if (!v) h += '<details class="vsave"><summary>' + T('Guardar un vídeo aquí') + '</summary><p class="small muted">' + T('Busca uno que te guste, copia el enlace y pégalo. Se verá aquí sin salir de la app, y si compartes la rutina, tus amigos también lo verán.') + '</p><div class="row"><input type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="' + T('Enlace del vídeo') + '"><button class="btn small" data-act="vidsave" data-n="' + esc(n) + '">' + T('Guardar') + '</button></div></details>';
+  if (v && navigator.onLine === false) h += '<p class="small muted">' + T('Sin conexión. El vídeo necesita internet.') + '</p>';
+  else if (v) h += '<button class="vthumb" data-act="vidplay" data-v="' + esc(v) + '" aria-label="' + T('Reproducir vídeo de {n}', { n: esc(exName(n)) }) + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v) + '/hqdefault.jpg"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>';
+  h += '<div class="vacts"><a class="btn ghost small" href="' + esc(videoSearchUrl(n)) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15l5-3-5-3z"/><rect x="2.5" y="5" width="19" height="14" rx="4"/></svg>' + (v ? T('Ver más vídeos') : T('Ver vídeos en YouTube')) + '</a>' + (own ? '<button class="link danger-t" data-act="viddel" data-n="' + esc(n) + '">' + (def ? T('Volver al vídeo original') : T('Quitar vídeo')) + '</button>' : '') + '</div>';
+  if (!own) h += '<details class="vsave"><summary>' + (def ? T('Cambiar por otro vídeo') : T('Guardar un vídeo aquí')) + '</summary><p class="small muted">' + T('Busca uno que te guste, copia el enlace y pégalo. Se verá aquí sin salir de la app, y si compartes la rutina, tus amigos también lo verán.') + '</p><div class="row"><input type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="' + T('Enlace del vídeo') + '"><button class="btn small" data-act="vidsave" data-n="' + esc(n) + '">' + T('Guardar') + '</button></div></details>';
   return h + '</div>';
 }
 function guideHtml(x) {

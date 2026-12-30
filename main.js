@@ -543,7 +543,7 @@ async function act(b) {
     case 'vidplay': {
       const id = ytId(b.dataset.v); if (!id) return;
       const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.title = T('Vídeo');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.title = T('Vídeo'); f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'vframe';
       b.replaceWith(f); break;
     }
@@ -552,7 +552,7 @@ async function act(b) {
       if (!id) { toast(T('Ese enlace no parece de YouTube')); if (inp) inp.focus(); return; }
       S.videos[b.dataset.n] = id; save(); render(); if (ui.sheet) renderSheet(); toast(T('Vídeo guardado')); break;
     }
-    case 'viddel': delete S.videos[b.dataset.n]; save(); render(); if (ui.sheet) renderSheet(); toast(T('Vídeo quitado')); break;
+    case 'viddel': delete S.videos[b.dataset.n]; save(); render(); if (ui.sheet) renderSheet(); toast(T(stockVideo(b.dataset.n) ? 'Vídeo original recuperado' : 'Vídeo quitado')); break;
     case 'altpick': { const e = ui.cur[+b.dataset.i]; if (!e || !d) return; if (exList(d).some(x => x.n === b.dataset.n)) { toast(T('Ese ejercicio ya está en la sesión')); return; } doSwap(e.n, b.dataset.n, false); break; }
     case 'exmove': {
       if (!d) return; const list = exList(d).map(e => e.n), i = +b.dataset.i, j = i + (+b.dataset.v);
