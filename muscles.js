@@ -28,7 +28,7 @@ const MUSCLE_AREAS = [
   ['Abdomen y cadera', ['abs', 'obliques', 'hipflex']],
   ['Piernas y glúteos', ['quads', 'hamstrings', 'glutes', 'gmed', 'adductors', 'calves', 'tibialis']]
 ];
-const LEVEL_MIX = [0, 28, 50, 74, 100];
+const LEVEL_MIX = [0, 22, 42, 66, 100];
 function levelFill(l) { return l ? 'color-mix(in srgb,var(--map) ' + LEVEL_MIX[l] + '%,var(--muscle))' : 'var(--muscle)'; }
 /* side: 'front' o 'back'. level(m) da la intensidad de 0 a 4; sel marca un músculo; tap permite tocarlo. */
 function bodySvg(side, level, o) {
@@ -42,7 +42,8 @@ function bodySvg(side, level, o) {
       [['traps', 'u', 0, fig.split], ['upperback', 'l', fig.split, 2000]].forEach(([m, id, y0, y1]) => {
         const clip = 'bm' + o.uid + id;
         parts += '<clipPath id="' + clip + '"><rect x="0" y="' + y0 + '" width="2000" height="' + (y1 - y0) + '"/></clipPath>' + path(m, dd, ' clip-path="url(#' + clip + ')"');
-        if (o.sel === m) sel += '<path class="bm-sel" d="' + dd + '" clip-path="url(#' + clip + ')"/>';
+        /* el borde no pinta el corte: se añade una raya por ahí, recortada con la forma del trapecio */
+        if (o.sel === m) sel += '<path class="bm-sel" d="' + dd + '" clip-path="url(#' + clip + ')"/><clipPath id="' + clip + 's"><path d="' + dd + '"/></clipPath><line class="bm-sel" x1="0" x2="2000" y1="' + fig.split + '" y2="' + fig.split + '" clip-path="url(#' + clip + 's)"/>';
       });
     } else { parts += path(k, dd); if (o.sel === k) sel += '<path class="bm-sel" d="' + dd + '"/>'; }
   });
