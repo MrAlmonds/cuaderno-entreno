@@ -970,3 +970,32 @@ details.sess+details.sess{margin-top:-8px}
 .ic{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .opt .ic{width:22px;height:22px;margin-right:10px;vertical-align:-5px}
 .chip .ic{width:13px;height:13px;margin-right:4px;vertical-align:-2px;stroke-width:2.4}
+/* ---------- color de cada sesión ----------
+   Un tono sobrio por día de la rutina, sin naranja (acciones) ni verde o rojo (estados).
+   Siempre va con su código (D1, D2...), así que no depende del color. */
+.p0{--tone:#315c91;--tone-lit:#8cb5ee}
+.p1{--tone:#8a3f7d;--tone-lit:#dc9bd2}
+.p2{--tone:#1d6b73;--tone-lit:#72c4cc}
+.p3{--tone:#85600f;--tone-lit:#e8b75a}
+.p4{--tone:#5b5660;--tone-lit:#c3bac6}
+.px{--tone:var(--action-secondary);--tone-lit:#aea3af}
+/* marca inclinada bajo el identificador */
+.heroday,.pbadge,.sess .d,.dcode{position:relative}
+.heroday::after,.pbadge::after,.sess .d::after,.dcode::after{content:"";position:absolute;left:2px;bottom:-9px;width:28px;height:6px;background:var(--tone);transform:skewX(-14deg)}
+.hero .heroday::after{background:var(--tone-lit);width:40px}
+.sess .d::after{bottom:4px;width:24px;height:5px}
+.dcode::after{bottom:1px;left:7px;height:4px}
+.daychip{border-top:6px solid var(--tone)}
+.daychip.sel{border-top-color:var(--tone-lit)}
+.livebar{box-shadow:inset 6px 0 0 var(--tone-lit)}
+.ftop,.live{box-shadow:inset 0 -4px 0 var(--tone-lit)}
+/* semana y calendario: la marca entera lleva el color */
+.week i.on,.calg .cd.tr,.calg .cd.tr.today,.calg .cd.tr.sel{background:var(--tone);color:#fff}
+.calg button.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.calg .cd small{font-size:9px;font-weight:600}
+.calg .cd.tr.today{box-shadow:inset 0 -4px 0 var(--forge-orange)}
+.calg .cd.tr.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.p0,.p1,.p2,.p3,.p4,.px){--tone:var(--tone-lit)}
+  :root:not([data-theme="light"]) :is(.week i.on,.calg .cd.tr){color:#171518}}
+:root[data-theme="dark"] :is(.p0,.p1,.p2,.p3,.p4,.px){--tone:var(--tone-lit)}
+:root[data-theme="dark"] :is(.week i.on,.calg .cd.tr){color:#171518}
