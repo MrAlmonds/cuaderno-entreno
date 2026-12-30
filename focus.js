@@ -28,7 +28,7 @@ function focusState() {
   const e = list[i], t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
   let pending = -1; for (let q = 0; q < rows; q++) if (!(vals[q] && vals[q].done)) { pending = q; break; }
   const j = fx.j != null && fx.j < rows ? fx.j : pending < 0 ? rows - 1 : pending;
-  const last = lastFor(e.n, d.editingId), sg = planSuggest(e, d);
+  const last = lastFor(e.n, d.editingId, curGrip(d, e.n)), sg = planSuggest(e, d);
   const lastOf = q => { if (!last || (vals[q] && vals[q].k === 'w')) return null; let wb = 0; for (let p = 0; p < q; p++) if (vals[p] && vals[p].k === 'w') wb++; return last.sets[q - wb] || null; };
   const fields = t === 'w' || t === 'dist' ? ['w', 'r'] : ['r'];
   const effort = t === 'w' || t === 'reps';
@@ -63,8 +63,9 @@ function renderFocus() {
     '<button class="fnav" data-f="next" aria-label="' + T('Ejercicio siguiente') + '"' + (i === list.length - 1 ? ' disabled' : '') + '>›</button>' +
     '<b class="fclock" data-clock>' + mmss(elapsed(d) / 1000) + '</b><button class="fexit" data-f="exit">' + T('Lista') + '</button></div>' + barLoad(d, list) + '</section>';
 
-  h += '<div class="fbody' + (changed ? ' enter' : '') + '"><h2 class="fname">' + esc(exName(e.n)) + '</h2><div class="fhead">' + (muscles ? '<p class="muted fmus">' + esc(muscles) + '</p>' : '') +
+  h += '<div class="fbody' + (changed ? ' enter' : '') + '"><div class="fname"><h2>' + esc(exName(e.n)) + '</h2>' + gripButton(e, i, d, true) + '</div><div class="fhead">' + (muscles ? '<p class="muted fmus">' + esc(muscles) + '</p>' : '') +
     '<p class="ftarget"><b>' + esc(target) + '</b>' + (e.rir && e.rir !== '—' ? '<span>RIR ' + esc(e.rir) + '</span>' : '') + (e.rest ? '<span>' + T('Descanso') + ' ' + mmss(e.rest) + '</span>' : '') + (e.ss ? '<span>' + T('Superserie') + '</span>' : '') + '</p>' +
+    (gripNote(d, e.n, s.last) ? '<p class="small muted">' + gripNote(d, e.n, s.last) + '</p>' : '') +
     (e.note ? '<p class="line exnote">' + esc(e.note) + '</p>' : '') + (s.sg ? '<button class="fwhy line sg' + (s.sg.kind === 'up' ? '' : ' hold') + '" data-act="why" data-i="' + i + '" aria-haspopup="dialog"><b>' + esc(s.sg.txt) + '</b><span>' + T('Por qué') + '</span></button>' : '') + '</div>';
   h += '<div class="fsets"><div class="fsh' + (s.fields.length === 1 ? ' one' : '') + '" aria-hidden="true"><span>' + T('Serie') + '</span><span>' + T('Anterior') + '</span>' + s.fields.map(f => '<span>' + unitOf(t, f) + '</span>').join('') + '<span></span></div>';
   for (let q = 0; q < rows; q++) {
@@ -151,7 +152,7 @@ function focusComplete() {
   const a = d.vals[e.n] = d.vals[e.n] || [], v = a[j] = a[j] || {};
   if (s.fields.includes('w')) v.w = w;
   v.r = r; v.done = true;
-  const best = v.k === 'w' ? null : bestFor(e.n, d.editingId), m = metric(exType(e.n), { w: num(v.w), r: num(v.r) });
+  const best = v.k === 'w' ? null : bestFor(e.n, d.editingId, curGrip(d, e.n)), m = metric(exType(e.n), { w: num(v.w), r: num(v.r) });
   const record = best != null && m > best + 1e-9;
   fx.ex = fx.j = null; fx.fresh = true; fx.k = s.fields[0];
   if (S.settings.sound) { try { navigator.vibrate && navigator.vibrate(record ? [40, 60, 40, 60, 120] : 40); } catch (err) { /* sin vibración */ } }

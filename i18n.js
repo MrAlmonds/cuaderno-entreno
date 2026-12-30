@@ -647,6 +647,18 @@ const EN = {
   "Poco tiempo": "Short on time",
   "Hoy tengo poco tiempo": "Short on time today",
   "Quitar prioridad": "Remove priority",
+  "Agarre": "Grip",
+  "Sin anotar": "Not noted",
+  "Primera vez con este agarre": "First time with this grip",
+  "Se compara con sesiones sin agarre anotado": "Compared with sessions that have no grip noted",
+  "Vale para todas las series de {n} en esta sesión. La última vez, los récords y las recomendaciones comparan cada agarre por separado.": "Applies to all sets of {n} in this session. Last time, records and recommendations compare each grip separately.",
+  "Otro agarre": "Another grip",
+  "Por ejemplo, MAG estrecho": "For example, narrow MAG",
+  "Usar": "Use",
+  "Escribe el nombre del agarre": "Type the grip name",
+  "Todos los agarres": "All grips",
+  "Anotar agarre": "Note the grip",
+  "Barra, MAG, cuerda…": "Bar, MAG, rope…",
   "Prioritario": "Priority",
   "prioritario": "priority"
 };

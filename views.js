@@ -63,7 +63,7 @@ function vHoy() {
   if (ui.summary) {
     const m = ui.summary;
     h += '<section class="card ok"><div class="eyebrow">' + T('Sesión guardada') + '</div><h2>' + esc(m.name) + '</h2><div class="stats">' + stat(m.sets, T('series')) + stat(fmt(m.vol, 0) + ' kg', T('volumen')) + stat(m.dur ? m.dur + ' min' : '—', T('duración')) + '</div>';
-    if (m.prs.length) h += '<ul class="prs">' + m.prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exName(p.n)) + '</b> <span class="muted">' + esc(p.txt) + '</span></li>').join('') + '</ul>';
+    if (m.prs.length) h += '<ul class="prs">' + m.prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exLabel(p)) + '</b> <span class="muted">' + esc(p.txt) + '</span></li>').join('') + '</ul>';
     h += '<div class="row">' + (m.id ? '<button class="btn small" data-act="sharesess" data-id="' + esc(m.id) + '">' + T('Compartir con amigos') + '</button>' : '') + '<button class="btn ghost small" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
   }
   if (needsBackup() && !(S.settings.backupSnooze && S.settings.backupSnooze > t)) {
@@ -126,7 +126,7 @@ function todayGoal(D) {
     const sg = suggest(e, last); if (!sg) continue;
     const need = Math.max(1, e.s || 1), sets = last.sets.slice(0, need), loaded = sets.filter(z => z.w > 0);
     if (!loaded.length) continue;
-    const top = Math.max(...loaded.map(z => z.w)), n = exName(e.n), w = fmt(top);
+    const top = Math.max(...loaded.map(z => z.w)), n = exLabel({ n: e.n, grip: last.grip }), w = fmt(top);
     let txt;
     if (!sets.every(z => z.w === top)) txt = T('La última vez en {n} cambiaste de peso entre series. Hoy intenta una serie más con {w} kg.', { n, w });
     else if (sets.length < need) txt = T('La última vez hiciste {a} de {b} series de {n}. Hoy complétalas todas con {w} kg.', { a: sets.length, b: need, n, w });
@@ -250,17 +250,18 @@ function exRow(e, i, d, isCur) {
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
   const done = vals.slice(0, rows).filter(v => v && v.done), all = done.length >= rows;
   const sets = work(done.map(v => ({ w: num(v.w), r: num(v.r), k: v.k })));
-  const sub = all && sets.length ? setsHtml(t, sets) : esc(targetTxt(e, rows) + (e.ss ? ', ' + T('superserie') : ''));
+  const sub = all && sets.length ? setsHtml(t, sets) : esc(targetTxt(e, rows) + (e.ss ? ', ' + T('superserie') : '') + (curGrip(d, e.n) ? ', ' + gripLabel(curGrip(d, e.n)) : ''));
   return '<button class="exrow' + (all ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '" data-act="exopen" data-i="' + i + '" aria-expanded="false"><span class="num">' + (all ? '✓' : i + 1) + '</span><span class="xtx"><b>' + esc(exName(e.n)) + '</b><small>' + sub + '</small></span><span class="xn">' + done.length + '/' + rows + '</span></button>';
 }
 function exCard(e, i, d, isCur) {
   const t = tType(e), vals = d.vals[e.n] || [], rows = d.rows[e.n] || e.s || 1;
-  const last = lastFor(e.n, d.editingId), sg = planSuggest(e, d), info = exInfo(e.n);
+  const last = lastFor(e.n, d.editingId, curGrip(d, e.n)), sg = planSuggest(e, d), info = exInfo(e.n);
   const sw = Object.values(d.swap || {}).includes(e.n);
   let allDone = true; for (let j = 0; j < rows; j++) if (!(vals[j] && vals[j].done)) allDone = false;
   let h = '<article class="ex' + (allDone ? ' alldone' : '') + (isCur ? ' cur' : '') + '" id="ex-' + i + '"><header' + (d.editingId ? '' : ' data-act="exopen" data-i="' + i + '"') + '><span class="num">' + (allDone ? '✓' : i + 1) + '</span><div class="hd">' + (isCur ? '<span class="nowtag">' + T('Ahora') + '</span>' : '') + '<h3>' + (d.editingId ? esc(exName(e.n)) : '<button class="xt" aria-expanded="true">' + esc(exName(e.n)) + '</button>') + '</h3><div class="target">' + esc(targetTxt(e, rows)) + '</div></div><div class="chips">' +
     (sg && sg.kind === 'up' ? '<span class="chip up">' + T('Sube peso') + '</span>' : '') + (e.ss ? '<span class="chip ss">' + T('Superserie') + '</span>' : '') + (e.nf ? '<span class="chip nf">' + T('Sin fallo') + '</span>' : '') + (sw ? '<span class="chip ss">' + T('Cambiado hoy') + '</span>' : '') + '</div>' +
     '</header>';
+  h += gripLine(e, i, d, last);
   if (e.note) h += '<div class="line exnote">' + esc(e.note) + '</div>';
   h += '<div class="line sg' + (sg && sg.kind === 'up' ? '' : ' hold') + '">' + (last ? T('Última vez ({d})', { d: fdate(last.date) }) + ': ' + setsHtml(t, last.sets) : T('Sin registros todavía')) + (sg ? '<br><b>' + esc(sg.txt) + '</b>' : '') + '</div>';
   h += '<button class="link whybtn" data-act="why" data-i="' + i + '" aria-haspopup="dialog">' + (sg ? T('Por qué y opciones de progresión') : T('Progresión')) + '</button>';
@@ -297,6 +298,7 @@ function optsSheet() {
   const opt = (act, title, sub, extra) => '<button class="opt' + (extra || '') + '" data-act="' + act + '" data-i="' + sh.i + '" data-opt><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   let h = '<div class="opts2">' + opt('addset', T('Añadir serie'), T('Ahora son {n}', { n: rows })) + (rows > 1 ? opt('delset', T('Quitar serie'), T('Quita la última')) : '');
   if (t === 'w' && !d.editingId && fresh && !vals.some(v => v && v.k === 'w')) h += opt('warmup', T('Añadir calentamiento'), T('Series de aproximación hasta el peso de trabajo'));
+  if (!gripShown(e, d) && (t === 'w' || t === 'reps')) h += opt('grip', T('Anotar agarre'), T('Barra, MAG, cuerda…'));
   if (e.rest && !d.editingId) h += opt('rest', T('Iniciar descanso'), mmss(e.rest));
   h += opt('swap', T('Cambiar ejercicio'), T('Alternativas parecidas o buscar en el catálogo'));
   if (!d.editingId && ui.cur.length > 1) h += '<div class="optmove">' + [[-1, T('Subir'), sh.i === 0], [1, T('Bajar'), sh.i === ui.cur.length - 1]].map(m => '<button class="btn ghost small" data-act="exmove" data-i="' + sh.i + '" data-v="' + m[0] + '" data-opt' + (m[2] ? ' disabled' : '') + '>' + (m[0] < 0 ? '↑ ' : '↓ ') + m[1] + '</button>').join('') + '</div>';
@@ -352,7 +354,7 @@ function vHist() {
     const m = mo(x);
     if (m !== curM) { curM = m; const cnt = s.filter(y => mo(y) === m).length; h += '<div class="row between month"><span class="eyebrow">' + esc(m) + '</span><span class="small muted">' + plural(cnt, 'sesión', 'sesiones') + '</span></div>'; }
     h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q || ui.hday ? ' open' : '') + '><summary><span class="d ' + dayTone(x.day, x.rid) + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
-    x.ex.forEach(e => { const t = exType(e.n); h += '<tr><td>' + esc(exName(e.n)) + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; });
+    x.ex.forEach(e => { const t = exType(e.n); h += '<tr><td>' + esc(exLabel(e)) + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; });
     h += '</tbody></table></div>' + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '') + rxHtml(x);
     h += ui.confirm === 's:' + x.id ? '<div class="row"><button class="btn danger small" data-act="dels" data-id="' + esc(x.id) + '">' + T('Confirmar borrado') + '</button><button class="btn ghost small" data-act="cancel">' + T('Cancelar') + '</button></div>'
       : '<div class="row"><button class="btn small" data-act="repeat" data-id="' + esc(x.id) + '">' + T('Repetir') + '</button><button class="btn ghost small" data-act="sharesess" data-id="' + esc(x.id) + '">' + T('Compartir') + '</button><button class="btn ghost small" data-act="sess2routine" data-id="' + esc(x.id) + '">' + T('Guardar como rutina') + '</button><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="link danger-t" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';

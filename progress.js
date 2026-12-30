@@ -33,11 +33,11 @@ function emptyCard(txt) { return '<section class="card"><p class="empty">' + txt
 
 /* ---------- cálculos por ejercicio ---------- */
 /* Mejor valor de cada sesión (1RM estimado en ejercicios con peso), volumen y marcas de récord. */
-function exSeries(n) {
+function exSeries(n, grip) {
   /* un ejercicio 'con peso' que nunca se ha hecho con carga se sigue por repeticiones */
   const t0 = exType(n), t = t0 === 'w' && !S.sessions.some(s => s.ex.some(e => e.n === n && work(e.sets).some(z => z.w > 0))) ? 'reps' : t0, pts = [];
   sortedSessions().forEach(s => {
-    const e = s.ex.find(x => x.n === n); if (!e || !sameGym(s, n)) return;
+    const e = s.ex.find(x => x.n === n); if (!e || !sameGym(s, n) || (typeof grip === 'string' && grip && e.grip !== grip)) return;
     const ws = work(e.sets); let best = null, bs = null, tv = 0;
     ws.forEach(z => {
       /* en ejercicios con peso, las series sin carga no comparten escala con el 1RM */
@@ -59,7 +59,7 @@ function trendOf(pts) {
   if (sxx < 1e-9) return null;
   const b = sxy / sxx; return { perWeek: b * 7, a: my - b * mx, last: xs[n - 1], my };
 }
-function liftList() { return allExerciseNames().filter(n => !NOT_LIFT.includes(groupOf(n))).map(exSeries).filter(se => se.pts.length); }
+function liftList() { return allExerciseNames().filter(n => !NOT_LIFT.includes(groupOf(n))).map(n => exSeries(n)).filter(se => se.pts.length); }
 /* Cambio del último valor frente al de hace 4 semanas (o el primero si no hay tanto histórico). */
 function change28(se) {
   const p = se.pts; if (p.length < 2) return null;
@@ -194,7 +194,8 @@ function progFuerza() {
   const extra = names.filter(n => !routineEx(n));
   if (extra.length) { h += '<optgroup label="' + T('Fuera de la rutina') + '">'; extra.forEach(n => { h += '<option value="' + esc(n) + '"' + (n === ui.progEx ? ' selected' : '') + '>' + esc(exName(n)) + '</option>'; }); h += '</optgroup>'; }
   h += '</select></label>';
-  const se = exSeries(ui.progEx), t = se.t, unit = pUnit(t), all = se.pts;
+  const grip = progGrip(ui.progEx), se = exSeries(ui.progEx, grip), t = se.t, unit = pUnit(t), all = se.pts;
+  h += gripTabs(ui.progEx);
   const per = ui.pper || 'all', from = per === '1m' ? addDays(today(), -30) : per === '3m' ? addDays(today(), -91) : per === '6m' ? addDays(today(), -182) : '';
   const pts = from ? all.filter(p => p.d >= from) : all.slice();
   h += '<div class="seg small" role="radiogroup" aria-label="' + T('Periodo') + '">' + [['1m', '1 mes'], ['3m', '3 meses'], ['6m', '6 meses'], ['all', 'Todo']].map(([k, l]) => '<button role="radio" aria-checked="' + (per === k) + '" data-act="pper" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
@@ -216,7 +217,7 @@ function progFuerza() {
   if (series.length > 1) h += '<p class="muted small">' + T('La franja es el margen de la tendencia: cuanto más ancha, menos seguro es el cambio.') + '</p>';
   if (t === 'w') h += '<p class="muted small">' + T('1RM estimado (Epley) de la mejor serie de cada sesión: sirve para comparar días con distinto peso y repeticiones.') + '</p>';
   h += '</section>';
-  h += exRecordsHtml(ui.progEx);
+  h += exRecordsHtml(ui.progEx, grip);
   /* volumen por sesión */
   const vs = pts.slice(-12);
   if (vs.length >= 2 && vs.some(p => p.v > 0)) h += fold('exvol', t === 'w' ? T('Tonelaje por sesión (t)') : T('Repeticiones por sesión'), '<div class="chart">' + barChart(vs.map(p => ({ label: +p.d.slice(8) + '/' + +p.d.slice(5, 7), y: t === 'w' ? Math.round(p.v / 100) / 10 : p.v })), { label: T('Volumen por sesión'), dec: t === 'w' ? 1 : 0 }) + '</div>');
@@ -224,7 +225,7 @@ function progFuerza() {
   const tops = all.slice().sort((a, b) => b.y - a.y).slice(0, 3);
   h += fold('tops', T('Tus tres mejores series'), '<div class="tablewrap"><table class="t"><tbody>' + tops.map((p, i) => '<tr><td><span class="medal">' + (i + 1) + '</span> ' + fdate(p.d) + '</td><td class="m">' + esc(setTxt(t, p.z)) + (t === 'w' && p.z.w ? '<br><span class="muted small">' + T('1RM est.') + ' ' + fmt(p.y) + ' kg</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>');
   h += fold('exlast', T('Últimas sesiones'), '<div class="tablewrap"><table class="t"><thead><tr><th>' + T('Fecha') + '</th><th style="text-align:right">' + T('Series') + '</th></tr></thead><tbody>' +
-    sortedSessions().filter(s => s.ex.some(e => e.n === ui.progEx)).slice(-8).reverse().map(s => { const e = s.ex.find(x => x.n === ui.progEx), isMax = all.find(p => p.d === s.date && p.y === max); return '<tr' + (isMax ? ' class="bestrow"' : '') + '><td>' + fdate(s.date) + (isMax ? ' <span class="chip pr">' + T('Mejor') + '</span>' : '') + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; }).join('') + '</tbody></table></div>');
+    sortedSessions().filter(s => s.ex.some(e => e.n === ui.progEx && (!grip || e.grip === grip))).slice(-8).reverse().map(s => { const e = s.ex.find(x => x.n === ui.progEx), isMax = all.find(p => p.d === s.date && p.y === max); return '<tr' + (isMax ? ' class="bestrow"' : '') + '><td>' + fdate(s.date) + (isMax ? ' <span class="chip pr">' + T('Mejor') + '</span>' : '') + '</td><td class="m">' + setsHtml(t, e.sets) + (!grip && e.grip ? ' <small class="muted">' + esc(gripLabel(e.grip)) + '</small>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>');
   return h + rankCard();
 }
 function rankCard() {

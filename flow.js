@@ -91,6 +91,7 @@ function altBase() {
 function sheetTitle(sh) {
   if (sh.mode === 'coach') return exName(sh.e.n);
   if (sh.mode === 'opts') { const e = ui.cur[sh.i]; return e ? exName(e.n) : ''; }
+  if (sh.mode === 'grip') return T('Agarre');
   if (sh.mode === 'time') return T('Hoy tengo poco tiempo');
   if (sh.create) return T('Ejercicio propio');
   if (sh.to) return T('Cambiar ejercicio');
@@ -122,13 +123,14 @@ function renderSheet() {
   let body;
   if (sh.mode === 'opts') body = optsSheet();
   else if (sh.mode === 'coach') body = coachSheet();
+  else if (sh.mode === 'grip') body = gripSheet();
   else if (sh.mode === 'time') body = timeSheet();
   else if (sh.create) body = sheetCreate();
   else if (sh.to) body = sheetSwapConfirm();
   else if (sh.view) body = sheetView();
   else body = sheetBody();
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
-  if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
+  if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'grip' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
@@ -223,6 +225,7 @@ function createExercise() {
 }
 /* Cambio de ejercicio en la sesión: solo hoy (d.swap) o también en la rutina. */
 function moveDraftData(d, from, to) {
+  if (d.grip) delete d.grip[from];
   ['vals', 'rows'].forEach(f => { if (d[f] && d[f][from] != null) { if (d[f][to] == null) d[f][to] = d[f][from]; delete d[f][from]; } });
   if (d.vals[to]) { const t = exInfo(to), tt = t ? t.t : 'w'; if (tt !== 'w') d.vals[to].forEach(v => { if (v) delete v.w; }); }
 }

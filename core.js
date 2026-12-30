@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '4.6.0';
+const APP_VERSION = '4.7.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -143,7 +143,7 @@ function migrate(s) {
   if (out.draft && (!out.draft.vals || !out.draft.day)) out.draft = null;
   if (out.draft) {
     const d = out.draft, rk = o => { const r = {}; Object.keys(o || {}).forEach(k => { r[canon(k)] = o[k]; }); return r; };
-    d.vals = rk(d.vals); d.rows = rk(d.rows); d.skip = rk(d.skip); d.extra = (d.extra || []).map(canonEx); d.swap = d.swap || {};
+    d.vals = rk(d.vals); d.rows = rk(d.rows); d.skip = rk(d.skip); d.grip = rk(d.grip); d.extra = (d.extra || []).map(canonEx); d.swap = d.swap || {};
     if (!d.rid) d.rid = out.activeRoutine; d.pausedMs = d.pausedMs || 0;
   }
   return out;
@@ -369,19 +369,22 @@ function shareText(s) {
   const lines = [(S.profile.name ? T('{n} ha completado {d}', { n: S.profile.name, d: dn }) : T('He completado {d}', { d: dn })) + ' (' + flong(s.date) + ')'];
   const parts = [plural(nSets(s), 'serie', 'series')]; if (s.dur) parts.push(s.dur + ' min'); const v = vol(s); if (v) parts.push(fmt(v, 0) + ' kg ' + T('levantados'));
   lines.push(parts.join(', '));
-  s.ex.forEach(e => { const t = exType(e.n), ws = work(e.sets); if (ws.length) lines.push('- ' + exName(e.n) + ': ' + ws.map(z => setTxt(t, z)).join(', ')); });
+  s.ex.forEach(e => { const t = exType(e.n), ws = work(e.sets); if (ws.length) lines.push('- ' + exLabel(e) + ': ' + ws.map(z => setTxt(t, z)).join(', ')); });
   return lines.join('\n');
 }
 function vol(s) { let v = 0; s.ex.forEach(e => { if (exType(e.n) !== 'w') return; work(e.sets).forEach(z => { if (z.w && z.r) v += z.w * z.r; }); }); return v; }
 function nSets(s) { return s.ex.reduce((a, e) => a + work(e.sets).length, 0); }
-function lastFor(name, exclude) {
-  const s = sortedSessions();
-  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude || !sameGym(s[i], name)) continue; const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) }; }
+/* grip: agarre con el que comparar; sin indicarlo, el último usado; '' compara con todo. */
+function lastFor(name, exclude, grip) {
+  if (grip === undefined) grip = lastGrip(name, exclude);
+  const s = sortedSessions(), ok = gripFilter(name, grip, exclude);
+  for (let i = s.length - 1; i >= 0; i--) { if (s[i].id === exclude || !sameGym(s[i], name)) continue; const e = s[i].ex.find(x => x.n === name); if (e && ok(e) && work(e.sets).length) return { date: s[i].date, sets: work(e.sets), grip, unmarked: !!grip && !e.grip }; }
   return null;
 }
-function bestFor(name, exclude) {
-  const t = exType(name); let b = null;
-  S.sessions.forEach(s => { if (s.id === exclude) return; s.ex.forEach(e => { if (e.n !== name) return; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (b == null || m > b)) b = m; }); }); });
+function bestFor(name, exclude, grip) {
+  if (grip === undefined) grip = lastGrip(name, exclude);
+  const t = exType(name), ok = gripFilter(name, grip, exclude, true); let b = null;
+  S.sessions.forEach(s => { if (s.id === exclude) return; s.ex.forEach(e => { if (e.n !== name || !ok(e)) return; work(e.sets).forEach(z => { const m = metric(t, z); if (m != null && (b == null || m > b)) b = m; }); }); });
   return b;
 }
 function sessionsOf(R) { return sortedSessions().filter(x => x.rid ? x.rid === R.id : R.legacy && R.order.includes(x.day)); }
@@ -414,7 +417,7 @@ function loadStep(top) {
 }
 function suggest(e, last) {
   if (!last || tType(e) !== 'w' || !e.hi) return null;
-  last = { date: last.date, sets: work(last.sets) };
+  last = { date: last.date, sets: work(last.sets), grip: last.grip };
   if (!last.sets.some(z => z.w > 0)) return null;
   return coachSuggest(e, last, doubleProg(e, last));
 }

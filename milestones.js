@@ -7,12 +7,12 @@ function bodyWeightAt(d) {
   S.metrics.forEach(m => { if (m.weight == null) return; const g = Math.abs(daysBetween(m.date, d)); if (g < gap) { gap = g; best = m.weight; } });
   return best;
 }
-function exRecords(n) {
+function exRecords(n, grip) {
   const t = exType(n), R = {}, put = (k, v, d, z) => { if (v > 0 && (!R[k] || v > R[k].v + 1e-9)) R[k] = { v, d, z }; };
   sortedSessions().forEach(s => {
     let tv = 0;
     s.ex.forEach(e => {
-      if (e.n !== n) return;
+      if (e.n !== n || (grip && e.grip !== grip)) return;
       work(e.sets).forEach(z => {
         if (!(z.r > 0)) return;
         if (t !== 'w') { put('max', z.r, s.date, z); tv += z.r; return; }
@@ -27,8 +27,8 @@ function exRecords(n) {
   });
   return R;
 }
-function exRecordsHtml(n) {
-  const t = exType(n), R = exRecords(n), row = (l, r, txt) => r ? '<tr><td>' + l + '<br><span class="muted small">' + fdate(r.d) + '</span></td><td class="m">' + txt + '</td></tr>' : '';
+function exRecordsHtml(n, grip) {
+  const t = exType(n), R = exRecords(n, grip), row = (l, r, txt) => r ? '<tr><td>' + l + '<br><span class="muted small">' + fdate(r.d) + '</span></td><td class="m">' + txt + '</td></tr>' : '';
   const body = t === 'w'
     ? row(T('Más peso'), R.load, R.load && esc(setTxt(t, R.load.z))) + [5, 8, 10].map(k => row(T('Mejor serie de {n} o más', { n: k }), R['r' + k], R['r' + k] && esc(setTxt(t, R['r' + k].z)))).join('') +
       row(T('Más tonelaje en un día'), R.vol, R.vol && fmt(R.vol.v, 0) + ' kg') + row(T('1RM est. frente a tu peso'), R.rel, R.rel && fmt(R.rel.v, 2) + ' ×')

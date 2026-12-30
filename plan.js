@@ -51,23 +51,24 @@ function draftEx(e, d) {
 
 /* ---------- progresión y descargas ---------- */
 /* Última vez que se hizo el ejercicio fuera de una descarga: las descargas no cuentan para progresar. */
-function lastNormal(name, exclude) {
-  const s = sortedSessions();
+function lastNormal(name, exclude, grip) {
+  if (grip === undefined) grip = lastGrip(name, exclude);
+  const s = sortedSessions(), ok = gripFilter(name, grip, exclude);
   for (let i = s.length - 1; i >= 0; i--) {
     if (s[i].id === exclude || (s[i].wk && s[i].wk.k === 'deload')) continue;
-    const e = s[i].ex.find(x => x.n === name); if (e && work(e.sets).length) return { date: s[i].date, sets: work(e.sets) };
+    const e = s[i].ex.find(x => x.n === name); if (e && ok(e) && work(e.sets).length) return { date: s[i].date, sets: work(e.sets), grip, unmarked: !!grip && !e.grip };
   }
   return null;
 }
 /* Recomendación de peso de la sesión: la de siempre, saltando las descargas, o el peso de descarga. */
 function planSuggest(e, d) {
-  const last = lastNormal(e.n, d.editingId), sg = suggest(e, last), w = d.wk;
-  if (!w || w.load === 100 || tType(e) !== 'w' || !last) return sg && sg.kind !== 'up' && lastWasDeload(e.n, d.editingId) ? Object.assign({ force: true }, sg) : sg;
+  const grip = curGrip(d, e.n), last = lastNormal(e.n, d.editingId, grip), sg = suggest(e, last), w = d.wk;
+  if (!w || w.load === 100 || tType(e) !== 'w' || !last) return sg && sg.kind !== 'up' && lastWasDeload(e.n, d.editingId, grip) ? Object.assign({ force: true }, sg) : sg;
   const top = Math.max(0, ...last.sets.map(z => z.w || 0)); if (!top) return sg;
   const kg = Math.round(top * w.load / 100 * 2) / 2;
   return { kind: 'hold', force: true, w: kg, txt: w.k === 'deload' ? T('Descarga: usa {w} kg y no llegues al fallo', { w: fmt(kg) }) : T('Esta semana usa {w} kg', { w: fmt(kg) }) };
 }
-function lastWasDeload(name, exclude) { const a = lastFor(name, exclude), b = lastNormal(name, exclude); return !!(a && b && a.date !== b.date); }
+function lastWasDeload(name, exclude, grip) { const a = lastFor(name, exclude, grip), b = lastNormal(name, exclude, grip); return !!(a && b && a.date !== b.date); }
 
 /* ---------- lo previsto ---------- */
 /* Foto de la sesión prevista, para compararla después aunque la rutina cambie. */
