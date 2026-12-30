@@ -76,7 +76,7 @@ const METRICS = [
 
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
+    sessions: [], trash: [], metrics: [], activities: [], routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -135,6 +135,7 @@ function migrate(s) {
   out.metrics = Array.isArray(out.metrics) ? out.metrics : [];
   out.trash = liveTrash(out.trash).map(x => { (x.s.ex || []).forEach(e => { e.n = canon(e.n); }); return x; });
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
+  out.activities = (Array.isArray(out.activities) ? out.activities : []).map(mvClean).filter(Boolean);
   out.dayTypes = out.dayTypes || {};
   out.videos = cleanVideos(out.videos);
   out.gyms = (Array.isArray(out.gyms) ? out.gyms : []).map(cleanGym).filter(Boolean);
@@ -404,7 +405,8 @@ function nextDay() {
 function dayType(date) {
   if (S.dayTypes[date]) return S.dayTypes[date];
   if (S.sessions.some(s => s.date === date)) return 'train';
-  return S.settings.weekPattern[wdIdx(date)] || 'rest';
+  const planned = S.settings.weekPattern[wdIdx(date)] || 'rest';
+  return planned === 'rest' && mvMinutes(date) >= MV_ACTIVE_MIN ? 'bike' : planned;
 }
 function weeklyGoal() { return Math.max(1, S.settings.weekPattern.filter(x => x === 'train').length); }
 function dayName(k, s) {
@@ -494,7 +496,7 @@ function currentEx(d, list) {
   }
   return null;
 }
-function needsBackup() { if (!S.sessions.length) return false; const l = S.settings.lastExport; return !l || daysBetween(l.slice(0, 10), today()) >= 14; }
+function needsBackup() { if (!S.sessions.length && !mvList().length) return false; const l = S.settings.lastExport; return !l || daysBetween(l.slice(0, 10), today()) >= 14; }
 function avg7(ws, date, key) { key = key || 'weight'; const from = addDays(date, -6); const a = ws.filter(m => m.date >= from && m.date <= date && m[key] != null); return a.length ? a.reduce((x, m) => x + m[key], 0) / a.length : null; }
 function weekCount(mon) { return S.sessions.filter(s => s.date >= mon && s.date <= addDays(mon, 6)).length; }
 function streak() {

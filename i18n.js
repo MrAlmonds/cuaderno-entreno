@@ -19,6 +19,32 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* actividad fuera del gimnasio */
+  "Caminatas y bici": "Walks and cycling",
+  "Caminar": "Walk",
+  "Bici": "Bike",
+  "Correr": "Run",
+  "Otra": "Other",
+  "Semana: {v}": "This week: {v}",
+  "Semana del {d}": "Week of {d}",
+  "Apunta un paseo o el trayecto en bici, con tiempo, distancia o sin nada más.": "Log a walk or a bike ride, with time, distance or nothing else.",
+  "Repetir hoy con un toque": "Repeat today with one tap",
+  "Apuntar actividad": "Log activity",
+  "Editar actividad": "Edit activity",
+  "Tipo de actividad": "Activity type",
+  "Minutos": "Minutes",
+  "Distancia (km)": "Distance (km)",
+  "Nombre (opcional)": "Name (optional)",
+  "Por ejemplo, al trabajo": "For example, to work",
+  "Tiempo y distancia son opcionales.": "Time and distance are optional.",
+  "Revisa los minutos": "Check the minutes",
+  "Revisa la distancia": "Check the distance",
+  "Actividad guardada": "Activity saved",
+  "Apuntado: {v}": "Logged: {v}",
+  "Actividad borrada": "Activity deleted",
+  "Ver más": "Show more",
+  "actividades nuevas": "new activities",
+  "Actividades añadidas: {n}.": "Activities added: {n}.",
   /* predicciones */
   "Predicción de repeticiones": "Rep prediction",
   "Verla antes de cada serie": "See it before each set",
