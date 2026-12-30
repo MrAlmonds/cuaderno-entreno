@@ -61,12 +61,7 @@ function renderLive() {
 function vHoy() {
   const t = today(), type = dayType(t), tg = S.settings.targets[type], R = AR();
   let h = '';
-  if (ui.summary) {
-    const m = ui.summary;
-    h += '<section class="card ok"><div class="eyebrow">' + T('Sesión guardada') + '</div><h2>' + esc(m.name) + '</h2><div class="stats">' + stat(m.sets, T('series')) + stat(fmt(m.vol, 0) + ' kg', T('volumen')) + stat(m.dur ? m.dur + ' min' : '—', T('duración')) + '</div>';
-    if (m.prs.length) h += '<ul class="prs">' + m.prs.map(p => '<li><span class="chip pr">' + T('Récord') + '</span> <b>' + esc(exLabel(p)) + '</b> <span class="muted">' + esc(p.txt) + '</span></li>').join('') + '</ul>';
-    h += '<div class="row">' + (m.id ? '<button class="btn small" data-act="sharesess" data-id="' + esc(m.id) + '">' + T('Compartir con amigos') + '</button>' : '') + '<button class="btn ghost small" data-act="dismiss">' + T('Cerrar') + '</button></div></section>';
-  }
+  if (ui.summary) h += finishHtml(ui.summary);
   if (needsBackup() && !(S.settings.backupSnooze && S.settings.backupSnooze > t)) {
     h += '<div class="strip" role="status"><span><b>' + T('Copia de seguridad') + '</b> ' + (S.settings.lastExport ? T('La última es de hace {n} días.', { n: daysBetween(S.settings.lastExport.slice(0, 10), t) }) : T('Tus datos solo están en este teléfono.')) + '</span><button class="btn small" data-act="export">' + T('Exportar') + '</button><button class="x" data-act="hidebackup" aria-label="' + T('Ocultar tres días') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
@@ -356,7 +351,7 @@ function vHist() {
     if (m !== curM) { curM = m; const cnt = s.filter(y => mo(y) === m).length; h += '<div class="row between month"><span class="eyebrow">' + esc(m) + '</span><span class="small muted">' + plural(cnt, 'sesión', 'sesiones') + '</span></div>'; }
     h += '<details class="sess"' + (ui.confirm === 's:' + x.id || q || ui.hday ? ' open' : '') + '><summary><span class="d ' + dayTone(x.day, x.rid) + (x.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(x.day)) + '</span><span class="t"><b>' + esc(dayName(x.day, x)) + '</b><span>' + esc(flong(x.date)) + ', ' + plural(nSets(x), 'serie', 'series') + (x.dur ? ', ' + x.dur + ' min' : '') + '</span></span><span class="v">' + (vol(x) ? fmt(vol(x), 0) + ' kg' : '') + '</span></summary><div class="body"><div class="tablewrap"><table class="t"><tbody>';
     x.ex.forEach(e => { const t = exType(e.n); h += '<tr><td>' + esc(exLabel(e)) + '</td><td class="m">' + setsHtml(t, e.sets) + '</td></tr>'; });
-    h += '</tbody></table></div>' + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '') + rxHtml(x);
+    h += '</tbody></table></div>' + compareHtml(x) + (x.note ? '<p class="small muted">' + esc(x.note) + '</p>' : '') + rxHtml(x);
     h += ui.confirm === 's:' + x.id ? '<div class="row"><button class="btn danger small" data-act="dels" data-id="' + esc(x.id) + '">' + T('Confirmar borrado') + '</button><button class="btn ghost small" data-act="cancel">' + T('Cancelar') + '</button></div>'
       : '<div class="row"><button class="btn small" data-act="repeat" data-id="' + esc(x.id) + '">' + T('Repetir') + '</button><button class="btn ghost small" data-act="sharesess" data-id="' + esc(x.id) + '">' + T('Compartir') + '</button><button class="btn ghost small" data-act="sess2routine" data-id="' + esc(x.id) + '">' + T('Guardar como rutina') + '</button><button class="btn ghost small" data-act="edit" data-id="' + esc(x.id) + '">' + T('Editar') + '</button><button class="link danger-t" data-act="asks" data-id="' + esc(x.id) + '">' + T('Borrar') + '</button></div>';
     h += '</div></details>';

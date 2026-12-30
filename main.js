@@ -456,6 +456,7 @@ async function act(b) {
     case 'startfree': startDraft('LIBRE'); break;
     case 'gomap': ui.tab = 'progreso'; ui.sub = null; ui.prog = 'volumen'; render(); window.scrollTo(0, 0); break;
     case 'go': ui.tab = b.dataset.tab; ui.sub = null; render(); window.scrollTo(0, 0); break;
+    case 'poster': sharePoster(); break;
     case 'dismiss': ui.summary = null; render(); break;
     case 'hidebackup': S.settings.backupSnooze = addDays(today(), 3); flush(); render(); break;
     case 'tipsdone': S.settings.tipsSeen = true; flush(); render(); break;
@@ -666,6 +667,7 @@ async function act(b) {
     case 'shg': ui.sheet.g = b.dataset.v; renderSheet(); break;
     case 'sheq': ui.sheet.eq = b.dataset.v; renderSheet(); break;
     case 'sheetpick': pickExercise(b.dataset.n); break;
+    case 'fav': toggleFav(b.dataset.n); break;
     case 'sheetview': ui.sheet.view = b.dataset.n; renderSheet(); $('.sheet-card').scrollTop = 0; break;
     case 'sheetunview': ui.sheet.view = null; renderSheet(); break;
     case 'sheetunpick': ui.sheet.to = null; renderSheet(); break;
