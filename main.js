@@ -144,6 +144,8 @@ function importData(o, dry) {
     if (mkeys.has(c.id) || mvals.has(key(c))) return; S.metrics.push(c); mkeys.add(c.id); mvals.add(key(c)); nm++;
   });
   (Array.isArray(o.customEx) ? o.customEx : []).forEach(x => { if (x && x.n && !S.customEx.some(y => y.n === x.n) && !EXI[canon(x.n)]) S.customEx.push({ n: String(x.n).slice(0, 80), g: GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other', t: ['w', 'reps', 'time', 'dist'].includes(x.t) ? x.t : 'w' }); });
+  const aids = new Set(mvList().map(a => a.id)); let na = 0;
+  (Array.isArray(o.activities) ? o.activities : []).map(mvClean).forEach(a => { if (a && !aids.has(a.id)) { S.activities.push(a); aids.add(a.id); na++; } });
   if (o.videos) mergeVideos(o.videos);
   (Array.isArray(o.gyms) ? o.gyms : []).map(cleanGym).forEach(g => { if (g && !(S.gyms || []).some(x => x.id === g.id)) S.gyms = (S.gyms || []).concat(g); });
   if (restore && (S.gyms || []).some(g => g.id === o.gym)) S.gym = o.gym;
@@ -159,11 +161,11 @@ function importData(o, dry) {
     if (['show', 'blind', 'off'].includes(st.pred)) S.settings.pred = st.pred;
     if (o.dayTypes && typeof o.dayTypes === 'object') Object.keys(o.dayTypes).forEach(k => { if (!S.dayTypes[k] && ['train', 'bike', 'rest'].includes(o.dayTypes[k])) S.dayTypes[k] = o.dayTypes[k]; });
   }
-  if (dry) return { ns, nm, dup, fixed };
+  if (dry) return { ns, nm, na, dup, fixed };
   if (!S.profile.onboarded) { if (!S.profile.name && ui.ob && ui.ob.name) S.profile.name = ui.ob.name.trim().slice(0, 30); S.profile.onboarded = true; ui.ob = null; }
   const me = P.list.find(p => p.id === P.active); if (me) me.name = S.profile.name;
   saveIdx(); flush();
-  return { ns, nm, dup, fixed };
+  return { ns, nm, na, dup, fixed };
 }
 function doImport(text) {
   try { const o = JSON.parse(text); ui.sheet = { mode: 'import', o, p: previewImport(o) }; renderSheet(); syncNav(); }
@@ -172,7 +174,7 @@ function doImport(text) {
 function applyImport() {
   const sh = ui.sheet; if (!sh || sh.mode !== 'import') return;
   closeSheet();
-  try { const r = importData(sh.o); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '') + (r.fixed ? ' ' + T('Tipos de serie recuperados en {n} sesiones.', { n: r.fixed }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
+  try { const r = importData(sh.o); toast(T('Importadas {s} sesiones y {m} medidas', { s: r.ns, m: r.nm }) + (r.na ? ' ' + T('Actividades añadidas: {n}.', { n: r.na }) : '') + (r.dup ? ' ' + T('({d} ya estaban)', { d: r.dup }) : '') + (r.fixed ? ' ' + T('Tipos de serie recuperados en {n} sesiones.', { n: r.fixed }) : '')); ui.tab = 'hoy'; ui.sub = null; render(); }
   catch (e) { toast(e.message); }
 }
 function undoDraft(snap) { if (!S.draft) return; S.draft = JSON.parse(snap); ui.confirm = null; save(); render(); toast(T('Deshecho')); }
@@ -212,7 +214,7 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', () => keepAwake());
 async function exportData() {
   flush();
-  const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics,
+  const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics, activities: mvList(),
     routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos, gyms: S.gyms, gym: S.gym, coach: S.coach,
     settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition, pred: st.pred }, dayTypes: S.dayTypes };
   const who = norm(S.profile.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name = 'cuaderno-entreno-' + (who ? who + '-' : '') + today() + '.json', text = JSON.stringify(payload, null, 1);
@@ -419,7 +421,7 @@ view.addEventListener('change', e => {
 });
 view.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.rday') && d.open) ui.rday = d.dataset.rday; }, true);
 view.addEventListener('submit', e => { if (e.target.id === 'mform') { e.preventDefault(); addMeasure(); } });
-$('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.sheet.q = e.target.value; renderSheetList(); } });
+$('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.sheet.q = e.target.value; renderSheetList(); } else if (e.target.dataset.mv) ui.sheet[e.target.dataset.mv] = e.target.value; });
 
 /* Lo que pasa al marcar una serie (desde la lista o desde Focus): qué se abre después, descanso y avisos. */
 function markDone(i, j) {
@@ -452,6 +454,7 @@ async function act(b) {
   const a = b.dataset.act, d = S.draft;
   if (/^(why|decline|undecline|gym)/.test(a)) return coachAct(a, b);
   if (/^grip/.test(a)) return gripAct(a, b);
+  if (/^mv/.test(a)) return mvAct(a, b);
   switch (a) {
     case 'lang': setLanguage(b.dataset.v); break;
     case 'start': startDraft(b.dataset.day); break;

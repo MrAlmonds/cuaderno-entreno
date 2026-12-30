@@ -1053,3 +1053,24 @@ details.sess+details.sess{margin-top:-8px}
 .bmrow em{font:500 12.5px var(--mono);font-style:normal;text-align:right;white-space:nowrap}
 .bmfig{display:flex;align-items:center;gap:14px;margin-top:18px}
 .bmfig .seg{flex:1}
+
+/* ---------- caminatas y bici ---------- */
+.mvtot{font-family:var(--mono);font-size:12px}
+.mvlist{list-style:none;margin:4px 0 0;padding:0}
+.mvrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.mvrow span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.mvrow b{font-size:16px;font-weight:700}
+.mvrow small{font-size:12px;color:var(--muted)}
+.mvrow em{flex:none;font:600 13px var(--mono);font-style:normal}
+.mvquick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mvchip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:52px;max-width:100%;padding:7px 14px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:none;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+.mvchip b{font-size:14px;font-weight:700}
+.mvchip small{font:500 11.5px var(--mono);color:var(--muted)}
+.mvweek{margin-top:6px}
+.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet-card .fld input{width:100%}
+/* marca de actividad en la semana y el calendario */
+.week i.mv,.calg .cd.mv{position:relative}
+.week i.mv::after,.calg .cd.mv::after{content:"";position:absolute;left:calc(50% - 7px);bottom:3px;width:14px;height:3px;background:currentColor;transform:skewX(-14deg)}
+.week i.mv{color:var(--ink)}
+.calg button.cd.mv:not(.tr,.cardio,.sel){background:var(--surface-2);color:var(--ink)}
