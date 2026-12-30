@@ -32,12 +32,13 @@ test('los totales salen de los gramos y un dato que falta no cuenta como cero si
 
 test('las comidas viajan en la copia sin duplicarse y las copias antiguas siguen entrando', () => {
   const run = app();
-  const copy = `{ sessions: [], food: { log: [${entry}], own: [], meals: [], done: { '2026-12-01': true } } }`;
+  const copy = `{ sessions: [], food: { log: [${entry}], own: [], meals: [], done: { '2026-12-01': true }, dishes: [{ id: 'd1', name: 'Guiso', serves: 2, items: [${entry}] }] } }`;
   assert.strictEqual(run(`importData(${copy}).nf`), 1);
   assert.strictEqual(run(`importData(${copy}).nf`), 0);
   assert.strictEqual(run('S.food.log.length'), 1);
+  assert.strictEqual(run('S.food.dishes.length'), 1);
   assert.strictEqual(run('importData({ sessions: [], metrics: [] }).nf'), 0);
-  assert.deepStrictEqual(json(run, "migrate({ v: 4, sessions: [] }).food"), { log: [], own: [], meals: [], done: {} });
+  assert.deepStrictEqual(json(run, "migrate({ v: 4, sessions: [] }).food"), { log: [], own: [], meals: [], dishes: [], done: {} });
 });
 
 test('de Open Food Facts solo entra lo que trae, y los kJ se convierten', () => {

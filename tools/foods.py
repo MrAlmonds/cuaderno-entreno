@@ -298,6 +298,143 @@ FOODS = """
 5215|Vino blanco seco|Dry white wine
 """
 
+# Platos preparados que la tabla trae medidos. El último número es una ración orientativa en gramos.
+PLATOS = """
+25242|Paella casera|Homemade paella|350
+25031|Paella (envasada)|Paella (prepacked)|350
+25154|Brandada o pastel de pescado con patata|Fish and potato pie|300
+25038|Gratinado de pescado y gambas|Fish and shrimp gratin|300
+25210|Salmón relleno|Stuffed salmon|200
+25128|Pescado blanco a la provenzal (con tomate)|White fish Provencal style|300
+25142|Pescado blanco con salsa de mostaza|White fish with mustard sauce|250
+24998|Pescado blanco en salsa|White fish in sauce|250
+26249|Pescado blanco cocinado|White fish, cooked|180
+25033|Estofado de buey a la borgoñona|Beef bourguignon|300
+8601|Callos a la moda de Caen|Caen style tripe|300
+8612|Callos a la provenzal, con tomate|Tripe with tomato|300
+25174|Pollo al curry con leche de coco|Chicken coconut curry|300
+25121|Gallo al vino tinto (coq au vin)|Coq au vin|300
+25221|Kefta de ternera y cordero|Beef and lamb kofta|150
+25211|Albóndigas de ternera con tomate|Beef meatballs in tomato sauce|300
+25222|Albóndigas suecas|Swedish meatballs|200
+36036|Escalope de pollo empanado|Breaded chicken escalope|150
+36318|Escalope de pavo empanado|Breaded turkey escalope|150
+25173|Escalope de ternera empanado (milanesa)|Breaded veal escalope|150
+25089|Cordon bleu de ternera|Veal cordon bleu|180
+25001|Blanqueta de ternera|Veal stew in white sauce|300
+25207|Cerdo al caramelo|Caramel pork|200
+25063|Conejo a la mostaza|Rabbit with mustard|300
+25035|Cordero al curry|Lamb curry|300
+25565|Yakitori (brochetas japonesas)|Yakitori|150
+25506|Brocheta de carnes|Mixed meat skewer|150
+25586|Brocheta de ave|Poultry skewer|150
+25127|Cuscús con carnes variadas|Couscous royal|450
+25138|Cuscús con pollo|Chicken couscous|450
+25029|Cuscús con cordero|Mutton couscous|450
+25009|Pastel de carne y puré de patata|Shepherd's pie|300
+25587|Pastel de pato y puré de patata|Duck parmentier|300
+25065|Estofado de ternera con zanahorias|Beef stew with carrots|300
+25013|Carne hervida con verduras (puchero)|Boiled meat with vegetables|400
+25204|Tajín de pollo|Chicken tagine|350
+25159|Tajín de cordero|Mutton tagine|350
+25190|Pollo a la vasca|Basque style chicken|300
+25111|Chili con carne|Chili con carne|300
+25205|Chop suey|Chop suey|300
+25175|Molokhia con ternera|Molokhia with beef|300
+25123|Musaka|Moussaka|300
+25164|Ossobuco|Osso buco|350
+25071|Guiso de salchichas con col y patata|Sausage and cabbage stew|350
+25010|Lentejas con panceta salada|Lentils with salt pork|350
+25003|Chucrut con embutidos|Sauerkraut with meats|400
+25124|Cordero guisado con patatas y verduras|Lamb stew with vegetables|350
+25106|Col rellena|Stuffed cabbage|300
+25103|Tomates rellenos de carne|Stuffed tomatoes|300
+25002|Alubias blancas guisadas de lata|Canned white bean stew|350
+25098|Alubias blancas con cerdo de lata|Canned bean and pork stew|350
+25099|Cassoulet de pato o ganso (de lata)|Duck cassoulet, canned|350
+9085|Fideos asiáticos salteados con verduras y carne|Asian noodles with meat and vegetables|300
+25085|Pasta a la boloñesa|Pasta bolognese|350
+25135|Pasta a la carbonara|Pasta carbonara|350
+25088|Arroz cantonés (tres delicias)|Cantonese fried rice|250
+25110|Dumplings de gambas al vapor|Steamed shrimp dumplings|120
+25149|Raviolis de queso, cocidos|Cheese ravioli|250
+25158|Raviolis de carne, cocidos|Meat ravioli|250
+25193|Raviolis de verduras, cocidos|Vegetable ravioli|250
+25139|Lasaña o canelones de pescado|Fish lasagne or cannelloni|300
+25635|Lasaña de queso de cabra y espinacas|Goat cheese and spinach lasagne|300
+25131|Lasaña o canelones de verduras|Vegetable lasagne or cannelloni|300
+25122|Pasta gratinada con jamón|Ham pasta bake|300
+25189|Risotto de quesos|Cheese risotto|300
+25188|Risotto de marisco|Seafood risotto|300
+25187|Risotto de verduras|Vegetable risotto|300
+25217|Hojas de parra rellenas de arroz (dolmas)|Stuffed vine leaves (dolmas)|120
+25976|Sopa asiática de pollo con fideos|Asian chicken noodle soup|300
+25901|Sopa de pollo y verduras (envasada)|Chicken vegetable soup, packaged|300
+25916|Sopa minestrone (envasada)|Minestrone, packaged|300
+25945|Crema de calabaza (envasada)|Pumpkin soup, packaged|300
+25963|Crema de verduras verdes (envasada)|Green vegetable soup, packaged|300
+25907|Crema de puerro y patata (envasada)|Leek and potato soup, packaged|300
+25628|Ensalada César con pollo|Chicken Caesar salad|300
+26262|Ensalada griega|Greek salad|250
+26259|Ensalada de col (coleslaw)|Coleslaw|150
+26277|Ensalada con surimi y piña|Surimi pineapple salad|250
+25606|Ensalada de patata casera|Homemade potato salad|250
+25664|Ensalada de patata con atún|Potato salad with tuna|250
+26282|Ensalada de pasta con pollo|Chicken pasta salad|250
+26263|Ensalada de arroz con atún|Tuna rice salad|250
+26269|Tabulé con pollo|Chicken tabbouleh|250
+25608|Tabulé de verduras|Vegetable tabbouleh|200
+25629|Ensalada de bulgur o quinoa con verduras|Bulgur or quinoa salad|250
+25101|Coliflor gratinada|Cauliflower gratin|250
+25052|Berenjenas gratinadas|Aubergine gratin|250
+25056|Patatas gratinadas a la delfinesa|Dauphinoise potatoes|200
+25590|Falafel|Falafel|120
+20240|Pisto a la vasca (piperrada)|Basque piperade|200
+25018|Ratatouille (pisto provenzal)|Ratatouille|200
+25238|Verduras gratinadas caseras|Homemade vegetable gratin|250
+25556|Buñuelos de verduras|Vegetable fritters|120
+22506|Tortilla francesa de queso|Cheese omelette|130
+22507|Tortilla de beicon|Bacon omelette|130
+22508|Tortilla de champiñones|Mushroom omelette|150
+25674|Rollitos vietnamitas fritos (nem)|Fried spring rolls (nem)|100
+25419|Rollito de primavera fresco|Fresh spring roll|120
+25438|Samosas caseras|Homemade samosas|100
+25169|Empanadillas chinas|Chinese dumplings|120
+25396|Hojaldre de jamón y queso|Ham and cheese pastry|100
+7814|Bizcocho salado (cake de jamón o verduras)|Savoury loaf cake|100
+25459|Burrito de ternera|Beef burrito|250
+25460|Fajitas caseras de kit|Homemade fajitas|250
+25550|Tarta flambeada (flammekueche)|Flammekueche|200
+25568|Pastela de pollo|Chicken pastilla|200
+25404|Pizza margarita|Margherita pizza|350
+25478|Pizza de quesos|Four cheese pizza|350
+25548|Pizza de jamón, queso y champiñones|Ham and mushroom pizza|350
+25462|Pizza de chorizo o salami|Salami or chorizo pizza|350
+26270|Pizza de atún|Tuna pizza|350
+25463|Pizza de marisco|Seafood pizza|350
+25472|Pizza de verduras|Vegetable pizza|350
+25405|Quiche lorraine|Quiche lorraine|180
+25417|Tarta salada de verduras|Vegetable tart|180
+25529|Tarta de cebolla|Onion tart|180
+25415|Hamburguesa doble con queso (comida rápida)|Double cheeseburger, fast food|220
+25414|Hamburguesa con queso (comida rápida)|Cheeseburger, fast food|130
+25502|Hamburguesa de pollo (comida rápida)|Chicken burger, fast food|200
+25416|Hamburguesa de pescado (comida rápida)|Fish burger, fast food|150
+25403|Perrito caliente|Hot dog|150
+7811|Focaccia rellena|Filled focaccia|150
+25428|Kebab en pan de pita|Kebab in pita|300
+25547|Sándwich mixto caliente (envasado)|Toasted ham and cheese|130
+25400|Sándwich mixto casero con mantequilla|Homemade toasted ham and cheese|140
+25542|Sándwich mixto con huevo frito|Toasted sandwich with fried egg|190
+25434|Panini de jamón, mozzarella y tomate|Ham, mozzarella and tomato panini|220
+25577|Sándwich club de pollo integral|Wholemeal chicken club|200
+25647|Wrap de pollo y verduras|Chicken wrap|200
+25020|Soufflé de queso|Cheese souffle|150
+25509|Fondue de queso|Cheese fondue|200
+25137|Tartiflette|Tartiflette|300
+31040|Dulce de leche|Dulce de leche|20
+"""
+
 def val(s):
     s = (s or '').strip()
     if s in ('', '-'): return None
@@ -310,19 +447,19 @@ def main():
     with urllib.request.urlopen(req, timeout=600) as r: hits = json.load(r)['hits']['hits']
     table = {h['_source']['code']: h['_source'] for h in hits}
     rows, missing = [], []
-    for line in FOODS.strip().split('\n'):
+    for line in (FOODS.strip() + '\n' + PLATOS.strip()).split('\n'):
         if line.startswith('#'): continue
-        code, es, en = line.split('|')
+        code, es, en, unit = (line.split('|') + [None])[:4]
         s = table.get(code)
         if not s: missing.append(code + ' ' + es); continue
         c = {x['constNomEng']: x['compoTeneur'] for x in s['compos']}
         kcal = val(c.get('Energy, Regulation EU No 1169/2011 (kcal/100g)'))
         if kcal is None: kcal = val(c.get("Energy, N x Jones' factor, with fibres (kcal/100g)"))
         if kcal is None: missing.append(code + ' ' + es + ' (sin energía)'); continue
-        rows.append([int(code), es, en, kcal] + [val(c.get(k)) for k in ('Protein (g/100g)', 'Carbohydrate (g/100g)', 'Fat (g/100g)', 'Fibres (g/100g)', 'Sugars (g/100g)', 'FA saturated (g/100g)', 'Salt (g/100g)')])
+        rows.append([int(code), es, en, kcal] + [val(c.get(k)) for k in ('Protein (g/100g)', 'Carbohydrate (g/100g)', 'Fat (g/100g)', 'Fibres (g/100g)', 'Sugars (g/100g)', 'FA saturated (g/100g)', 'Salt (g/100g)')] + ([int(unit)] if unit else []))
         print(code, es, '=>', s['nomEng'])
     out = pathlib.Path(__file__).resolve().parent.parent / 'foods.js'
-    out.write_text("'use strict';\n/* Tabla de composición Ciqual 2025, Anses (https://ciqual.anses.fr), Licence Ouverte. Valores por 100 g.\n   [código, español, inglés, kcal, proteína, carbohidratos, grasa, fibra, azúcares, saturada, sal]. Generado con tools/foods.py. */\nconst FOODS = [\n"
+    out.write_text("'use strict';\n/* Tabla de composición Ciqual 2025, Anses (https://ciqual.anses.fr), Licence Ouverte. Valores por 100 g.\n   [código, español, inglés, kcal, proteína, carbohidratos, grasa, fibra, azúcares, saturada, sal, ración orientativa de los platos]. Generado con tools/foods.py. */\nconst FOODS = [\n"
                    + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n];\n', encoding='utf-8')
     print(len(rows), 'alimentos; faltan:', missing)
 

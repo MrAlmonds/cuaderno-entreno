@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '5.8.0';
+const APP_VERSION = '5.9.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -75,7 +75,7 @@ const METRICS = [
 ];
 
 /* Comidas apuntadas, alimentos propios, comidas guardadas y días completos (el resto está en nutrition.js). */
-function freshFood() { return { log: [], own: [], meals: [], done: {} }; }
+function freshFood() { return { log: [], own: [], meals: [], dishes: [], done: {} }; }
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
     sessions: [], trash: [], metrics: [], activities: [], food: freshFood(), routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
