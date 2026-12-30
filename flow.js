@@ -132,6 +132,9 @@ function renderSheet() {
   el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + sheetTitle(sh) + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' + body + '</div>';
   if (sh.mode !== 'opts' && sh.mode !== 'coach' && sh.mode !== 'grip' && sh.mode !== 'time' && !sh.create && !sh.to && !sh.view) renderSheetList();
 }
+/* Ejercicios marcados como favoritos (se guardan con los ajustes del perfil). */
+function favList() { return Array.isArray(S.settings.favs) ? S.settings.favs : []; }
+function toggleFav(n) { const f = favList(); S.settings.favs = f.includes(n) ? f.filter(x => x !== n) : f.concat(n); save(); renderSheet(); }
 function sheetBody() {
   const sh = ui.sheet, from = swapFrom();
   let h = '';
@@ -150,7 +153,8 @@ function sheetCreate() {
 function sheetView() {
   const sh = ui.sheet, x = exInfo(sh.view); if (!x) return '';
   const pickLabel = sh.mode === 'browse' ? '' : sh.mode === 'swap' || sh.mode === 'rswap' ? T('Elegir este') : T('Añadir');
-  return '<h3 class="gtitle">' + esc(exName(x.id)) + '</h3>' + (x.custom ? '<p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' + videoHtml(x.id) : guideHtml(x)) +
+  const fav = favList().includes(x.id);
+  return '<h3 class="gtitle">' + esc(exName(x.id)) + '</h3><button class="favbtn" data-act="fav" data-n="' + esc(x.id) + '" aria-pressed="' + fav + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>' + (fav ? T('En favoritos') : T('Añadir a favoritos')) + '</button>' + (x.custom ? '<p class="small muted">' + T('Ejercicio propio, sin guía.') + '</p>' + videoHtml(x.id) : guideHtml(x)) +
     '<div class="row">' + (pickLabel ? '<button class="btn" data-act="sheetpick" data-n="' + esc(x.id) + '">' + pickLabel + '</button>' : '') + '<button class="btn ghost" data-act="sheetunview">' + T('Volver a la lista') + '</button></div>';
 }
 function sheetSwapConfirm() {
@@ -185,6 +189,10 @@ function renderSheetList() {
   const sh = ui.sheet, from = swapFrom(), items = sheetItems();
   let h = '';
   const base = altBase();
+  if (!sh.q && !sh.g && !sh.eq && sh.mode !== 'swap' && sh.mode !== 'rswap' && sh.mode !== 'ralt') {
+    const favs = favList().map(exInfo).filter(Boolean);
+    if (favs.length) h += '<div class="eyebrow shsec">' + T('Favoritos') + '</div>' + favs.map(itemHtml).join('') + (sh.mode === 'browse' ? '<div class="eyebrow shsec">' + T('Todo el catálogo') + '</div>' : '');
+  }
   if (!base && !sh.q && !sh.g && !sh.eq && (sh.mode === 'session' || sh.mode === 'day')) {
     const seen = new Set(), rec = [];
     sortedSessions().reverse().forEach(s => s.ex.forEach(e => { if (rec.length < 8 && !seen.has(e.n)) { seen.add(e.n); const x = exInfo(e.n); if (x) rec.push(x); } }));

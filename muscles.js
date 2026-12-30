@@ -37,12 +37,12 @@ function muscleMapHtml() {
   const last = g => ever[g] ? daysBetween([...ever[g].days].sort().pop(), t) : null;
   const value = g => ui.mlayer === 'sets' ? (now[g] ? now[g].sets / wk : 0) : ui.mlayer === 'freq' ? (now[g] ? now[g].days.size / wk : 0) : last(g);
   const level = g => { const v = value(g); if (ui.mlayer === 'last') return v == null || v > 14 ? 0 : v <= 2 ? 3 : v <= 6 ? 2 : 1; const c = ui.mlayer === 'sets' ? [0, 10, 20] : [0, 1.5, 2.5]; return v <= c[0] ? 0 : v < c[1] ? 1 : v <= c[2] ? 2 : 3; };
-  const fill = ['var(--surface-2)', 'color-mix(in srgb,var(--blue) 35%,var(--surface))', 'color-mix(in srgb,var(--blue) 70%,var(--surface))', 'var(--blue)'];
+  const fill = ['var(--surface-2)', 'color-mix(in srgb,var(--map) 35%,var(--surface))', 'color-mix(in srgb,var(--map) 70%,var(--surface))', 'var(--map)'];
   const fig = (parts, label) => '<svg viewBox="12 0 76 196" role="img" aria-label="' + label + '" style="width:44%;height:auto"><polygon points="' + BODY_BASE + '" fill="var(--line)"/>' + parts.map(([g, pts]) =>
     '<polygon points="' + pts + '" fill="' + (g ? fill[level(g)] : 'var(--line)') + '"' + (g ? ' data-act="mus" data-v="' + g + '"' + (ui.mgroup === g ? ' stroke="var(--ink)" stroke-width="1.6"' : '') : '') + '/>').join('') + '</svg>';
   let h = '<div class="seg small" role="radiogroup" aria-label="' + T('Capa') + '">' + MAP_LAYERS.map(([k, l]) => '<button role="radio" aria-checked="' + (ui.mlayer === k) + '" data-act="mlayer" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
   h += '<div class="row" style="justify-content:space-around;align-items:flex-start">' + fig(BODY[0], T('Cuerpo de frente')) + fig(BODY[1], T('Cuerpo de espalda')) + '</div>';
-  const note = { sets: 'Series por semana. Cuanto más intenso el azul, más series: menos de 10, de 10 a 20, más de 20.', freq: 'Días por semana en que lo trabajas: uno, dos, tres o más.', last: 'Días desde la última vez. Cuanto más intenso el azul, más reciente.' };
+  const note = { sets: 'Series por semana. Cuanto más intenso el naranja, más series: menos de 10, de 10 a 20, más de 20.', freq: 'Días por semana en que lo trabajas: uno, dos, tres o más.', last: 'Días desde la última vez. Cuanto más intenso el naranja, más reciente.' };
   h += '<p class="muted small">' + T(note[ui.mlayer]) + ' ' + T('Los músculos que ayudan cuentan media serie.') + '</p>';
   h += '<div class="chips2">' + GROUPS.filter(g => !NOT_LIFT.includes(g)).map(g => '<button class="pill" role="radio" aria-checked="' + (ui.mgroup === g) + '" data-act="mus" data-v="' + g + '">' + esc(gLabel(g)) + '</button>').join('') + '</div>';
   if (ui.mgroup) {
@@ -56,7 +56,7 @@ function muscleMapHtml() {
 /* Vista rápida en Hoy: qué has trabajado en los últimos 7 días. Lleva al mapa completo. */
 function muscleMini(t) {
   const now = groupWork(addDays(t, -6), t);
-  const fill = g => { const v = g && now[g] ? now[g].sets : 0; return !v ? 'var(--line)' : v < 5 ? 'color-mix(in srgb,var(--blue) 40%,var(--surface))' : v < 10 ? 'color-mix(in srgb,var(--blue) 70%,var(--surface))' : 'var(--blue)'; };
+  const fill = g => { const v = g && now[g] ? now[g].sets : 0; return !v ? 'var(--line)' : v < 5 ? 'color-mix(in srgb,var(--map) 40%,var(--surface))' : v < 10 ? 'color-mix(in srgb,var(--map) 70%,var(--surface))' : 'var(--map)'; };
   const fig = parts => '<svg viewBox="12 0 76 196" aria-hidden="true"><polygon points="' + BODY_BASE + '" fill="var(--line)"/>' + parts.map(([g, pts]) => '<polygon points="' + pts + '" fill="' + fill(g) + '"/>').join('') + '</svg>';
   const top = Object.keys(now).filter(g => !NOT_LIFT.includes(g)).sort((a, b) => now[b].sets - now[a].sets).slice(0, 3);
   return '<button class="musmini" data-act="gomap">' + fig(BODY[0]) + fig(BODY[1]) + '<span><b>' + T('Mapa muscular') + '</b><small>' + (top.length ? T('Lo más trabajado: {m}', { m: top.map(g => gLabel(g).toLowerCase()).join(', ') }) : T('Sin series en los últimos 7 días')) + '</small></span></button>';
@@ -81,7 +81,7 @@ function matrixHtml() {
   const X = v => W / 2 + v / mx * (W / 2 - m), Y = v => H / 2 - v / my * (H / 2 - m), txt = (x, y, s, anchor, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="' + (fill || 'var(--muted)') + '" font-family="' + FONT + '">' + s + '</text>';
   let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + T('Volumen frente a rendimiento') + '"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '" stroke="var(--line)"/><line y1="0" y2="' + H + '" x1="' + W / 2 + '" x2="' + W / 2 + '" stroke="var(--line)"/>';
   g += txt(W / 2 + 6, 11, T('Más fuerza'), 'start') + txt(W / 2 + 6, H - 4, T('Menos fuerza'), 'start') + txt(W, H / 2 - 6, T('Más series'), 'end') + txt(0, H / 2 - 6, T('Menos series'), 'start');
-  d.forEach(p => { const x = X(p.x), y = Y(p.y); g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + Math.min(14, 3 + Math.sqrt(p.sets)).toFixed(1) + '" fill="var(--blue)" opacity=".75"/>' + txt(x.toFixed(1), (y - Math.min(14, 3 + Math.sqrt(p.sets)) - 3).toFixed(1), '', 'middle'); });
+  d.forEach(p => { const x = X(p.x), y = Y(p.y); g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + Math.min(14, 3 + Math.sqrt(p.sets)).toFixed(1) + '" fill="var(--map)" opacity=".75"/>' + txt(x.toFixed(1), (y - Math.min(14, 3 + Math.sqrt(p.sets)) - 3).toFixed(1), '', 'middle'); });
   /* los grupos que caen en el mismo sitio comparten etiqueta */
   const spots = [];
   d.forEach(p => { const x = X(p.x), y = Y(p.y), r = Math.min(14, 3 + Math.sqrt(p.sets)), s = spots.find(o => Math.abs(o.x - x) < 46 && Math.abs(o.y - y) < 12); if (s) s.names.push(gLabel(p.g)); else spots.push({ x, y, r, names: [gLabel(p.g)] }); });

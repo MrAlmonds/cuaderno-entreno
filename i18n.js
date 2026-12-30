@@ -19,6 +19,18 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* v5.1: resumen y favoritos */
+  'Frente al {f}': 'Compared with {f}',
+  'Favoritos': 'Favourites',
+  'En favoritos': 'In favourites',
+  'Añadir a favoritos': 'Add to favourites',
+  'igual': 'same',
+  'Sesión completada': 'Session complete',
+  'Comparado con tu {d} del {f}.': 'Compared with your {d} on {f}.',
+  'Primera vez que registras esta sesión: la próxima podrás compararla.': 'First time you log this session: next time you can compare it.',
+  'Compartir imagen': 'Share image',
+  'Compartir como texto': 'Share as text',
+  'Duración': 'Duration',
   /* v5: FORJA */
   'Ver la sesión': 'Back to session', 'Serie hecha: {n}': 'Set done: {n}',
   /* v4.6: jerarquía */
@@ -157,9 +169,9 @@ const EN = {
   "Capa": "Layer",
   "Cuerpo de frente": "Front of body",
   "Cuerpo de espalda": "Back of body",
-  "Series por semana. Cuanto más intenso el azul, más series: menos de 10, de 10 a 20, más de 20.": "Sets per week. The deeper the blue, the more sets: under 10, 10 to 20, over 20.",
+  "Series por semana. Cuanto más intenso el naranja, más series: menos de 10, de 10 a 20, más de 20.": "Sets per week. The deeper the orange, the more sets: under 10, 10 to 20, over 20.",
   "Días por semana en que lo trabajas: uno, dos, tres o más.": "Days per week you train it: one, two, three or more.",
-  "Días desde la última vez. Cuanto más intenso el azul, más reciente.": "Days since last time. The deeper the blue, the more recent.",
+  "Días desde la última vez. Cuanto más intenso el naranja, más reciente.": "Days since last time. The deeper the orange, the more recent.",
   "Los músculos que ayudan cuentan media serie.": "Assisting muscles count as half a set.",
   "{s} series y {d} días por semana.": "{s} sets and {d} days per week.",
   "Última vez hace {d} días.": "Last trained {d} days ago.",
