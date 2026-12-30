@@ -1,65 +1,105 @@
 'use strict';
 /* Cuaderno de entreno: mapa muscular y matriz de volumen frente a rendimiento por grupo. */
 
-/* Series por grupo: los músculos principales cuentan 1 y los que ayudan ANA.secondary. */
-function exGroups(n) {
-  const w = {}, x = exInfo(n), main = groupOf(n); w[main] = 1;
-  if (x && !x.custom) x.m.concat(x.s).forEach(m => { const g = MUSCLES[m] && MUSCLES[m][2]; if (g && !w[g]) w[g] = x.m.includes(m) ? 1 : ANA.secondary; });
+/* Series por músculo: los principales cuentan 1 y los que ayudan ANA.secondary.
+   De un ejercicio propio solo se sabe el grupo, así que cuenta en los músculos grandes de ese grupo. */
+const GROUP_MAIN = { chest: ['chest'], back: ['lats', 'upperback'], shoulders: ['shoulders'], biceps: ['biceps'], triceps: ['triceps'], quads: ['quads'], hamstrings: ['hamstrings'], glutes: ['glutes'], calves: ['calves'], core: ['abs'] };
+function exMuscles(n) {
+  const w = {}, x = exInfo(n);
+  if (x && !x.custom) { x.m.forEach(m => w[m] = 1); x.s.forEach(m => { if (!w[m]) w[m] = ANA.secondary; }); }
+  else (GROUP_MAIN[groupOf(n)] || []).forEach(m => w[m] = 1);
   return w;
 }
-function groupWork(from, to) {
+function muscleWork(from, to) {
   const out = {};
   S.sessions.forEach(s => { if (s.date < from || s.date > to) return; s.ex.forEach(e => {
     const n = work(e.sets).length; if (!n) return;
-    const gw = exGroups(e.n);
-    Object.keys(gw).forEach(g => { const o = out[g] || (out[g] = { sets: 0, days: new Set(), ex: {} }); o.sets += n * gw[g]; o.days.add(s.date); o.ex[e.n] = (o.ex[e.n] || 0) + n * gw[g]; });
+    const mw = exMuscles(e.n);
+    Object.keys(mw).forEach(m => { if (m === 'cond') return; const o = out[m] || (out[m] = { sets: 0, days: new Set(), ex: {} }); o.sets += n * mw[m]; o.days.add(s.date); o.ex[e.n] = (o.ex[e.n] || 0) + n * mw[m]; });
   }); });
   return out;
 }
 
-/* Figura esquemática de bloques, de frente y de espalda (coordenadas en una caja de 100 x 200). */
-const BODY_BASE = '44,2 56,2 58,8 57,20 52,25 48,25 43,20 42,8';
-const BODY = [
-  [ /* frente */
-    ['shoulders', '24,32 36,29 35,44 22,49'], ['shoulders', '76,32 64,29 65,44 78,49'], ['chest', '37,30 49,30 49,52 40,54 35,45'], ['chest', '63,30 51,30 51,52 60,54 65,45'],
-    ['biceps', '22,51 34,47 31,70 20,72'], ['biceps', '78,51 66,47 69,70 80,72'], [null, '19,75 30,73 24,103 16,101'], [null, '81,75 70,73 76,103 84,101'],
-    ['core', '39,57 61,56 59,92 41,92'], ['quads', '39,95 49,95 48,142 37,142 34,112'], ['quads', '61,95 51,95 52,142 63,142 66,112'], ['calves', '37,147 47,147 45,192 39,192'], ['calves', '63,147 53,147 55,192 61,192']],
-  [ /* espalda */
-    ['back', '42,28 58,28 64,31 50,56 36,31'], ['shoulders', '24,32 35,30 35,44 22,49'], ['shoulders', '76,32 65,30 65,44 78,49'], ['back', '36,35 49,58 49,82 41,82 36,52'], ['back', '64,35 51,58 51,82 59,82 64,52'],
-    ['triceps', '22,51 34,47 31,70 20,72'], ['triceps', '78,51 66,47 69,70 80,72'], [null, '19,75 30,73 24,103 16,101'], [null, '81,75 70,73 76,103 84,101'],
-    ['glutes', '40,85 49,85 49,108 36,108'], ['glutes', '60,85 51,85 51,108 64,108'], ['hamstrings', '36,111 49,111 48,143 38,143'], ['hamstrings', '64,111 51,111 52,143 62,143'], ['calves', '37,147 48,147 45,174 39,174'], ['calves', '63,147 52,147 55,174 61,174']]
+/* Figura anatómica de frente y de espalda (los trazos están en bodymap.js). */
+const MUSCLE_AREAS = [
+  ['Pecho y hombros', ['chest', 'shoulders', 'reardelts', 'rotators']],
+  ['Espalda', ['traps', 'upperback', 'lats', 'lowback']],
+  ['Brazos', ['biceps', 'triceps', 'forearms']],
+  ['Abdomen y cadera', ['abs', 'obliques', 'hipflex']],
+  ['Piernas y glúteos', ['quads', 'hamstrings', 'glutes', 'gmed', 'adductors', 'calves', 'tibialis']]
 ];
+const LEVEL_MIX = [0, 28, 50, 74, 100];
+function levelFill(l) { return l ? 'color-mix(in srgb,var(--map) ' + LEVEL_MIX[l] + '%,var(--muscle))' : 'var(--muscle)'; }
+/* side: 'front' o 'back'. level(m) da la intensidad de 0 a 4; sel marca un músculo; tap permite tocarlo. */
+function bodySvg(side, level, o) {
+  const fig = BODYMAP[S.settings.figure === 'f' ? 'f' : 'm'], d = fig[side];
+  const path = (m, dd, extra) => '<path d="' + dd + '" style="fill:' + levelFill(level(m)) + '"' + (o.tap ? ' data-act="mus" data-v="' + m + '"' : '') + (extra || '') + '/>';
+  let parts = '', sel = '';
+  Object.keys(d.parts).forEach(k => {
+    const dd = d.parts[k];
+    if (k === '_') parts += '<path d="' + dd + '" class="bm-n"/>';
+    else if (k === 'traps*') { /* el trapecio visto por detrás se parte en dos: arriba trapecio, abajo espalda alta */
+      [['traps', 'u', 0, fig.split], ['upperback', 'l', fig.split, 2000]].forEach(([m, id, y0, y1]) => {
+        const clip = 'bm' + o.uid + id;
+        parts += '<clipPath id="' + clip + '"><rect x="0" y="' + y0 + '" width="2000" height="' + (y1 - y0) + '"/></clipPath>' + path(m, dd, ' clip-path="url(#' + clip + ')"');
+        if (o.sel === m) sel += '<path class="bm-sel" d="' + dd + '" clip-path="url(#' + clip + ')"/>';
+      });
+    } else { parts += path(k, dd); if (o.sel === k) sel += '<path class="bm-sel" d="' + dd + '"/>'; }
+  });
+  return '<svg class="bm" viewBox="' + d.vb + '"' + (o.label ? ' role="img" aria-label="' + o.label + '"' : ' aria-hidden="true"') + '><path d="' + d.line + '" class="bm-line"/>' + parts + sel + '</svg>';
+}
+
 const MAP_LAYERS = [['sets', 'Series'], ['freq', 'Días'], ['last', 'Último']];
+const MAP_LEGEND = { sets: ['Sin series', 'Menos de 5', '5 a 10', '10 a 20', 'Más de 20'], freq: ['Ninguno', 'Menos de 1', '1 a 2', '2 a 3', '3 o más'], last: ['Más de 2 semanas', '8 a 14 días', '5 a 7 días', '3 o 4 días', '0 a 2 días'] };
+const MAP_NOTE = { sets: 'Series por semana de cada músculo. Los que ayudan cuentan media serie.', freq: 'Días por semana en que trabajas cada músculo.', last: 'Días desde la última vez que trabajaste cada músculo.' };
+function muscleData() {
+  const t = today(), wk = effWeeks(), now = muscleWork(addDays(t, -7 * wk + 1), t), ever = muscleWork('0000', t);
+  const last = m => ever[m] ? daysBetween([...ever[m].days].sort().pop(), t) : null;
+  const value = m => ui.mlayer === 'sets' ? (now[m] ? now[m].sets / wk : 0) : ui.mlayer === 'freq' ? (now[m] ? now[m].days.size / wk : 0) : last(m);
+  const level = m => {
+    const v = value(m);
+    if (ui.mlayer === 'last') return v == null || v > 14 ? 0 : v <= 2 ? 4 : v <= 4 ? 3 : v <= 7 ? 2 : 1;
+    if (v <= 0) return 0;
+    return ui.mlayer === 'sets' ? (v < 5 ? 1 : v < 10 ? 2 : v <= 20 ? 3 : 4) : (v < 1 ? 1 : v < 2 ? 2 : v < 3 ? 3 : 4);
+  };
+  return { wk, now, last, value, level };
+}
+function muscleValueText(m, d) {
+  const v = d.value(m);
+  if (ui.mlayer === 'last') return v == null ? T('Nunca') : v === 0 ? T('Hoy') : v === 1 ? T('Ayer') : T('Hace {d} días', { d: v });
+  return fmt(v, 1);
+}
 function muscleMapHtml() {
   if (!S.sessions.length) return '';
-  const t = today(), wk = effWeeks(), now = groupWork(addDays(t, -7 * wk + 1), t), ever = groupWork('0000', t);
   if (!MAP_LAYERS.some(l => l[0] === ui.mlayer)) ui.mlayer = 'sets';
-  const last = g => ever[g] ? daysBetween([...ever[g].days].sort().pop(), t) : null;
-  const value = g => ui.mlayer === 'sets' ? (now[g] ? now[g].sets / wk : 0) : ui.mlayer === 'freq' ? (now[g] ? now[g].days.size / wk : 0) : last(g);
-  const level = g => { const v = value(g); if (ui.mlayer === 'last') return v == null || v > 14 ? 0 : v <= 2 ? 3 : v <= 6 ? 2 : 1; const c = ui.mlayer === 'sets' ? [0, 10, 20] : [0, 1.5, 2.5]; return v <= c[0] ? 0 : v < c[1] ? 1 : v <= c[2] ? 2 : 3; };
-  const fill = ['var(--surface-2)', 'color-mix(in srgb,var(--map) 35%,var(--surface))', 'color-mix(in srgb,var(--map) 70%,var(--surface))', 'var(--map)'];
-  const fig = (parts, label) => '<svg viewBox="12 0 76 196" role="img" aria-label="' + label + '" style="width:44%;height:auto"><polygon points="' + BODY_BASE + '" fill="var(--line)"/>' + parts.map(([g, pts]) =>
-    '<polygon points="' + pts + '" fill="' + (g ? fill[level(g)] : 'var(--line)') + '"' + (g ? ' data-act="mus" data-v="' + g + '"' + (ui.mgroup === g ? ' stroke="var(--ink)" stroke-width="1.6"' : '') : '') + '/>').join('') + '</svg>';
-  let h = '<div class="seg small" role="radiogroup" aria-label="' + T('Capa') + '">' + MAP_LAYERS.map(([k, l]) => '<button role="radio" aria-checked="' + (ui.mlayer === k) + '" data-act="mlayer" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
-  h += '<div class="row" style="justify-content:space-around;align-items:flex-start">' + fig(BODY[0], T('Cuerpo de frente')) + fig(BODY[1], T('Cuerpo de espalda')) + '</div>';
-  const note = { sets: 'Series por semana. Cuanto más intenso el naranja, más series: menos de 10, de 10 a 20, más de 20.', freq: 'Días por semana en que lo trabajas: uno, dos, tres o más.', last: 'Días desde la última vez. Cuanto más intenso el naranja, más reciente.' };
-  h += '<p class="muted small">' + T(note[ui.mlayer]) + ' ' + T('Los músculos que ayudan cuentan media serie.') + '</p>';
-  h += '<div class="chips2">' + GROUPS.filter(g => !NOT_LIFT.includes(g)).map(g => '<button class="pill" role="radio" aria-checked="' + (ui.mgroup === g) + '" data-act="mus" data-v="' + g + '">' + esc(gLabel(g)) + '</button>').join('') + '</div>';
-  if (ui.mgroup) {
-    const o = now[ui.mgroup], d = last(ui.mgroup);
-    h += '<p><b>' + esc(gLabel(ui.mgroup)) + '</b><br><span class="small muted">' + (o ? T('{s} series y {d} días por semana.', { s: fmt(o.sets / wk, 1), d: fmt(o.days.size / wk, 1) }) : T('No hay series en este periodo.')) + (d != null ? ' ' + T('Última vez hace {d} días.', { d }) : '') + '</span></p>';
-    if (o) h += '<div class="tablewrap"><table class="t"><tbody>' + Object.keys(o.ex).sort((a, b) => o.ex[b] - o.ex[a]).map(n => '<tr><td>' + esc(exName(n)) + '</td><td class="m">' + plural(fmt(o.ex[n] / wk, 1), 'serie', 'series') + '</td></tr>').join('') + '</tbody></table></div>';
-  }
+  if (ui.mmus && !MUSCLES[ui.mmus]) ui.mmus = null;
+  const d = muscleData(), opt = { tap: true, sel: ui.mmus, uid: 'map' };
+  const seg = (cls, label, act, cur, opts) => '<div class="' + cls + '" role="radiogroup" aria-label="' + T(label) + '">' + opts.map(([k, l]) => '<button role="radio" aria-checked="' + (cur === k) + '" data-act="' + act + '" data-v="' + k + '">' + T(l) + '</button>').join('') + '</div>';
+  let h = seg('seg small', 'Capa', 'mlayer', ui.mlayer, MAP_LAYERS);
+  h += '<div class="bmpair">' + [['front', 'Delante', 'Cuerpo de frente'], ['back', 'Detrás', 'Cuerpo de espalda']].map(([side, cap, label]) => '<figure>' + bodySvg(side, d.level, Object.assign({ label: T(label) }, opt)) + '<figcaption>' + T(cap) + '</figcaption></figure>').join('') + '</div>';
+  h += '<ul class="bmkey">' + MAP_LEGEND[ui.mlayer].map((l, i) => '<li><i style="background:' + levelFill(i) + '"></i>' + T(l) + '</li>').join('') + '</ul>';
+  h += '<p class="muted small">' + T(MAP_NOTE[ui.mlayer]) + '</p>';
+  const m = ui.mmus;
+  if (m) {
+    const o = d.now[m], l = d.last(m);
+    h += '<div class="bmdetail" aria-live="polite"><h3>' + esc(mLabel(m)) + '</h3><p class="small muted">' + (o ? T('{s} series y {d} días por semana.', { s: fmt(o.sets / d.wk, 1), d: fmt(o.days.size / d.wk, 1) }) : T('No hay series en este periodo.')) + (l != null ? ' ' + T('Última vez hace {d} días.', { d: l }) : '') + '</p>';
+    if (o) h += '<div class="tablewrap"><table class="t"><tbody>' + Object.keys(o.ex).sort((a, b) => o.ex[b] - o.ex[a]).map(n => '<tr><td>' + esc(exName(n)) + '</td><td class="m">' + plural(fmt(o.ex[n] / d.wk, 1), 'serie', 'series') + '</td></tr>').join('') + '</tbody></table></div>';
+    h += '</div>';
+  } else h += '<p class="small">' + T('Toca un músculo para ver con qué ejercicios lo trabajas.') + '</p>';
+  /* lista completa: la barra va a la misma escala en todos los músculos */
+  const top = ui.mlayer === 'last' ? 14 : Math.max(ui.mlayer === 'sets' ? 20 : 3, ...Object.keys(MUSCLES).filter(k => k !== 'cond').map(k => d.value(k)));
+  const width = k => { const v = d.value(k); if (ui.mlayer === 'last') return v == null ? 0 : Math.max(4, 100 - v / top * 100); return v / top * 100; };
+  h += MUSCLE_AREAS.map(([area, list]) => '<div class="bmarea"><h3>' + T(area) + '</h3>' + list.map(k => '<button class="bmrow" aria-pressed="' + (m === k) + '" data-act="mus" data-v="' + k + '" data-row="1"><span>' + esc(mLabel(k)) + '</span><i><b style="width:' + width(k).toFixed(0) + '%;background:' + levelFill(d.level(k)) + '"></b></i><em>' + muscleValueText(k, d) + '</em></button>').join('') + '</div>').join('');
+  h += '<div class="bmfig"><span class="small muted">' + T('Figura') + '</span>' + seg('seg small', 'Figura', 'mfig', S.settings.figure === 'f' ? 'f' : 'm', [['m', 'Hombre'], ['f', 'Mujer']]) + '</div>';
   return '<section class="card" id="mmap"><h2 class="eyebrow">' + T('Mapa muscular') + '</h2>' + h + '</section>';
 }
 
 /* Vista rápida en Hoy: qué has trabajado en los últimos 7 días. Lleva al mapa completo. */
 function muscleMini(t) {
-  const now = groupWork(addDays(t, -6), t);
-  const fill = g => { const v = g && now[g] ? now[g].sets : 0; return !v ? 'var(--line)' : v < 5 ? 'color-mix(in srgb,var(--map) 40%,var(--surface))' : v < 10 ? 'color-mix(in srgb,var(--map) 70%,var(--surface))' : 'var(--map)'; };
-  const fig = parts => '<svg viewBox="12 0 76 196" aria-hidden="true"><polygon points="' + BODY_BASE + '" fill="var(--line)"/>' + parts.map(([g, pts]) => '<polygon points="' + pts + '" fill="' + fill(g) + '"/>').join('') + '</svg>';
-  const top = Object.keys(now).filter(g => !NOT_LIFT.includes(g)).sort((a, b) => now[b].sets - now[a].sets).slice(0, 3);
-  return '<button class="musmini" data-act="gomap">' + fig(BODY[0]) + fig(BODY[1]) + '<span><b>' + T('Mapa muscular') + '</b><small>' + (top.length ? T('Lo más trabajado: {m}', { m: top.map(g => gLabel(g).toLowerCase()).join(', ') }) : T('Sin series en los últimos 7 días')) + '</small></span></button>';
+  const now = muscleWork(addDays(t, -6), t);
+  const level = m => { const v = now[m] ? now[m].sets : 0; return !v ? 0 : v < 5 ? 1 : v < 10 ? 2 : v <= 20 ? 3 : 4; };
+  const top = Object.keys(now).sort((a, b) => now[b].sets - now[a].sets).slice(0, 3);
+  return '<button class="musmini" data-act="gomap">' + bodySvg('front', level, { uid: 'mf' }) + bodySvg('back', level, { uid: 'mb' }) + '<span><b>' + T('Mapa muscular') + '</b><small>' + (top.length ? T('Lo más trabajado: {m}', { m: top.map(m => mLabel(m).toLowerCase()).join(', ') }) : T('Sin series en los últimos 7 días')) + '</small></span></button>';
 }
 
 /* Cambio de volumen (x) frente a cambio de rendimiento (y): últimas 4 semanas contra las 4 anteriores. */

@@ -1,8 +1,8 @@
 /* Service worker: la app funciona sin conexión.
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
-const CACHE = 'cuaderno-v5.5.0';
-const ASSETS = ['./', './icon-16.png', './icon-32.png', './index.html', './app.css', './i18n.js', './exercises.js', './videos.js', './core.js', './grip.js', './analysis.js', './plan.js', './predict.js', './views.js', './progress.js', './milestones.js', './muscles.js', './settings.js', './flow.js', './focus.js', './coach.js', './rest.js', './finish.js', './icons.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2'];
+const CACHE = 'cuaderno-v5.6.0';
+const ASSETS = ['./', './icon-16.png', './icon-32.png', './index.html', './app.css', './i18n.js', './exercises.js', './videos.js', './core.js', './grip.js', './analysis.js', './plan.js', './predict.js', './views.js', './progress.js', './milestones.js', './bodymap.js', './muscles.js', './settings.js', './flow.js', './focus.js', './coach.js', './rest.js', './finish.js', './icons.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

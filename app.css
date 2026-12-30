@@ -710,7 +710,7 @@ h2.eyebrow{margin:0;font:900 18px/1.2 var(--f);font-stretch:108%}
 .kpis b{font:900 34px/1 var(--f);font-stretch:66%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpis span{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
 .musmini{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:var(--surface-2);border:0;padding:10px 12px}
-.musmini svg{flex:none;width:34px;height:86px}
+.musmini svg{flex:none;width:48px;height:100px}
 .musmini span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;margin-left:8px}
 .musmini b{font:850 15px/1.2 var(--f)}
 .musmini small{font-size:13px;color:var(--muted)}
@@ -1026,3 +1026,30 @@ details.sess+details.sess{margin-top:-8px}
 /* RIR: se toca para saber qué es */
 .rirq{display:inline;border:0;background:none;padding:12px 6px;margin:-12px -6px;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .btn:not(.ghost,.soft,.danger){background:var(--action-primary);color:var(--action-primary-text)}
+
+/* mapa muscular */
+:root{--muscle:color-mix(in srgb,var(--ink) 15%,var(--surface))}
+.bm{display:block;overflow:visible}
+.bm .bm-line{fill:color-mix(in srgb,var(--ink) 3%,var(--surface));stroke:color-mix(in srgb,var(--ink) 38%,var(--surface));stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.bm .bm-n{fill:color-mix(in srgb,var(--ink) 8%,var(--surface))}
+.bm [data-act]{cursor:pointer}
+.bm .bm-sel{fill:none;stroke:var(--ink);stroke-width:2px;vector-effect:non-scaling-stroke;pointer-events:none}
+.bmpair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px -6px 6px;scroll-margin-top:12px}
+.bmpair figure{margin:0;min-width:0;text-align:center}
+.bmpair svg{width:100%;height:auto;max-height:520px}
+.bmpair figcaption{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.bmkey{list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0;padding:0;font-size:12.5px;font-weight:650}
+.bmkey li{display:flex;align-items:center;gap:6px}
+.bmkey i{width:14px;height:14px;border-radius:3px;flex:none}
+.bmdetail{border-left:3px solid var(--hi);padding-left:12px;margin:12px 0}
+.bmdetail h3{font:850 19px/1.2 var(--f);margin:0 0 2px}
+.bmdetail p{margin:0 0 4px}
+.bmarea h3{font:800 13px/1.2 var(--f);margin:18px 0 2px;color:var(--muted)}
+.bmrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(48px,auto);align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:14px}
+.bmrow span{font-weight:600;overflow-wrap:anywhere}
+.bmrow[aria-pressed="true"] span{font-weight:850;text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:3px;text-underline-offset:4px}
+.bmrow i{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,var(--surface));overflow:hidden}
+.bmrow b{display:block;height:100%;border-radius:4px}
+.bmrow em{font:500 12.5px var(--mono);font-style:normal;text-align:right;white-space:nowrap}
+.bmfig{display:flex;align-items:center;gap:14px;margin-top:18px}
+.bmfig .seg{flex:1}

@@ -509,7 +509,10 @@ async function act(b) {
     case 'pgrip': ui.pgrip = { n: ui.progEx, g: b.dataset.v }; render(); break;
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;
     case 'mlayer': ui.mlayer = b.dataset.v; render(); break;
-    case 'mus': ui.mgroup = ui.mgroup === b.dataset.v ? null : b.dataset.v; render(); break;
+    case 'mus': ui.mmus = ui.mmus === b.dataset.v ? null : b.dataset.v; render();
+      /* desde la lista, subimos a la figura para que se vea lo elegido */
+      if (b.dataset.row && ui.mmus) { const el = document.querySelector('#mmap .bmpair'); if (el) el.scrollIntoView({ block: 'start' }); } break;
+    case 'mfig': S.settings.figure = b.dataset.v; save(); render(); break;
     case 'year': ui.year = b.dataset.v; render(); break;
     case 'yearimg': shareYear(); break;
     case 'pex': ui.progEx = b.dataset.v; ui.prog = 'fuerza'; render(); window.scrollTo(0, 0); break;
