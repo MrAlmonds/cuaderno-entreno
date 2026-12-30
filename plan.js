@@ -169,7 +169,7 @@ const fullMins = list => Math.round(list.reduce((a, e) => a + exSecs(e, e.s || 1
 function timeSheet() {
   const sh = ui.sheet, list = dayPlan(sh.day), full = fullMins(list);
   const opts = [20, 30, 45, 60].filter(m => m < full - 4);
-  if (!opts.length) return '<p>' + T('Esta sesión ya es corta: unos {m} min.', { m: full }) + '</p><button class="btn" data-act="start" data-day="' + esc(sh.day) + '" data-opt>' + T('Empezar entreno') + '</button>';
+  if (!opts.length) return '<p>' + T('Esta sesión ya es corta: unos {m} min.', { m: full }) + '</p><button class="btn" data-act="start" data-day="' + esc(sh.day) + '" data-opt>' + T('Empezar sesión') + '</button>';
   let h = '<p class="small muted">' + T('Completa son unos {m} min. ¿Cuánto tienes hoy?', { m: full }) + '</p><div class="seg" role="radiogroup" aria-label="' + T('Minutos') + '">' +
     opts.map(m => '<button role="radio" aria-checked="' + (m === sh.min) + '" data-act="timepick" data-v="' + m + '">' + m + ' min</button>').join('') + '</div>';
   if (!sh.min || !opts.includes(sh.min)) return h;

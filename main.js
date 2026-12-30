@@ -218,7 +218,7 @@ async function exportData() {
   const mark = () => { S.settings.lastExport = new Date().toISOString(); flush(); render(); toast(T('Copia exportada')); };
   try {
     const file = new File([new Blob([text], { type: 'application/json' })], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file], title: T('Copia del cuaderno de entreno') }); mark(); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file], title: T('Copia de FORJA') }); mark(); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   download(name, text); mark();
 }
@@ -272,7 +272,7 @@ async function removeProfile(id) {
 }
 
 /* ---------- temporizador de descanso ---------- */
-function startTimer(sec, label, next) { ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; S.timer = ui.timer; save(); document.body.classList.add('timing'); renderTimer(); renderFocus(); closeRestNotification(); }
+function startTimer(sec, label, next) { ui.restFull = true; ui.timer = { end: Date.now() + sec * 1000, total: sec, label, next: next || '', fired: false }; S.timer = ui.timer; save(); document.body.classList.add('timing'); renderTimer(); renderFocus(); closeRestNotification(); }
 /* Recupera el descanso en curso si la app se ha recargado o al cambiar de perfil. */
 function restoreTimer() {
   const t = S.timer;
@@ -293,6 +293,8 @@ function renderTimer() {
   $('#tleft').textContent = left > 0 ? mmss(Math.ceil(left)) : '0:00';
   $('#tlabel').textContent = left > 0 ? T('Descanso') : T('Descanso terminado');
   $('#tnext').textContent = t.next ? T('Siguiente') + ': ' + t.next : '';
+  $('#tdone').textContent = t.label ? T('Serie hecha: {n}', { n: t.label }) : '';
+  el.classList.toggle('full', !!ui.restFull);
   $('#tfill').style.width = Math.max(0, Math.min(100, (1 - left / t.total) * 100)) + '%';
   $('#tring').style.setProperty('--p', Math.max(0, Math.min(100, left / t.total * 100)).toFixed(1));
   el.classList.toggle('fin', left <= 0);
@@ -352,8 +354,10 @@ document.querySelector('.tabbar').addEventListener('click', e => { const b = e.t
 $('#hsub').addEventListener('click', () => { ui.tab = 'ajustes'; ui.sub = null; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); });
 $('#livebar').addEventListener('click', () => { ui.tab = 'entreno'; ui.sub = null; render(); const c = document.querySelector('.ex.cur'); if (c) c.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); });
 $('#timer').addEventListener('click', e => {
-  const b = e.target.closest('button[data-tact]'); if (!b || !ui.timer) return;
+  const b = e.target.closest('button[data-tact]'); if (!ui.timer) return;
+  if (!b) { if (!ui.restFull) { ui.restFull = true; renderTimer(); } return; }
   const a = b.dataset.tact; if (a === 'stop') return stopTimer();
+  if (a === 'min') { ui.restFull = false; renderTimer(); return; }
   adjustTimer(+a);
 });
 document.addEventListener('pointerdown', () => { if (!ui.ac) { try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ui.ac = new AC(); } catch (e) { /* sin audio */ } } else if (ui.ac.state === 'suspended') ui.ac.resume(); }, { passive: true });
@@ -616,10 +620,10 @@ async function act(b) {
     case 'daydup': { const R = edR(), src = R.days[b.dataset.d], k = newDayKey(R); R.days[k] = { name: (src.name + ' ' + T('(copia)')).slice(0, 60), ex: clone(src.ex) }; R.order.splice(R.order.indexOf(b.dataset.d) + 1, 0, k); ui.rday = k; savedRoutine(R); render(); break; }
     case 'daydel': ui.confirm = 'dd:' + b.dataset.d; render(); break;
     case 'daydel-yes': { const R = edR(), k = b.dataset.d; R.order = R.order.filter(x => x !== k); delete R.days[k]; ui.confirm = null; ui.rday = null; ui.rex = null; savedRoutine(R); render(); toast(T('Día borrado. Su historial se conserva.')); break; }
-    case 'sharelink': { const R = edR(); await shareUrl(R.name, T('Mi rutina «{n}» para el Cuaderno de entreno', { n: R.name }), shareLink(R), T('Enlace copiado')); break; }
+    case 'sharelink': { const R = edR(); await shareUrl(R.name, T('Mi rutina «{n}» para FORJA', { n: R.name }), shareLink(R), T('Enlace copiado')); break; }
     case 'sharecode': await copyText(shareCode(edR()), T('Código copiado')); break;
     case 'sharefile': { const R = edR(); download('rutina-' + (norm(R.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cuaderno') + '.json', JSON.stringify(routinePayload(R), null, 1)); toast(T('Archivo descargado')); break; }
-    case 'shareapp': await shareUrl(T('Cuaderno de entreno'), T('Te paso el cuaderno que uso para apuntar mis entrenos.'), location.href.split('#')[0], T('Enlace copiado')); break;
+    case 'shareapp': await shareUrl(T('FORJA'), T('Te paso la app que uso para apuntar mis entrenos.'), location.href.split('#')[0], T('Enlace copiado')); break;
     case 'importr': try { showIncoming(parseShared($('#impr').value)); } catch (err) { toast(err.message); } break;
     case 'incoming-use': case 'incoming-keep': {
       const r = ui.incoming; if (!r) return;

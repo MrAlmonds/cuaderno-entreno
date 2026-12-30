@@ -21,7 +21,7 @@ function subMenu() {
     mrow('tools', T('Herramientas'), T('Calculadora de 1RM y de discos')) +
     mrow('datos', T('Copia y datos'), le ? T('Última copia: {d}', { d: fdate(le.slice(0, 10)) }) : T('Aún sin copia de seguridad')) +
     mrow('prefs', T('Preferencias'), T('Idioma, tema, sonido, instalar y compartir la app')) + '</section>';
-  h += '<p class="small muted" style="text-align:center">' + T('Cuaderno de entreno {v}, funciona sin conexión', { v: APP_VERSION }) + '</p>';
+  h += '<p class="small muted" style="text-align:center">' + T('FORJA {v}, funciona sin conexión', { v: APP_VERSION }) + '</p>';
   view.innerHTML = h;
 }
 
