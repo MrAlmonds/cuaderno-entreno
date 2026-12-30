@@ -246,7 +246,7 @@ function progVolumen() {
   S.sessions.forEach(s => { const w = weeks.find(x => x.m === monday(s.date)); if (!w) return; w.sets += nSets(s); w.vol += vol(s); w.n++; });
   if (!weeks.some(w => w.n)) return emptyCard(T('Cuando guardes sesiones verás aquí el volumen semanal.'));
   const lab = w => +w.m.slice(8) + '/' + +w.m.slice(5, 7), cw = weeks[weeks.length - 1], act = weeks.filter(w => w.n), t = today();
-  let h = '<section class="card"><div class="eyebrow">' + T('Series por semana, últimas 12') + '</div><div class="chart">' + barChart(weeks.map(w => ({ label: lab(w), y: w.sets })), { label: T('Series por semana') }) + '</div>';
+  let h = muscleMapHtml() + '<section class="card"><div class="eyebrow">' + T('Series por semana, últimas 12') + '</div><div class="chart">' + barChart(weeks.map(w => ({ label: lab(w), y: w.sets })), { label: T('Series por semana') }) + '</div>';
   h += '<div class="stats">' + kpi(cw.n + '/' + weeklyGoal(), T('sesiones esta semana')) + kpi(fmt(act.reduce((a, w) => a + w.n, 0) / act.length), T('sesiones por semana de media')) + kpi(fmt(act.reduce((a, w) => a + w.sets, 0) / act.length, 0), T('series por semana de media')) + '</div>';
   const pv = weeks.slice(-5, -1).filter(w => w.n), pavg = pv.length ? pv.reduce((a, w) => a + w.sets, 0) / pv.length : 0;
   if (pavg >= 10 && cw.sets > pavg * 1.5) h += '<p class="small note">' + T('Esta semana llevas bastantes más series que tu media reciente ({a} frente a {b}). Si notas más fatiga de la habitual, es normal: sube el volumen poco a poco.', { a: cw.sets, b: fmt(pavg, 0) }) + '</p>';
@@ -262,7 +262,7 @@ function progVolumen() {
     const v = (ms[g] || 0) / wk, p = (pm[g] || 0) / wk, st = v < 10 ? ['fl', 'Bajo'] : v <= 20 ? ['up', 'En rango'] : ['nf', 'Alto'], w = Math.min(100, v / 24 * 100);
     return '<div class="mb2"><div class="mh"><span>' + esc(gLabel(g)) + '</span><span class="chip ' + st[0] + '">' + T(st[1]) + '</span><b>' + fmt(v, 1) + '</b></div><div class="track" aria-hidden="true"><u></u><i style="width:' + w.toFixed(1) + '%"></i></div>' + (pm[g] ? '<small class="muted">' + T('Antes') + ': ' + fmt(p, 1) + ' ' + (v > p + 0.4 ? '▲' : v < p - 0.4 ? '▼' : '=') + '</small>' : '') + '</div>';
   }).join('') + '</div>';
-  h += '</section>' + muscleMapHtml() + matrixHtml() + ton;
+  h += '</section>' + matrixHtml() + ton;
   /* equilibrios */
   const f28 = addDays(t, -27), m28 = muscleSets(f28, t), pat = { push: 0, pull: 0 }, rep = [0, 0, 0];
   between(f28, t).forEach(s => s.ex.forEach(e => {

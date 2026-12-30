@@ -450,6 +450,7 @@ async function act(b) {
     case 'start': startDraft(b.dataset.day); break;
     case 'pday': ui.pday = b.dataset.day; render(); break;
     case 'startfree': startDraft('LIBRE'); break;
+    case 'gomap': ui.tab = 'progreso'; ui.sub = null; ui.prog = 'volumen'; render(); window.scrollTo(0, 0); break;
     case 'go': ui.tab = b.dataset.tab; ui.sub = null; render(); window.scrollTo(0, 0); break;
     case 'dismiss': ui.summary = null; render(); break;
     case 'hidebackup': S.settings.backupSnooze = addDays(today(), 3); flush(); render(); break;

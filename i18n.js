@@ -19,6 +19,9 @@ function DAYN() { return LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : [
 function DAYLONG() { return LANG === 'en' ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']; }
 
 const EN = {
+  /* v4.6: jerarquía */
+  'Lo más trabajado: {m}': 'Most trained: {m}',
+  'Sin series en los últimos 7 días': 'No sets in the last 7 days',
   /* entrenador */
   "Doble progresión": "Double progression",
   "Primero sumas repeticiones; al llegar al máximo en todas las series, subes peso.": "Add reps first; once every set hits the top of the range, add weight.",
