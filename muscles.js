@@ -50,7 +50,16 @@ function muscleMapHtml() {
     h += '<p><b>' + esc(gLabel(ui.mgroup)) + '</b><br><span class="small muted">' + (o ? T('{s} series y {d} días por semana.', { s: fmt(o.sets / wk, 1), d: fmt(o.days.size / wk, 1) }) : T('No hay series en este periodo.')) + (d != null ? ' ' + T('Última vez hace {d} días.', { d }) : '') + '</span></p>';
     if (o) h += '<div class="tablewrap"><table class="t"><tbody>' + Object.keys(o.ex).sort((a, b) => o.ex[b] - o.ex[a]).map(n => '<tr><td>' + esc(exName(n)) + '</td><td class="m">' + plural(fmt(o.ex[n] / wk, 1), 'serie', 'series') + '</td></tr>').join('') + '</tbody></table></div>';
   }
-  return fold('map', T('Mapa muscular'), h);
+  return '<section class="card" id="mmap"><h2 class="eyebrow">' + T('Mapa muscular') + '</h2>' + h + '</section>';
+}
+
+/* Vista rápida en Hoy: qué has trabajado en los últimos 7 días. Lleva al mapa completo. */
+function muscleMini(t) {
+  const now = groupWork(addDays(t, -6), t);
+  const fill = g => { const v = g && now[g] ? now[g].sets : 0; return !v ? 'var(--line)' : v < 5 ? 'color-mix(in srgb,var(--blue) 40%,var(--surface))' : v < 10 ? 'color-mix(in srgb,var(--blue) 70%,var(--surface))' : 'var(--blue)'; };
+  const fig = parts => '<svg viewBox="12 0 76 196" aria-hidden="true"><polygon points="' + BODY_BASE + '" fill="var(--line)"/>' + parts.map(([g, pts]) => '<polygon points="' + pts + '" fill="' + fill(g) + '"/>').join('') + '</svg>';
+  const top = Object.keys(now).filter(g => !NOT_LIFT.includes(g)).sort((a, b) => now[b].sets - now[a].sets).slice(0, 3);
+  return '<button class="musmini" data-act="gomap">' + fig(BODY[0]) + fig(BODY[1]) + '<span><b>' + T('Mapa muscular') + '</b><small>' + (top.length ? T('Lo más trabajado: {m}', { m: top.map(g => gLabel(g).toLowerCase()).join(', ') }) : T('Sin series en los últimos 7 días')) + '</small></span></button>';
 }
 
 /* Cambio de volumen (x) frente a cambio de rendimiento (y): últimas 4 semanas contra las 4 anteriores. */

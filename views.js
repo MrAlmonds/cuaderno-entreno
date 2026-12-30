@@ -69,7 +69,6 @@ function vHoy() {
   if (needsBackup() && !(S.settings.backupSnooze && S.settings.backupSnooze > t)) {
     h += '<div class="strip" role="status"><span><b>' + T('Copia de seguridad') + '</b> ' + (S.settings.lastExport ? T('La última es de hace {n} días.', { n: daysBetween(S.settings.lastExport.slice(0, 10), t) }) : T('Tus datos solo están en este teléfono.')) + '</span><button class="btn small" data-act="export">' + T('Exportar') + '</button><button class="x" data-act="hidebackup" aria-label="' + T('Ocultar tres días') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
-  h += weekCard(t);
   if (S.draft) {
     const d = S.draft, list = exList(d), dn = doneSets(d), pl = plannedSets(d, list);
     h += '<section class="card hero ' + dayTone(d.day, d.rid) + '"><div class="eyebrow">' + (d.pausedAt ? T('Sesión en pausa') : T('Sesión en curso')) + '</div><div class="herorow"><div class="heroday' + (d.day.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(d.day)) + '</div><div class="herotxt"><h2>' + esc(dayName(d.day)) + '</h2><p class="muted">' + T('{n} de {t} series hechas', { n: dn, t: pl }) + '</p></div></div><div class="pbar" aria-hidden="true"><i style="width:' + Math.min(100, pl ? dn / pl * 100 : 0) + '%"></i></div><button class="btn" data-act="go" data-tab="entreno">' + T('Continuar') + '</button></section>';
@@ -77,9 +76,9 @@ function vHoy() {
     h += '<section class="card hero"><div class="eyebrow">' + T('Empieza aquí') + '</div><div class="herotxt"><h2>' + T('Aún no tienes rutina') + '</h2><p class="muted">' + T('Elige una plantilla, importa la de otra persona o crea la tuya desde cero.') + '</p></div><button class="btn" data-act="gorutinas">' + T('Elegir rutina') + '</button><div class="herolinks"><button class="link" data-act="startfree">' + T('Entrenar sin rutina') + '</button></div></section>';
   } else {
     const nx = nextDay(), D = weekDay(R, R.days[nx]), wk = planWeek(R);
-    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.length, 'ejercicio', 'ejercicios') + ', ' + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + todayGoal(D) + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button>' + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
+    h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + todayGoal(D) + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar entreno') + '</button>' + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
-  h += progressCard(t);
+  h += weekCard(t) + progressCard(t);
   if (S.settings.nutrition && !ui.nutriOpen) {
     h += '<section class="card nutri-sum"><div class="row between"><div><div class="eyebrow">' + T('Nutrición de hoy') + '</div><p class="nk"><b>' + fmt(tg.kcal, 0) + ' kcal</b> <span class="muted">' + esc(tLabel(type)) + '</span></p></div><button class="link" data-act="nutri" aria-expanded="false">' + T('Ver macros') + '</button></div></section>';
   } else if (S.settings.nutrition) {
@@ -104,8 +103,8 @@ function weekCard(t) {
     const dt = dayType(dd);
     wk += '<div class="' + (dd === t ? 'today' : '') + '"><i class="' + (ss.length ? 'on ' + dayTone(ss[0].day, ss[0].rid) : dt === 'bike' ? 'bike' : '') + '" title="' + esc(tLabel(dt)) + '">' + (ss.length ? esc(ss[0].day === 'LIBRE' ? '✓' : ss[0].day) : dt === 'bike' ? esc(tLabel('bike').slice(0, 4).toLowerCase()) : '') + '</i>' + DAYN()[i] + '</div>';
   }
-  return '<section class="card weekcard"><div class="row between"><div class="eyebrow">' + esc(flong(t)) + '</div><span class="small muted">' + T('{n} de {g} sesiones', { n: cnt, g: goal }) + ', ' + plural(wsets, 'serie', 'series') + '</span></div><div class="week">' + wk + '</div>' +
-    (sk > 0 ? '<p class="small"><span class="chip up">' + T('Racha') + ' ' + plural(sk, 'semana', 'semanas') + '</span> <span class="muted">' + T('cumpliendo tu objetivo semanal') + '</span></p>' : '') + '</section>';
+  return '<section class="card weekcard"><div class="row between"><div><h2 class="eyebrow">' + T('Esta semana') + '</h2><p class="small muted">' + esc(flong(t)) + '</p></div><span class="small muted wkn">' + T('{n} de {g} sesiones', { n: cnt, g: goal }) + ', ' + plural(wsets, 'serie', 'series') + '</span></div><div class="week">' + wk + '</div>' +
+    (sk > 0 ? '<p class="small streak"><b>' + T('Racha') + ' ' + plural(sk, 'semana', 'semanas') + '</b> <span class="muted">' + T('cumpliendo tu objetivo semanal') + '</span></p>' : '') + '</section>';
 }
 /* Minutos previstos: lo que sueles tardar en ese día; sin historial, series por (trabajo + descanso). */
 function estMinutes(D, k) {
@@ -145,16 +144,16 @@ function progressCard(t) {
   const first = sortedSessions()[0].date, full = daysBetween(first, t) >= 13;
   const idx = strengthIndex().pts, now = idx[idx.length - 1], before = idx[idx.length - 2];
   const prs = prEvents().filter(p => daysBetween(p.date, t) < 7).length;
-  const row = (l, v, d) => '<li><span>' + l + '</span><b>' + v + '</b>' + (d || '<small></small>') + '</li>';
-  return '<section class="card"><div class="row between"><div class="eyebrow">' + T('Últimos 7 días') + '</div><button class="link" data-act="go" data-tab="progreso">' + T('Ver progreso') + '</button></div><ul class="wkrows">' +
-    row(T('Volumen'), fmt(cur.vol, 0) + ' kg', full ? dchip(cur.vol, prev.vol) : '') +
-    (now ? row(T('Índice de fuerza'), fmt(now.y), before ? dchip(now.y, before.y) : '') : '') +
-    row(T('Récords'), prs) + '</ul></section>';
+  const col = (v, l, d) => '<div><b>' + v + '</b><span>' + l + '</span>' + (d || '') + '</div>';
+  return '<section class="card"><div class="row between"><h2 class="eyebrow">' + T('Últimos 7 días') + '</h2><button class="link" data-act="go" data-tab="progreso">' + T('Ver progreso') + ' ›</button></div><div class="kpis">' +
+    col(fmt(cur.vol / 1000) + ' t', T('Volumen'), full ? dchip(cur.vol, prev.vol) : '') +
+    (now ? col(fmt(now.y), T('Índice de fuerza'), before ? dchip(now.y, before.y) : '') : '') +
+    col(prs, T('Récords')) + '</div>' + muscleMini(t) + '</section>';
 }
 /* Orden de la sesión, como la lista de salida de una competición. */
 function startList(D) {
   if (!D.ex.length) return '';
-  return '<ol class="startlist">' + D.ex.map(e => { const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : ''; return '<li><span>' + esc(exName(e.n)) + '</span><b>' + (e.s || 1) + ' × ' + range + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + '</b></li>'; }).join('') + '</ol>';
+  return '<details class="exlist" data-fold="hoyex"' + (ui.fold.hoyex ? ' open' : '') + '><summary>' + plural(D.ex.length, 'ejercicio', 'ejercicios') + '</summary><ol class="startlist">' + D.ex.map(e => { const t = tType(e), range = e.lo != null ? (e.lo === e.hi ? e.lo : e.lo + '-' + e.hi) : ''; return '<li><span>' + esc(exName(e.n)) + '</span><b>' + (e.s || 1) + ' × ' + range + (t === 'time' ? ' s' : t === 'dist' ? ' min' : '') + '</b></li>'; }).join('') + '</ol></details>';
 }
 function measureForm() {
   const dr = ui.mdraft || {}, val = id => ' value="' + esc(dr[id] || '') + '"';
