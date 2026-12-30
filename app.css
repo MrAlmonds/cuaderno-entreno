@@ -8,13 +8,13 @@
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff2) format("woff2")}
 :root{
-  --forge-blue:#194FE0; --forge-graphite:#202731; --forge-steel:#EEF1F5; --forge-polar:#86ABFF;
-  --bg:var(--forge-steel); --surface:#FFFFFF; --surface-alt:#E5EBF6; --surface-2:#E5EBF6;
-  --text-primary:var(--forge-graphite); --text-secondary:#384453; --text-muted:#566373;
-  --border:#CDD4DE; --border-strong:#677485;
+  --forge-blue:#1B3A9E; --forge-graphite:#2A2C30; --forge-steel:#E9E8E6; --forge-polar:#9DB4F5;
+  --bg:var(--forge-steel); --surface:#FFFFFF; --surface-alt:#E1E0DD; --surface-2:#E1E0DD;
+  --text-primary:var(--forge-graphite); --text-secondary:#43454A; --text-muted:#5C5E64;
+  --border:#CBCAC6; --border-strong:#74767C;
   --action-primary:var(--forge-blue); --action-primary-text:#FFFFFF; --action-secondary:var(--forge-graphite); --action-secondary-text:#FFFFFF;
   --success:#17734E; --danger:#B93636; --warning:#93600D; --info:#315C91;
-  --panel:var(--forge-graphite); --panel-text:#F7F9FC; --panel-muted:#C3CCDA; --panel-line:#414D60;
+  --panel:var(--forge-graphite); --panel-text:#F7F9FC; --panel-muted:#C9CACE; --panel-line:#4C4F55;
   --radius-xs:3px; --radius-sm:5px; --radius-md:8px; --radius-lg:12px; --radius-sheet:20px;
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
   --ease-forge:cubic-bezier(.22,1,.36,1); --ease-press:cubic-bezier(.4,0,.2,1);
@@ -23,23 +23,23 @@
 }
 :root{
   --ink:var(--text-primary); --muted:var(--text-muted); --line:var(--border); --rule:var(--border-strong);
-  --accent:var(--forge-blue); --accent-ink:var(--action-primary-text); --accent-soft:#E5EBF6;
+  --accent:var(--forge-blue); --accent-ink:var(--action-primary-text); --accent-soft:#E1E0DD;
   --black:var(--panel); --red:var(--danger); --blue:var(--info); --yellow:var(--accent); --green:var(--success);
   --good:var(--success); --good-soft:#E4F0EA; --warn:var(--warning); --warn-soft:#F7EBD3; --bad:var(--danger); --bad-soft:#F8E5E5;
-  --m1:var(--accent); --m2:#677485; --m3:#5B5660; --seg-on:var(--forge-graphite); --hi:var(--accent);
+  --m1:var(--accent); --m2:#74767C; --m3:#5B5660; --seg-on:var(--forge-graphite); --hi:var(--accent);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#151A22; --surface:#202731; --surface-alt:#2A3544; --surface-2:#2A3544;
-  --text-primary:#F7F9FC; --text-secondary:#D7DEE9; --text-muted:#ADBACE; --border:#414D60; --border-strong:#8290A6;
-  --accent:var(--forge-polar); --accent-ink:#151A22; --action-secondary:#EEF1F5; --action-secondary-text:#202731;
+  --bg:#161719; --surface:#222327; --surface-alt:#2E3034; --surface-2:#2E3034;
+  --text-primary:#F5F5F3; --text-secondary:#DADAD7; --text-muted:#B3B4B8; --border:#45474D; --border-strong:#86888E;
+  --accent:var(--forge-polar); --accent-ink:#161719; --action-secondary:#E9E8E6; --action-secondary-text:#222327;
   --success:#65C795; --danger:#FF817B; --warning:#E8B75A; --info:#8CB5EE;
-  --panel:#2A3544; --panel-line:#4A586E; --accent-soft:#2A3544; --good-soft:#17301F; --warn-soft:#33280F; --bad-soft:#3A1A1C; --m2:#ADBACE; --seg-on:#F7F9FC; color-scheme:dark}}
+  --panel:#2E3034; --panel-line:#52555C; --accent-soft:#2E3034; --good-soft:#17301F; --warn-soft:#33280F; --bad-soft:#3A1A1C; --m2:#B3B4B8; --seg-on:#F5F5F3; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#151A22; --surface:#202731; --surface-alt:#2A3544; --surface-2:#2A3544;
-  --text-primary:#F7F9FC; --text-secondary:#D7DEE9; --text-muted:#ADBACE; --border:#414D60; --border-strong:#8290A6;
-  --accent:var(--forge-polar); --accent-ink:#151A22; --action-secondary:#EEF1F5; --action-secondary-text:#202731;
+  --bg:#161719; --surface:#222327; --surface-alt:#2E3034; --surface-2:#2E3034;
+  --text-primary:#F5F5F3; --text-secondary:#DADAD7; --text-muted:#B3B4B8; --border:#45474D; --border-strong:#86888E;
+  --accent:var(--forge-polar); --accent-ink:#161719; --action-secondary:#E9E8E6; --action-secondary-text:#222327;
   --success:#65C795; --danger:#FF817B; --warning:#E8B75A; --info:#8CB5EE;
-  --panel:#2A3544; --panel-line:#4A586E; --accent-soft:#2A3544; --good-soft:#17301F; --warn-soft:#33280F; --bad-soft:#3A1A1C; --m2:#ADBACE; --seg-on:#F7F9FC; color-scheme:dark}
+  --panel:#2E3034; --panel-line:#52555C; --accent-soft:#2E3034; --good-soft:#17301F; --warn-soft:#33280F; --bad-soft:#3A1A1C; --m2:#B3B4B8; --seg-on:#F5F5F3; color-scheme:dark}
 
 /* El día se identifica por su código, no por un color. */
 .p0,.p1,.p2,.p3,.p4,.px{--day:var(--action-secondary);--on-day:var(--action-secondary-text)}
@@ -978,7 +978,7 @@ details.sess+details.sess{margin-top:-8px}
 .p2{--tone:#85600f;--tone-lit:#e8b75a}
 .p3{--tone:#a4471f;--tone-lit:#f2a07a}
 .p4{--tone:#5b5660;--tone-lit:#c3bac6}
-.px{--tone:var(--action-secondary);--tone-lit:#adbace}
+.px{--tone:var(--action-secondary);--tone-lit:#b3b4b8}
 /* marca inclinada bajo el identificador */
 .heroday,.pbadge,.sess .d,.dcode{position:relative}
 .heroday::after,.pbadge::after,.sess .d::after,.dcode::after{content:"";position:absolute;left:2px;bottom:-9px;width:28px;height:6px;background:var(--tone);transform:skewX(-14deg)}
@@ -1010,7 +1010,7 @@ details.sess+details.sess{margin-top:-8px}
 .predbig{font-size:15px}
 .predbig b{display:block;font:800 34px/1.1 var(--f);font-stretch:75%}
 @media (max-height:740px){.frest .fcue{display:none}.fpred{font-size:12.5px}}
-/* ---------- grafito y cobalto ----------
+/* ---------- titanio y azul profundo ----------
    Gris casi todo, blanco para las superficies y azul solo en la marca, la acción principal y lo seleccionado. */
 .sym{fill:var(--accent)}
 .logo{color:var(--forge-graphite)}

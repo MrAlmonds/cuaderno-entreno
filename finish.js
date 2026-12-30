@@ -49,13 +49,13 @@ async function drawPoster(m) {
   const fit = (text, size, weight, max) => { let s = size; do { g.font = weight + ' ' + s + 'px ' + F; s -= 4; } while (g.measureText(text).width > max && s > 24); };
   g.fillStyle = '#F7F9FC'; g.textBaseline = 'alphabetic';
   fit(m.name, 108, 800, W - 160); g.fillText(m.name, 80, 670);
-  g.font = '500 34px ' + MONO; g.fillStyle = '#C3CCDA'; g.fillText(d.sess ? flong(d.sess.date) : '', 80, 730);
+  g.font = '500 34px ' + MONO; g.fillStyle = '#C9CACE'; g.fillText(d.sess ? flong(d.sess.date) : '', 80, 730);
   d.rows.forEach((r, i) => {
     const y = 850 + i * 110;
-    g.fillStyle = '#414D60'; g.fillRect(80, y - 74, W - 160, 2);
+    g.fillStyle = '#4C4F55'; g.fillRect(80, y - 74, W - 160, 2);
     g.fillStyle = '#F7F9FC'; g.font = '450 40px ' + F; g.fillText(r[0], 80, y);
     g.textAlign = 'right'; g.font = '800 68px ' + F; g.fillText(r[1], W - 300, y);
-    g.font = '600 30px ' + MONO; g.fillStyle = '#C3CCDA'; g.fillText(r[2], W - 80, y); g.textAlign = 'left';
+    g.font = '600 30px ' + MONO; g.fillStyle = '#C9CACE'; g.fillText(r[2], W - 80, y); g.textAlign = 'left';
   });
   g.fillStyle = token('--forge-polar'); g.font = 'italic 800 52px ' + F; g.fillText('FORJA', 80, H - 60);
   return new Promise(res => c.toBlob(res, 'image/png'));
