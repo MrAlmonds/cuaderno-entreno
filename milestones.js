@@ -98,13 +98,13 @@ async function shareYear() {
   try { await document.fonts.load('900 100px Archivo'); } catch (e) { /* fuente del sistema */ }
   const font = (w, s) => { g.font = w + ' ' + s + 'px Archivo, sans-serif'; };
   const fit = (txt, w, s, x, y) => { font(w, s); while (g.measureText(txt).width > W - 2 * x && s > 24) font(w, s -= 4); g.fillText(txt, x, y); };
-  g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
-  ['#c9202a', '#1656b0', '#f4c20d', '#16784a'].forEach((col, i) => { g.fillStyle = col; g.fillRect(i * W / 4, 0, W / 4, 28); });
+  g.fillStyle = token('--forge-graphite'); g.fillRect(0, 0, W, H);
+  g.fillStyle = token('--forge-blue'); g.fillRect(0, 0, W, 28);
   g.fillStyle = '#fff'; fit(T('Tu año {y}', { y: a.y }), 900, 110, 80, 200);
   let y = 370;
-  yearRows(a).forEach(r => { g.fillStyle = '#fff'; fit(r[0], 900, 110, 80, y); g.fillStyle = '#a2a29a'; fit(r[1], 600, 38, 80, y + 52); y += 175; });
+  yearRows(a).forEach(r => { g.fillStyle = '#fff'; fit(r[0], 900, 110, 80, y); g.fillStyle = '#C3CCDA'; fit(r[1], 600, 38, 80, y + 52); y += 175; });
   [[T('Tu ejercicio favorito'), a.fav && exName(a.fav)], [T('Tu mayor progresión'), a.up && exName(a.up.n) + ' +' + fmt(a.up.v, 0) + ' %']].forEach(([l, v]) => {
-    if (!v) return; g.fillStyle = '#a2a29a'; fit(l, 600, 34, 80, y); g.fillStyle = '#f4c20d'; fit(v, 900, 58, 80, y + 66); y += 140;
+    if (!v) return; g.fillStyle = '#C3CCDA'; fit(l, 600, 34, 80, y); g.fillStyle = token('--forge-polar'); fit(v, 900, 58, 80, y + 66); y += 140;
   });
   const blob = await new Promise(res => c.toBlob(res, 'image/png')); if (!blob) return;
   const name = 'entreno-' + a.y + '.png', file = new File([blob], name, { type: 'image/png' });
