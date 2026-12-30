@@ -662,3 +662,38 @@ button.fwhy{display:flex;align-items:center;gap:10px;background:none;border:0;pa
 .wkh{display:flex;align-items:center;gap:10px}.wkh b{flex:none;min-width:82px}.wkh select{flex:1;min-width:0}
 .wkf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wkf input{min-width:0;width:100%}
 .t.rxt th{text-align:left;font-size:12px;color:var(--muted)}.t.rxt tr.out td{color:var(--muted)}
+
+/* Jerarquía: un título claro por bloque, una sola acción principal y los enlaces en segundo plano */
+h2.eyebrow{margin:0;font:900 18px/1.2 var(--f);font-stretch:108%}
+.card .row.between>.link{text-decoration:none;font-weight:800}
+.hero .eyebrow{font-size:13.5px;opacity:.85}
+.hero .rlink{text-decoration:none;opacity:.85}
+.hero h2{font-size:30px}
+.hero .goal{border:0;background:color-mix(in srgb,#000 18%,transparent);padding:12px 14px}
+.hero.p2 .goal,.hero.p4 .goal{background:color-mix(in srgb,#fff 45%,transparent)}
+.hero .goal b{font-size:12.5px;opacity:.85}
+.hero .goal p{margin-top:5px;font-size:15px}
+.exlist{border-block:1px solid color-mix(in srgb,currentColor 32%,transparent);margin-top:-4px}
+.exlist summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:800;font-size:15px}
+.exlist summary::-webkit-details-marker{display:none}
+.exlist summary::after{content:"";width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.exlist[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.herolinks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-top:-10px}
+.hero .herolinks .link{justify-content:center;text-decoration:none;font-size:13.5px;opacity:.92;text-align:center;line-height:1.2}
+.weekcard{gap:12px}
+.weekcard .wkn{font-weight:800;color:var(--ink)}
+.week i{max-width:36px;font-size:14px}
+.streak{border-top:1px solid var(--line);padding-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpis div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.kpis b{font:900 34px/1 var(--f);font-stretch:66%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis span{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+.musmini{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:var(--surface-2);border:0;padding:10px 12px}
+.musmini svg{flex:none;width:34px;height:86px}
+.musmini span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;margin-left:8px}
+.musmini b{font:850 15px/1.2 var(--f)}
+.musmini small{font-size:13px;color:var(--muted)}
+.musmini::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.logo{width:36px}
+.tabbar svg.bb{width:36px;height:25px;margin-block:-1px 0}
+.tabbar .main .dot{left:calc(50% + 18px)}
