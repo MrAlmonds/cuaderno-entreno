@@ -260,6 +260,7 @@ function exCard(e, i, d, isCur) {
   h += gripLine(e, i, d, last);
   if (e.note) h += '<div class="line exnote">' + esc(e.note) + '</div>';
   h += '<div class="line sg' + (sg && sg.kind === 'up' ? '' : ' hold') + '">' + (last ? T('Última vez ({d})', { d: fdate(last.date) }) + ': ' + setsHtml(t, last.sets) : T('Sin registros todavía')) + (sg ? '<br><b>' + esc(sg.txt) + '</b>' : '') + '</div>';
+  h += predLine(e, i, d, rows, last, sg);
   h += '<button class="link whybtn" data-act="why" data-i="' + i + '" aria-haspopup="dialog">' + (sg ? T('Por qué y opciones de progresión') : T('Progresión')) + '</button>';
   if (ui.guide === 'c:' + e.n && info) h += guideHtml(info);
   const barbell = !!(info && info.eq === 'bb');
@@ -280,6 +281,7 @@ function exCard(e, i, d, isCur) {
     if (t === 'w') h += '<div class="unit"><input id="w-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="w" inputmode="decimal" autocomplete="off" aria-label="' + T('Peso, serie {n}', { n: j + 1 }) + '" placeholder="' + fmtIn(phW) + '" value="' + esc(v.w ?? '') + '"><em>kg</em></div>';
     h += '<div class="unit"><input id="r-' + i + '-' + j + '" data-i="' + i + '" data-j="' + j + '" data-k="r" inputmode="numeric" autocomplete="off" aria-label="' + (t === 'time' ? T('Segundos, serie {n}', { n: j + 1 }) : t === 'dist' ? T('Minutos, serie {n}', { n: j + 1 }) : T('Repeticiones, serie {n}', { n: j + 1 })) + '" placeholder="' + esc(phR) + '" value="' + esc(v.r ?? '') + '"><em>' + (t === 'time' ? 's' : t === 'dist' ? 'min' : 'reps') + '</em></div>';
     h += '<button class="check" data-act="check" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + !!v.done + '" aria-label="' + T('Serie {n} hecha', { n: j + 1 }) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>';
+    const res = predResult(v); if (res) h += '<p class="predres' + (predHit(v) === false ? ' out' : '') + '">' + res + '</p>';
   }
   h += '</div><div class="exbtns">' + (info ? '<button class="btn soft small" data-act="guide" data-v="c:' + esc(e.n) + '" aria-expanded="' + (ui.guide === 'c:' + e.n) + '">' + T('Técnica') + '</button>' : '') +
     '<button class="btn soft small" data-act="exopts" data-i="' + i + '" aria-haspopup="dialog">' + T('Opciones') + '</button></div></article>';

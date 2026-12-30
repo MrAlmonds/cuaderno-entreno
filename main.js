@@ -156,6 +156,7 @@ function importData(o, dry) {
     if (isFinite(+st.weightGoal) && st.weightGoal != null) S.settings.weightGoal = +st.weightGoal;
     if (Array.isArray(st.weekPattern) && st.weekPattern.length === 7 && st.weekPattern.every(x => ['train', 'bike', 'rest'].includes(x))) S.settings.weekPattern = st.weekPattern.slice();
     if (typeof st.nutrition === 'boolean') S.settings.nutrition = st.nutrition;
+    if (['show', 'blind', 'off'].includes(st.pred)) S.settings.pred = st.pred;
     if (o.dayTypes && typeof o.dayTypes === 'object') Object.keys(o.dayTypes).forEach(k => { if (!S.dayTypes[k] && ['train', 'bike', 'rest'].includes(o.dayTypes[k])) S.dayTypes[k] = o.dayTypes[k]; });
   }
   if (dry) return { ns, nm, dup, fixed };
@@ -193,7 +194,7 @@ function exportCsv() {
   const sep = LANG === 'es' ? ';' : ',', dec = x => x == null ? '' : LANG === 'es' ? String(x).replace('.', ',') : String(x);
   const q = x => { x = String(x == null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; /* que la hoja no lo lea como fórmula */ return /[";,\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
   const rows = [[T('Fecha'), T('Sesión'), T('Ejercicio'), T('Serie'), T('Tipo'), 'kg / km', T('Reps / segundos / minutos'), T('Duración (min)'), 'RIR', T('Descanso real (s)'), T('Agarre')]];
-  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '', z.rir != null ? rirTxt(z.rir) : '', z.gap || '', gripLabel(e.grip)]))));
+  sortedSessions().forEach(s => s.ex.forEach(e => e.sets.forEach((z, j) => rows.push([s.date, dayName(s.day, s), exName(e.n), j + 1, SET_KINDS[z.k] ? T(SET_KINDS[z.k][0]) : '', dec(z.w), dec(z.r), s.dur || '', z.rir != null ? rirTxt(z.rir) : '', z.gap || '', gripLabel(e.grip), z.p ? z.p.lo : '', z.p ? z.p.hi : '']))));
   const text = '\ufeff' + rows.map(r => r.map(q).join(sep)).join('\r\n');
   const blob = new Blob([text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'cuaderno-entreno-' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -213,7 +214,7 @@ async function exportData() {
   flush();
   const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics,
     routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos, gyms: S.gyms, gym: S.gym, coach: S.coach,
-    settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition }, dayTypes: S.dayTypes };
+    settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition, pred: st.pred }, dayTypes: S.dayTypes };
   const who = norm(S.profile.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name = 'cuaderno-entreno-' + (who ? who + '-' : '') + today() + '.json', text = JSON.stringify(payload, null, 1);
   const mark = () => { S.settings.lastExport = new Date().toISOString(); flush(); render(); toast(T('Copia exportada')); };
   try {
@@ -375,7 +376,7 @@ view.addEventListener('input', e => {
   if (liveField(t)) return;
   if (t.id === 'hq') { ui.hq = t.value; render(); return; }
   if (ui.tab === 'entreno' && d) {
-    if (t.dataset.k) { const ex = ui.cur[+t.dataset.i]; if (!ex) return; const j = +t.dataset.j; d.vals[ex.n] = d.vals[ex.n] || []; d.vals[ex.n][j] = d.vals[ex.n][j] || {}; d.vals[ex.n][j][t.dataset.k] = t.value; save(); return; }
+    if (t.dataset.k) { const ex = ui.cur[+t.dataset.i]; if (!ex) return; const j = +t.dataset.j; d.vals[ex.n] = d.vals[ex.n] || []; d.vals[ex.n][j] = d.vals[ex.n][j] || {}; d.vals[ex.n][j][t.dataset.k] = t.value; save(); if (t.dataset.k === 'w') predRefresh(+t.dataset.i); return; }
     if (t.id === 'snote') { d.note = t.value; save(); return; }
     if (t.id === 'sdate') { d.date = t.value || today(); save(); return; }
   }
@@ -390,6 +391,7 @@ view.addEventListener('change', e => {
   if (t.id === 'rnotify') { setRestNotify(t.checked); return; }
   if (t.id === 'wake') { S.settings.wake = t.checked; save(); keepAwake(); return; }
   if (t.id === 'nutri') { S.settings.nutrition = t.checked; save(); return; }
+  if (t.id === 'predmode') { S.settings.pred = t.value; save(); render(); return; }
   if (t.id === 'defrest') { const v = num(t.value); if (v == null || v < 10 || v > 900) { toast(T('Escribe los segundos (10-900)')); render(); return; } S.settings.defaultRest = Math.round(v); save(); return; }
   if (t.id === 'pname') { S.profile.name = t.value.trim().slice(0, 30); save(); render(); return; }
   if (t.dataset.pf) { S.profile[t.dataset.pf] = t.value; save(); return; }
@@ -423,6 +425,7 @@ $('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.she
 function markDone(i, j) {
   const d = S.draft, ex = ui.cur[i], v = d.vals[ex.n][j];
   v.done = true;
+  if (!d.editingId) predFreeze(ex, d, j);
   /* descanso real: desde la serie anterior del ejercicio, salvo que en medio haya habido una pausa o una interrupción larga */
   const prevAt = Math.max(0, ...d.vals[ex.n].map(z => z && z !== v && z.done && z.at || 0));
   v.at = Date.now(); delete v.gap;

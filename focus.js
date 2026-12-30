@@ -93,6 +93,8 @@ function focusPad(s) {
   const allDone = pending < 0, editing = !!v.done;
   const step = k === 'w' ? (t === 'dist' ? 0.5 : focusStep(e)) : t === 'time' ? 5 : 1;
   let h = '<div class="fpad">';
+  if (!v.done && t === 'w') { const w = num(s.shown('w')), p = w > 0 && predDraft(e, s.d, j, w); if (p) h += '<p class="fpred">' + predText(p, w, j) + '</p>'; }
+  else if (predResult(v)) h += '<p class="fpred">' + predResult(v) + '</p>';
   h += '<div class="ffields">' + fields.map(f => '<button class="ffield" data-f="field" data-v="' + f + '" aria-pressed="' + (f === k) + '"><b class="' + (v[f] != null && v[f] !== '' ? '' : 'ghost') + '">' + (esc(s.shown(f)) || '0') + '</b><small>' + unitOf(t, f) + '</small></button>').join('') + (effort ? '<button class="ffield frir" data-f="field" data-v="rir" aria-pressed="' + (k === 'rir') + '"><b class="' + (v.rir != null ? '' : 'ghost') + '">' + (v.rir != null ? rirTxt(v.rir) : '—') + '</b><small>RIR</small></button>' : '') + '</div>';
   h += k === 'rir' ? rirChips(j, v.rir) : '<div class="fsteps"><button data-f="step" data-v="' + -step + '" aria-label="' + T('Restar {v}', { v: fmt(step, 2) }) + '">−' + fmt(step, 2) + '</button>' +
     (k === 'w' && t === 'w' ? '<button class="fchoose" data-f="stepsize" aria-label="' + T('Salto de {v} kg. Toca para cambiarlo', { v: fmt(step, 2) }) + '">±' + fmt(step, 2) + '</button>' : '') +
@@ -120,6 +122,9 @@ function focusRest(s) {
   /* la serie que acabas de hacer: aquí es cuando mejor se recuerda el esfuerzo */
   let done = -1, at = 0; s.vals.forEach((z, q) => { if (z && z.done && z.at >= at) { at = z.at; done = q; } });
   if (s.effort && done >= 0 && s.vals[done].k !== 'w') h += '<div class="fask"><span>' + T('¿Cuántas más podrías haber hecho en la serie {n}?', { n: done + 1 }) + '</span>' + rirChips(done, s.vals[done].rir) + '</div>';
+  if (done >= 0 && predResult(s.vals[done])) h += '<p class="small fcue">' + T('Serie {n}', { n: done + 1 }) + ': ' + predResult(s.vals[done]) + '</p>';
+  const uw = up != null && t === 'w' ? num(s.shown('w')) : null, pr = uw > 0 ? predDraft(e, s.d, j, uw) : null;
+  if (pr) h += '<p class="fpred">' + predText(pr, uw, j) + '</p>';
   if (up != null) h += '<div class="fup"><span>' + T('Ahora toca') + ': ' + T('serie {j} de {n}', { j: j + 1, n: s.rows }) + '</span><b>' + esc(next) + '</b>' + (ls ? '<small>' + T('Última vez ({d})', { d: fdate(s.last.date) }) + ': ' + esc(setTxt(t, ls)) + '</small>' : '') + '</div>';
   else if (cur) h += '<div class="fup"><span>' + T('Ahora toca') + '</span><b>' + esc(exName(cur.e.n)) + '</b></div>';
   if (w >= gymBar()) h += loadedBar(w);

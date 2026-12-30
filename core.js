@@ -1,7 +1,7 @@
 'use strict';
 /* Cuaderno de entreno: estado, almacenamiento por perfil, utilidades, dominio y gráficos.
    Datos en IndexedDB (copia en localStorage), sin servidor. */
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.3.0';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- valores por defecto ---------- */
@@ -343,12 +343,15 @@ function setsHtml(t, sets) { return '<span class="sets-t">' + sets.map(z => '<sp
 const SET_KINDS = { w: ['Calentamiento', 'C'], f: ['Al fallo', 'F'], d: ['Drop set', 'D'] };
 const KIND_ORDER = ['', 'w', 'f', 'd'];
 /* Lo que lleva una serie además de peso y repeticiones. Guardar, editar e importar pasan por aquí. */
-/* rir: repeticiones que quedaban en la recámara, 0 a 4 (4 = cuatro o más). Opcional.
+/* p: lo que se predijo antes de la serie, { lo, hi, w, src, b } (predict.js).
+   rir: repeticiones que quedaban en la recámara, 0 a 4 (4 = cuatro o más). Opcional.
    gap: segundos desde que se marcó la serie anterior del mismo ejercicio (incluye hacer la serie). Opcional. */
 function setExtras(z) {
   const o = z && Object.hasOwn(SET_KINDS, z.k) ? { k: z.k } : {};
   if (z && Number.isInteger(z.rir) && z.rir >= 0 && z.rir <= 4) o.rir = z.rir;
   if (z && Number.isFinite(z.gap) && z.gap >= 20 && z.gap <= 600) o.gap = Math.round(z.gap);
+  const p = z && z.p;
+  if (p && Number.isInteger(p.lo) && Number.isInteger(p.hi) && p.lo >= 0 && p.hi >= p.lo && p.hi <= 999 && Number.isFinite(p.w) && p.w > 0) o.p = { lo: p.lo, hi: p.hi, w: p.w, src: p.src === 'p' ? 'p' : 'o', ...(p.b ? { b: 1 } : {}) };
   return o;
 }
 function rirTxt(n) { return n >= 4 ? '4+' : String(n); }
