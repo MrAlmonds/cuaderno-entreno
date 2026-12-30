@@ -160,7 +160,6 @@ label.row[for] input[type=checkbox]{flex:none}
 .tips li::before{content:counter(t);grid-row:span 2;font:900 34px/1 var(--f);font-stretch:62%}
 .tips li span{font-size:13.5px;color:var(--muted)}
 
-.nutri-sum .nk{margin:4px 0 0}.nutri-sum .nk b{font:900 30px/1 var(--f);font-stretch:70%;margin-right:4px}
 .kcal{display:flex;align-items:baseline;gap:8px}
 .kcal b{font:900 72px/.85 var(--f);font-stretch:62%}
 .kcal span{color:var(--muted);font-weight:700}
@@ -803,7 +802,6 @@ body[data-tab="hoy"] header.top h1{position:absolute;width:1px;height:1px;overfl
 .kpis b{grid-area:1/2;font:750 28px/1 var(--f);font-stretch:85%}
 .kpis small{grid-area:1/3;text-align:right;margin:0}
 .musmini{border-radius:var(--radius-md)}
-.nutri-sum .nk b{font-size:32px;font-weight:750;font-stretch:85%}
 
 /* ---- Entrenamiento activo ---- */
 .live{background:var(--panel);color:var(--panel-text);padding-block:14px 14px}
@@ -1054,6 +1052,27 @@ details.sess+details.sess{margin-top:-8px}
 .bmfig{display:flex;align-items:center;gap:14px;margin-top:18px}
 .bmfig .seg{flex:1}
 
+/* ---------- comidas ---------- */
+.kcal.fk b{font:800 56px/.9 var(--f);font-stretch:70%}
+.fbar{height:8px;background:color-mix(in srgb,var(--ink) 10%,var(--surface))}
+.fbar i{display:block;height:100%;background:var(--accent)}
+.fbar.over i{background:var(--warn)}
+.fdnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fdnav b{font:850 18px/1.2 var(--f);text-align:center}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;flex-shrink:0}
+.frow span{min-width:0;overflow-wrap:anywhere}
+.frow b{font-weight:700;font-size:15px}
+.frow small{display:block;color:var(--muted);font-size:12.5px}
+.frow em{font:500 13px var(--mono);font-style:normal;white-space:nowrap}
+.meal{gap:4px}
+.fh{font:800 13px/1.2 var(--f);color:var(--muted);margin:12px 0 2px;flex-shrink:0}
+.fsaved{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#flist .btn{flex-shrink:0;margin-top:12px}
+.fsrc{padding:0 0 8px}
+.scanbox{position:relative;background:#000;aspect-ratio:4/3;max-height:42vh;overflow:hidden}
+.scanbox[hidden]{display:none}
+.scanbox video{width:100%;height:100%;object-fit:cover}
+.scanbox i{position:absolute;left:12%;right:12%;top:50%;height:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 /* ---------- caminatas y bici ---------- */
 .mvtot{font-family:var(--mono);font-size:12px}
 .mvlist{list-style:none;margin:4px 0 0;padding:0}

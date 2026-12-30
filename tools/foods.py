@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Genera foods.js con la tabla CIQUAL 2025 (Anses, Licence Ouverte) desde la web oficial.
+Uso: python3 tools/foods.py
+La lista de abajo elige alimentos y les pone nombre; los valores salen tal cual de la tabla.
+"-" queda como null. "traces" y "< x" (por debajo del límite de medida) quedan como 0."""
+import json, pathlib, urllib.request
+
+FOODS = """
+# cereales, pasta, pan
+9100|Arroz blanco, crudo|Rice, white, raw
+9104|Arroz blanco, cocido|Rice, white, cooked
+9119|Arroz basmati, crudo|Rice, basmati, raw
+9125|Arroz basmati, cocido|Rice, basmati, cooked
+9102|Arroz integral, crudo|Rice, wholegrain, raw
+9103|Arroz integral, cocido|Rice, wholegrain, cooked
+9810|Pasta seca, cruda|Pasta, dry, raw
+9811|Pasta, cocida|Pasta, cooked
+9870|Pasta integral seca, cruda|Pasta, wholewheat, dry, raw
+9821|Pasta al huevo seca, cruda|Egg pasta, dry, raw
+9683|Cuscús, cocido|Couscous, cooked
+9340|Quinoa, cruda|Quinoa, raw
+9341|Quinoa, cocida|Quinoa, cooked
+9690|Bulgur, crudo|Bulgur, raw
+9691|Bulgur, cocido|Bulgur, cooked
+9310|Avena en grano, cruda|Oats, raw
+32140|Copos de avena|Oat flakes
+9313|Gachas de avena (cocidas en agua)|Porridge (oats cooked in water)
+32014|Cereales de maíz (corn flakes)|Corn flakes
+32004|Muesli|Muesli
+9435|Harina de trigo|Wheat flour
+7001|Pan de barra (baguette)|Baguette
+7110|Pan integral|Wholemeal bread
+7200|Pan de molde|Sliced sandwich bread
+7111|Pan de molde integral|Wholemeal sliced bread
+7180|Pan de pita|Pita bread
+7815|Tortilla de trigo (wrap)|Wheat tortilla wrap
+7813|Tortilla de maíz (wrap)|Corn tortilla wrap
+7300|Biscotes|Rusks
+7351|Galletas saladas de trigo|Wheat crackers
+24000|Galleta|Biscuit (cookie)
+7603|Cruasán|Croissant
+23880|Rosquilla (donut) con azúcar|Doughnut with sugar
+# patata
+4008|Patata, cruda|Potato, raw
+4003|Patata, cocida|Potato, boiled
+4026|Patata, asada al horno|Potato, baked
+4015|Patata, salteada con grasa|Potato, sautéed with fat
+4032|Patatas fritas congeladas, fritas|French fries, frozen, deep-fried
+4030|Patatas fritas congeladas, al horno|French fries, frozen, oven baked
+4004|Patatas fritas de bolsa|Potato crisps
+4047|Puré de patata|Mashed potatoes
+4101|Boniato, crudo|Sweet potato, raw
+4102|Boniato, cocido|Sweet potato, cooked
+# legumbres y vegetales con proteína
+20359|Lentejas, secas|Lentils, dried
+20360|Lentejas, cocidas|Lentils, boiled
+20516|Garbanzos, secos|Chickpeas, dried
+20507|Garbanzos, cocidos|Chickpeas, boiled
+20532|Garbanzos de bote, escurridos|Chickpeas, canned, drained
+20501|Alubias blancas, secas|Haricot beans, dried
+20502|Alubias blancas, cocidas|Haricot beans, boiled
+20511|Alubias blancas de bote, escurridas|Haricot beans, canned, drained
+20524|Alubias rojas de bote, escurridas|Red kidney beans, canned, drained
+20503|Alubias rojas, cocidas|Red kidney beans, boiled
+20072|Guisantes, crudos|Green peas, raw
+20037|Guisantes, cocidos|Green peas, cooked
+20904|Tofu natural|Tofu, plain
+20917|Tempeh|Tempeh
+25598|Seitán|Seitan
+# carne
+36017|Pechuga de pollo sin piel, cruda|Chicken breast, skinless, raw
+36018|Pechuga de pollo sin piel, a la plancha|Chicken breast, skinless, grilled
+36024|Muslo de pollo (carne), crudo|Chicken leg meat, raw
+36030|Muslo de pollo (carne), cocido|Chicken leg meat, boiled
+36005|Pollo con piel, asado|Chicken with skin, roasted
+36304|Filete de pavo, crudo|Turkey escalope, raw
+36306|Filete de pavo, a la plancha|Turkey escalope, grilled
+6250|Ternera picada 5 % grasa, cruda|Minced beef 5% fat, raw
+6251|Ternera picada 5 % grasa, cocinada|Minced beef 5% fat, cooked
+6254|Ternera picada 15 % grasa, cruda|Minced beef 15% fat, raw
+6255|Ternera picada 15 % grasa, cocinada|Minced beef 15% fat, cooked
+6256|Ternera picada 20 % grasa, cruda|Minced beef 20% fat, raw
+6116|Solomillo de ternera, crudo|Beef tenderloin, raw
+6105|Lomo bajo de ternera, asado|Beef sirloin steak, roasted
+6207|Cadera de ternera, a la plancha|Beef rump steak, grilled
+6210|Rosbif, asado|Roast beef
+28204|Solomillo de cerdo, crudo|Pork tenderloin, raw
+28203|Solomillo de cerdo, cocinado|Pork tenderloin, cooked
+28302|Lomo de cerdo, crudo|Pork loin, raw
+28451|Lomo de cerdo, asado|Pork loin, roasted
+28100|Chuleta de cerdo, cruda|Pork chop, raw
+21500|Chuleta de cordero, cruda|Lamb cutlet, raw
+34001|Conejo, crudo|Rabbit, raw
+34002|Conejo, cocinado|Rabbit, cooked
+28812|Jamón curado|Dry-cured ham
+28845|Jamón serrano|Serrano ham
+28900|Jamón cocido extra|Cooked ham, superior quality
+28964|Fiambre de pavo en lonchas|Sliced turkey ham
+28963|Fiambre de pollo en lonchas|Sliced chicken ham
+28727|Beicon (lomo)|Back bacon
+30350|Salami|Salami
+30789|Mortadela|Mortadella
+# pescado y marisco
+26036|Salmón de piscifactoría, crudo|Salmon, farmed, raw
+26230|Salmón de piscifactoría, al horno|Salmon, farmed, baked
+26229|Salmón, a la plancha sin grasa|Salmon, grilled without fat
+26037|Salmón ahumado|Smoked salmon
+26053|Atún fresco, crudo|Tuna, raw
+26041|Atún, al horno|Tuna, baked
+26039|Atún al natural, escurrido|Tuna canned in brine, drained
+26245|Atún en aceite de girasol, escurrido|Tuna in sunflower oil, drained
+26044|Merluza, cruda|Hake, raw
+26043|Bacalao fresco, crudo|Cod, raw
+26023|Bacalao, al horno|Cod, baked
+26088|Dorada de piscifactoría, cruda|Gilthead seabream, farmed, raw
+27031|Dorada, al horno|Gilthead seabream, baked
+26058|Lenguado, crudo|Sole, raw
+26051|Caballa, cruda|Mackerel, raw
+26065|Sardina, cruda|Sardine, raw
+26034|Sardinas en aceite, escurridas|Sardines in oil, drained
+26079|Boquerón, crudo|Anchovy, raw
+26000|Boquerones en vinagre y aceite, escurridos|Anchovies marinated in oil, drained
+27008|Trucha de piscifactoría, cruda|Trout, farmed, raw
+10021|Gambas o langostinos, crudos|Prawns or shrimp, raw
+10007|Gambas o langostinos, cocidos|Prawns or shrimp, boiled
+10001|Calamar, crudo|Squid, raw
+10018|Pulpo, crudo|Octopus, raw
+10079|Pulpo, cocido|Octopus, cooked
+10013|Mejillones, cocidos|Mussels, boiled
+26046|Surimi (palitos de cangrejo)|Surimi crab sticks
+# huevos y lácteos
+22000|Huevo, crudo|Egg, raw
+22010|Huevo duro|Egg, hard-boiled
+22014|Huevo pasado por agua|Egg, soft-boiled
+22011|Huevo escalfado|Egg, poached
+22505|Huevo frito sin grasa añadida|Egg, fried without added fat
+22502|Huevos revueltos con grasa|Scrambled eggs with fat
+22001|Clara de huevo, cruda|Egg white, raw
+22002|Yema de huevo, cruda|Egg yolk, raw
+19016|Leche entera|Whole milk
+19033|Leche semidesnatada|Semi-skimmed milk
+19050|Leche desnatada|Skimmed milk
+19060|Leche semidesnatada sin lactosa (reducida)|Semi-skimmed milk, reduced lactose
+18900|Bebida de soja natural|Soy drink, plain
+18107|Bebida de almendra sin azúcar añadido|Almond drink, no added sugar
+18899|Bebida de avena sin azúcar añadido|Oat drink, no added sugar
+19593|Yogur natural|Plain yogurt
+19594|Yogur natural desnatado|Plain yogurt, 0% fat
+19860|Yogur griego natural|Greek yogurt, plain
+19575|Yogur de sabores azucarado|Flavoured yogurt, sweetened
+19865|Kéfir de leche|Milk kefir
+19644|Queso fresco batido (quark) 0 %|Quark, 0% fat
+19646|Queso fresco batido (quark) 2-3 %|Quark, 2-3% fat
+19590|Mozzarella de vaca|Mozzarella
+19585|Ricota|Ricotta
+12120|Parmesano|Parmesan
+12115|Emmental|Emmental
+12736|Gouda|Gouda
+12729|Edam|Edam
+12726|Cheddar|Cheddar
+12122|Queso de oveja curado (pecorino)|Pecorino (ewe's milk cheese)
+12805|Queso de cabra fresco|Fresh goat's cheese
+12300|Queso fundido en lonchas|Processed cheese slices
+19415|Nata 30 % grasa|Cream, 30% fat
+16403|Mantequilla con sal|Salted butter
+# grasas, salsas, dulces
+17270|Aceite de oliva virgen extra|Extra virgin olive oil
+17440|Aceite de girasol|Sunflower oil
+11054|Mayonesa|Mayonnaise
+11079|Mayonesa ligera|Light mayonnaise
+11008|Kétchup|Ketchup
+11013|Mostaza|Mustard
+11018|Vinagre|Vinegar
+11104|Salsa de soja|Soy sauce
+11179|Salsa pesto|Pesto
+20068|Tomate concentrado|Tomato paste
+20170|Puré de tomate en conserva|Tomato puree, canned
+25621|Hummus|Hummus
+25620|Guacamole|Guacamole
+31016|Azúcar blanco|White sugar
+31017|Azúcar moreno|Brown sugar
+31008|Miel|Honey
+31037|Mermelada de albaricoque|Apricot jam
+31032|Crema de cacao con avellanas|Chocolate hazelnut spread
+31005|Chocolate negro 50 % cacao|Dark chocolate, 50% cocoa
+31074|Chocolate negro 70 % cacao|Dark chocolate, 70% cocoa
+31004|Chocolate con leche|Milk chocolate
+31010|Chocolate blanco|White chocolate
+18100|Cacao en polvo sin azúcar|Cocoa powder, no added sugar
+39515|Helado|Ice cream
+19674|Flan de huevo|Egg flan
+39212|Arroz con leche|Rice pudding
+# frutos secos y semillas
+15000|Almendras con piel, sin sal|Almonds with skin, unsalted
+15005|Nueces|Walnuts
+15004|Avellanas, sin sal|Hazelnuts, unsalted
+15054|Anacardos tostados, sin sal|Cashews, roasted, unsalted
+15044|Pistachos tostados, sin sal|Pistachios, roasted, unsalted
+15001|Cacahuetes, sin sal|Peanuts, unsalted
+15202|Crema de cacahuete|Peanut butter
+15045|Pipas de girasol tostadas con sal|Sunflower seeds, roasted, salted
+15064|Pipas de calabaza|Pumpkin seeds
+15047|Semillas de chía|Chia seeds
+15034|Semillas de lino|Flaxseed
+# fruta
+13039|Manzana|Apple
+13005|Plátano|Banana
+13034|Naranja|Orange
+13024|Mandarina o clementina|Mandarin or clementine
+13037|Pera|Pear
+13021|Kiwi|Kiwi
+13014|Fresas|Strawberries
+13395|Uvas|Grapes
+13026|Melón cantalupo|Cantaloupe melon
+13742|Melón verde (tipo honeydew)|Honeydew melon
+13036|Sandía|Watermelon
+13398|Melocotón sin piel|Peach, peeled
+13399|Nectarina|Nectarine
+13002|Piña|Pineapple
+13025|Mango|Mango
+13004|Aguacate|Avocado
+13008|Cerezas|Cherries
+13100|Ciruela|Plum
+13000|Albaricoque|Apricot
+13001|Orejones de albaricoque|Dried apricots
+13012|Higo|Fig
+13013|Higo seco|Dried fig
+13011|Dátiles secos|Dried dates
+13046|Pasas|Raisins
+13042|Ciruelas pasas|Prunes
+13028|Arándanos|Blueberries
+13015|Frambuesas|Raspberries
+13184|Aceitunas|Olives
+13033|Aceitunas verdes en salmuera|Green olives in brine
+2007|Zumo de limón casero|Lemon juice, homemade
+# verdura
+20031|Lechuga|Lettuce
+20099|Canónigos|Lamb's lettuce
+20217|Rúcula|Rocket
+20276|Tomate|Tomato
+20172|Tomate cherry|Cherry tomato
+20048|Tomate pelado en conserva, escurrido|Peeled tomatoes, canned, drained
+20019|Pepino con piel|Cucumber with skin
+20009|Zanahoria, cruda|Carrot, raw
+20034|Cebolla, cruda|Onion, raw
+20035|Cebolla, cocinada|Onion, cooked
+11000|Ajo|Garlic
+20087|Pimiento rojo, crudo|Red pepper, raw
+20085|Pimiento verde, crudo|Green pepper, raw
+20088|Pimiento rojo, cocinado|Red pepper, cooked
+20020|Calabacín, crudo|Courgette, raw
+20021|Calabacín, cocinado|Courgette, cooked
+20053|Berenjena, cruda|Aubergine, raw
+20002|Berenjena, cocinada|Aubergine, cooked
+20057|Brócoli, crudo|Broccoli, raw
+20351|Brócoli, cocinado|Broccoli, cooked
+20016|Coliflor, cruda|Cauliflower, raw
+20017|Coliflor, cocida|Cauliflower, boiled
+20059|Espinacas, crudas|Spinach, raw
+20027|Espinacas, cocinadas|Spinach, cooked
+20301|Acelgas, cocidas|Swiss chard, boiled
+20014|Col lombarda, cruda|Red cabbage, raw
+20116|Repollo, crudo|White cabbage, raw
+20015|Col verde, cocinada|Green cabbage, cooked
+20061|Judías verdes, crudas|Green beans, raw
+20030|Judías verdes, cocinadas|Green beans, cooked
+20279|Espárragos trigueros, crudos|Green asparagus, raw
+20076|Espárragos en conserva, escurridos|Asparagus, canned, drained
+20000|Alcachofa, cocinada|Artichoke, cooked
+20039|Puerro, crudo|Leek, raw
+20040|Puerro, cocinado|Leek, cooked
+20044|Calabaza, cruda|Pumpkin, raw
+20096|Calabaza, cocinada|Pumpkin, cooked
+20023|Apio|Celery
+20091|Remolacha, cruda|Beetroot, raw
+20003|Remolacha, cocida|Beetroot, cooked
+20010|Champiñones o setas, crudos|Mushrooms, raw
+20125|Champiñones salteados sin grasa|Mushrooms, sautéed without fat
+# platos
+22510|Tortilla de patatas con cebolla (envasada)|Spanish omelette with onion (prepacked)
+22500|Tortilla francesa casera|Plain omelette, homemade
+25967|Gazpacho (envasado)|Gazpacho (prepacked)
+25081|Lasaña de carne (envasada)|Meat lasagne (prepacked)
+25516|Pizza|Pizza
+25413|Hamburguesa de comida rápida|Fast food hamburger
+36027|Nuggets de pollo|Chicken nuggets
+25456|Sushi o maki con pescado o marisco|Sushi or maki with seafood
+# bebidas
+2070|Zumo de naranja|Orange juice
+2074|Zumo de manzana|Apple juice
+18018|Refresco de cola|Cola
+18060|Refresco de cola sin azúcar|Sugar-free cola
+18348|Bebida isotónica|Sports drink
+18004|Café solo|Black coffee
+18020|Té sin azúcar|Tea, unsweetened
+5001|Cerveza|Beer
+5214|Vino tinto|Red wine
+5215|Vino blanco seco|Dry white wine
+"""
+
+def val(s):
+    s = (s or '').strip()
+    if s in ('', '-'): return None
+    if s == 'traces' or s.startswith('<'): return 0
+    return round(float(s.replace(',', '.')), 2)
+
+def main():
+    q = {"size": 4000, "_source": ["code", "nomEng", "compos.constNomEng", "compos.compoTeneur"]}
+    req = urllib.request.Request('https://ciqual.anses.fr/esearch/aliments/_search', json.dumps(q).encode(), {'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=600) as r: hits = json.load(r)['hits']['hits']
+    table = {h['_source']['code']: h['_source'] for h in hits}
+    rows, missing = [], []
+    for line in FOODS.strip().split('\n'):
+        if line.startswith('#'): continue
+        code, es, en = line.split('|')
+        s = table.get(code)
+        if not s: missing.append(code + ' ' + es); continue
+        c = {x['constNomEng']: x['compoTeneur'] for x in s['compos']}
+        kcal = val(c.get('Energy, Regulation EU No 1169/2011 (kcal/100g)'))
+        if kcal is None: kcal = val(c.get("Energy, N x Jones' factor, with fibres (kcal/100g)"))
+        if kcal is None: missing.append(code + ' ' + es + ' (sin energía)'); continue
+        rows.append([int(code), es, en, kcal] + [val(c.get(k)) for k in ('Protein (g/100g)', 'Carbohydrate (g/100g)', 'Fat (g/100g)', 'Fibres (g/100g)', 'Sugars (g/100g)', 'FA saturated (g/100g)', 'Salt (g/100g)')])
+        print(code, es, '=>', s['nomEng'])
+    out = pathlib.Path(__file__).resolve().parent.parent / 'foods.js'
+    out.write_text("'use strict';\n/* Tabla de composición Ciqual 2025, Anses (https://ciqual.anses.fr), Licence Ouverte. Valores por 100 g.\n   [código, español, inglés, kcal, proteína, carbohidratos, grasa, fibra, azúcares, saturada, sal]. Generado con tools/foods.py. */\nconst FOODS = [\n"
+                   + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n];\n', encoding='utf-8')
+    print(len(rows), 'alimentos; faltan:', missing)
+
+if __name__ == '__main__': main()
