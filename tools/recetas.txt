@@ -1,0 +1,323 @@
+# Recetas tipo por ración (gramos en crudo, salvo lo que diga cocido). Son estimaciones nuestras.
+# Formato: nombre|name|ingrediente gramos, ...   Con * delante no se le añade sal.   (ingredientes: la tabla de tools/dishes.py)
+
+## Catalana
+Bacalao con sanfaina|Cod with samfaina|bacalao 180, aceite 15, cebolla 60, pimiento_rojo 50, pimiento_verde 40, berenjena 80, calabacin 80, tomate 100, ajo 4, harina 8
+Dorada al horno con patatas|Baked gilthead bream with potatoes|dorada 200, patata 200, cebolla 60, tomate 50, aceite 18, vino_blanco 40, ajo 4
+Lubina al horno con patatas|Baked sea bass with potatoes|lubina 200, patata 200, cebolla 60, aceite 18, vino_blanco 40, ajo 4
+Pa amb tomàquet|Bread with tomato|pan 80, tomate 50, aceite 10
+Pa amb tomàquet con jamón|Bread with tomato and ham|pan 80, tomate 50, aceite 10, jamon_serrano 50
+Escalivada|Escalivada (roasted vegetables)|pimiento_rojo 100, berenjena 100, cebolla 80, aceite 15
+Escudella i carn d'olla|Escudella stew|garbanzo_c 80, pollo_muslo 80, ternera_guiso 60, butifarra 40, patata 80, col 60, zanahoria 40, pasta 30, agua 200
+Fricandó|Fricando (veal and mushroom stew)|ternera_guiso 180, champinon 80, cebolla 60, tomate 50, harina 10, vino_blanco 40, aceite 15
+Botifarra con mongetes|Sausage with white beans|butifarra 130, alubia_c 180, aceite 8, ajo 3, perejil 3
+Esqueixada de bacalao|Cod esqueixada salad|bacalao_salado 80, tomate 120, cebolla 40, pimiento_verde 30, aceituna_negra 20, aceite 15
+Xató|Xato salad|lechuga 100, bacalao_salado 40, atun_aceite 40, anchoa 10, aceituna_negra 20, almendra 10, avellana 10, aceite 15, vinagre 8, pan 10
+Empedrat|Empedrat (bean and cod salad)|alubia_c 150, bacalao_salado 50, tomate 80, cebolla 30, pimiento_verde 30, aceituna_negra 15, aceite 12
+Espinacas a la catalana|Catalan style spinach|espinaca 220, pasas 15, pinones 12, aceite 12, ajo 3
+Trinxat|Trinxat (potato and cabbage)|col 150, patata 150, panceta 40, ajo 3, aceite 10
+Suquet de pescado|Suquet (fish stew)|rape 150, gamba 60, mejillon 40, patata 150, tomate 60, cebolla 50, almendra 8, aceite 15, vino_blanco 40, ajo 4
+Fideuá|Fideua|pasta 90, calamar 80, gamba 60, mejillon 40, tomate 60, cebolla 30, aceite 20, ajo 4
+Arroz negro|Black rice|arroz 90, sepia 120, gamba 40, tomate 50, cebolla 40, aceite 18, ajo 4
+Canelones de la abuela|Catalan cannelloni|pasta 60, ternera_picada 60, cerdo_picado 40, pollo_muslo 30, cebolla 40, bechamel 120, queso_rallado 20, aceite 8
+Calçots con romesco|Calcots with romesco sauce|cebolleta 250, tomate 60, almendra 15, avellana 10, aceite 20, ajo 5, vinagre 8, pan 10
+Calamares rellenos|Stuffed squid|calamar 180, cerdo_picado 70, cebolla 60, tomate 80, huevo 20, aceite 15, vino_blanco 30
+Sepia con guisantes|Cuttlefish with peas|sepia 180, guisante 100, cebolla 60, tomate 60, aceite 15, vino_blanco 30
+Albóndigas con sepia|Meatballs with cuttlefish|ternera_picada 80, cerdo_picado 50, sepia 80, cebolla 50, tomate 60, huevo 15, pan_rallado 10, harina 8, aceite 18
+Conejo con caracoles|Rabbit with snails|conejo 180, caracol 60, tomate 60, cebolla 50, aceite 18, vino_blanco 40, ajo 4
+Pollo a la catalana con ciruelas y piñones|Catalan chicken with prunes and pine nuts|pollo 220, ciruela_pasa 25, pinones 10, cebolla 60, tomate 50, vino_blanco 40, aceite 15
+*Manzana asada rellena|Baked stuffed apple|manzana 180, azucar 10, mantequilla 6
+*Crema catalana|Crema catalana|leche 120, yema 30, azucar 28, maicena 6
+*Mel i mató|Mato cheese with honey|queso_fresco 120, miel 20, nuez 10
+Coca de recapte|Coca de recapte|masa_pizza 120, pimiento_rojo 60, berenjena 60, cebolla 40, anchoa 10, aceite 12
+
+## Española
+Gambas al ajillo|Garlic prawns|gamba 180, aceite 25, ajo 10, guindilla 2, perejil 3
+Paella de marisco|Seafood paella|arroz 90, calamar 60, gamba 60, mejillon 50, tomate 45, pimiento_rojo 30, guisante 25, aceite 18, ajo 4
+Paella valenciana|Valencian paella|arroz 90, pollo 100, conejo 60, judia_verde 60, alubia_c 40, tomate 50, aceite 18
+Arroz a banda|Arroz a banda|arroz 90, sepia 80, gamba 40, tomate 40, aceite 18, ajo 4
+Arroz caldoso con marisco|Soupy seafood rice|arroz 70, gamba 70, mejillon 60, calamar 60, tomate 60, cebolla 30, aceite 14, agua 150
+Arroz con pollo|Rice with chicken|arroz 85, pollo 150, tomate 50, pimiento_rojo 40, cebolla 40, aceite 15
+Arroz al horno|Oven baked rice|arroz 90, costilla 80, morcilla 40, garbanzo_c 50, tomate 50, patata 40, aceite 15
+Arroz a la cubana|Rice with fried egg and tomato|arroz 80, huevo 60, tomate_frito 80, platano 80, aceite 12
+Tortilla de patatas|Spanish potato omelette|huevo 110, patata 150, cebolla 40, aceite 20
+Tortilla de patatas sin cebolla|Potato omelette without onion|huevo 110, patata 170, aceite 20
+Gazpacho andaluz|Gazpacho|tomate 200, pepino 50, pimiento_verde 30, cebolla 15, ajo 3, pan 20, aceite 15, vinagre 8, agua 60
+Salmorejo con huevo y jamón|Salmorejo with egg and ham|tomate 220, pan 50, aceite 25, ajo 3, huevo 30, jamon_serrano 20
+Ajoblanco|Ajoblanco|almendra 30, pan 30, aceite 20, ajo 3, vinagre 8, uva 50, agua 150
+Lentejas con chorizo|Lentils with chorizo|lenteja 80, chorizo 40, zanahoria 40, cebolla 40, patata 60, aceite 10, agua 200
+Lentejas con verduras|Lentils with vegetables|lenteja 80, zanahoria 50, cebolla 50, pimiento_verde 30, tomate 50, patata 60, aceite 12, agua 200
+Cocido madrileño|Madrid chickpea stew|garbanzo 80, ternera_guiso 80, pollo_muslo 60, chorizo 30, morcilla 30, panceta 25, patata 100, col 100, zanahoria 50
+Fabada asturiana|Asturian fabada|alubia 90, chorizo 50, morcilla 50, panceta 40, cebolla 30, agua 200
+Potaje de garbanzos con espinacas y bacalao|Chickpea, spinach and cod stew|garbanzo_c 180, espinaca 100, bacalao_salado 40, cebolla 40, tomate 40, huevo_duro 30, aceite 12, agua 150
+Garbanzos con espinacas|Chickpeas with spinach|garbanzo_c 180, espinaca 120, aceite 12, ajo 4, pan 10, comino 1
+Alubias con almejas|Beans with clams|alubia_c 200, almeja 100, cebolla 40, aceite 12, ajo 4, vino_blanco 30
+Judías verdes con patata|Green beans with potato|judia_verde 200, patata 150, aceite 12
+Judías verdes con jamón|Green beans with ham|judia_verde 220, jamon_serrano 30, ajo 4, aceite 12
+Guisantes con jamón|Peas with ham|guisante 200, jamon_serrano 30, cebolla 40, aceite 12
+Menestra de verduras|Vegetable menestra|judia_verde 80, guisante 60, zanahoria 60, alcachofa 60, coliflor 60, jamon_serrano 15, aceite 12
+Pisto con huevo|Pisto with egg|calabacin 100, pimiento_rojo 60, pimiento_verde 40, cebolla 60, tomate 150, huevo 60, aceite 18
+Patatas bravas|Patatas bravas|patata 220, aceite 22, tomate_triturado 50, pimenton 3, harina 4, guindilla 1
+Patatas a lo pobre|Poor man's potatoes|patata 220, cebolla 60, pimiento_verde 40, aceite 22
+Patatas alioli|Potatoes with aioli|patata 200, mayonesa 30, ajo 3, perejil 3
+Patatas a la riojana|Rioja style potatoes|patata 250, chorizo 50, cebolla 50, pimiento_verde 30, aceite 8, agua 100
+Huevos rotos con jamón|Broken eggs with ham|patata 200, huevo 110, jamon_serrano 40, aceite 22
+Huevos fritos con patatas|Fried eggs with fries|huevo 110, patata 180, aceite 25
+Revuelto de gambas y ajos tiernos|Scrambled eggs with prawns|huevo 110, gamba 70, cebolleta 50, aceite 10
+Croquetas de jamón (6)|Ham croquettes (6)|leche 90, harina 20, mantequilla 12, jamon_serrano 30, pan_rallado 20, huevo 15, girasol 18
+Croquetas de pollo (6)|Chicken croquettes (6)|leche 90, harina 20, mantequilla 12, pollo_pechuga 40, pan_rallado 20, huevo 15, girasol 18
+Empanada de atún|Tuna empanada|masa_empanada 100, atun_aceite 50, tomate_triturado 50, cebolla 40, pimiento_rojo 30, huevo_duro 20
+Ensaladilla rusa|Russian salad|patata 100, zanahoria 30, guisante 25, atun_aceite 30, huevo_duro 30, mayonesa 35, aceituna 10
+Ensalada mixta|Mixed salad|lechuga 80, tomate 100, cebolla 20, atun_aceite 40, huevo_duro 30, aceituna 20, aceite 12, vinagre 6
+Ensalada de pasta|Pasta salad|pasta 70, atun_aceite 50, tomate 60, maiz 30, aceituna 15, huevo_duro 30, aceite 12
+Pulpo a la gallega|Galician octopus|pulpo 220, patata 150, aceite 18, pimenton 2
+Calamares a la romana|Battered squid rings|calamar 150, harina 30, huevo 25, girasol 20
+Boquerones fritos|Fried anchovies|boqueron 160, harina 20, girasol 18
+Sardinas a la plancha|Grilled sardines|sardina 180, aceite 8
+Merluza en salsa verde|Hake in green sauce|merluza 180, almeja 60, aceite 15, ajo 4, perejil 8, harina 6, vino_blanco 40, guisante 30
+Merluza a la romana|Battered hake|merluza 180, harina 20, huevo 25, girasol 18
+Merluza a la plancha|Grilled hake|merluza 200, aceite 10, ajo 3
+Bacalao al pil pil|Cod pil pil|bacalao 180, aceite 35, ajo 6, guindilla 1
+Bacalao con tomate|Cod with tomato|bacalao 180, tomate_frito 120, cebolla 40, aceite 10
+Marmitako|Tuna and potato stew|atun 140, patata 200, cebolla 50, pimiento_verde 40, tomate 60, aceite 12, agua 150
+Atún encebollado|Tuna with onions|atun 170, cebolla 120, vino_blanco 40, aceite 18
+Salmón a la plancha con verduras|Grilled salmon with vegetables|salmon 170, calabacin 100, pimiento_rojo 60, cebolla 50, aceite 10
+Mejillones a la marinera|Mussels marinara|mejillon 180, tomate_triturado 60, cebolla 40, aceite 10, vino_blanco 40, ajo 3
+Zarzuela de pescado|Seafood zarzuela|rape 100, calamar 60, gamba 60, mejillon 50, almeja 40, tomate 80, cebolla 40, aceite 15, vino_blanco 40
+Pollo al ajillo|Garlic chicken|pollo 250, aceite 20, ajo 12, vino_blanco 50
+Pollo asado|Roast chicken|pollo 280, aceite 10, ajo 4, vino_blanco 30
+Pollo asado con patatas|Roast chicken with potatoes|pollo 250, patata 200, cebolla 50, aceite 15
+Pechuga a la plancha con ensalada|Grilled chicken breast with salad|pollo_pechuga 180, lechuga 80, tomate 100, aceite 15
+Pollo en pepitoria|Chicken pepitoria|pollo 220, cebolla 60, almendra 15, huevo_duro 30, vino_blanco 50, aceite 15, harina 8
+Conejo al ajillo|Garlic rabbit|conejo 220, aceite 20, ajo 12, vino_blanco 50
+Lomo a la plancha con pimientos|Pork loin with peppers|cerdo_lomo 160, pimiento_verde 100, aceite 15
+Carrilleras al vino tinto|Pork cheeks in red wine|cerdo_guiso 200, cebolla 60, zanahoria 50, vino_tinto 100, harina 8, aceite 12
+Estofado de ternera con patatas|Beef and potato stew|ternera_guiso 160, patata 180, zanahoria 60, cebolla 50, tomate 50, guisante 30, vino_tinto 50, aceite 14
+Rabo de toro|Oxtail stew|rabo 250, cebolla 70, zanahoria 50, tomate 60, vino_tinto 100, aceite 12
+Albóndigas en salsa|Meatballs in sauce|ternera_picada 90, cerdo_picado 60, huevo 15, pan_rallado 12, cebolla 60, tomate_triturado 80, vino_blanco 30, aceite 18
+Callos a la madrileña|Madrid style tripe|callos 200, chorizo 30, morcilla 30, cebolla 40, tomate_triturado 50, aceite 8
+Migas|Migas|pan 100, chorizo 30, panceta 30, aceite 20, ajo 6, pimiento_verde 40
+Sopa de ajo|Garlic soup|pan 40, ajo 10, huevo 55, aceite 12, pimenton 2, agua 250
+Sopa de fideos con pollo|Chicken noodle soup|pasta 35, pollo_muslo 50, zanahoria 20, agua 300
+Crema de calabacín|Courgette soup|calabacin 200, patata 60, cebolla 40, aceite 10, queso_fundido 15, agua 100
+Crema de calabaza|Pumpkin soup|calabaza 200, patata 50, cebolla 40, aceite 10, agua 120
+Puré de verduras|Vegetable puree|patata 80, zanahoria 60, calabacin 80, puerro 50, judia_verde 40, aceite 10, agua 150
+*Bocadillo de tortilla francesa|Omelette sandwich|pan 100, huevo 110, aceite 10
+*Bocadillo de jamón serrano|Serrano ham sandwich|pan 100, jamon_serrano 60, tomate 30, aceite 8
+*Bocadillo de lomo con queso|Pork loin and cheese sandwich|pan 100, cerdo_lomo 90, queso_curado 25, aceite 8
+*Bocadillo de calamares|Squid sandwich|pan 100, calamar 100, harina 20, girasol 15
+*Bocadillo de atún|Tuna sandwich|pan 100, atun_aceite 60, tomate 40
+
+## Cubana
+Ropa vieja|Ropa vieja (shredded beef)|ternera_guiso 160, cebolla 60, pimiento_verde 40, pimiento_rojo 40, tomate_triturado 80, ajo 4, aceite 15, vino_blanco 30
+Moros y cristianos|Black beans and rice|arroz 70, alubia_c 90, cebolla 40, pimiento_verde 30, panceta 20, aceite 10, ajo 4, comino 1
+Congrí|Congri (red beans and rice)|arroz 75, alubia_roja_c 80, panceta 30, cebolla 30, ajo 3, aceite 8
+Arroz blanco con frijoles negros|White rice with black beans|arroz 80, alubia_roja_c 120, cebolla 30, pimiento_verde 20, aceite 10, ajo 4
+Picadillo a la habanera|Cuban picadillo|ternera_picada 150, cebolla 50, pimiento_verde 40, tomate_triturado 70, aceituna 20, pasas 15, aceite 10, ajo 4
+Vaca frita|Vaca frita (crispy beef)|ternera_guiso 180, cebolla 60, ajo 6, zumo_lima 20, aceite 18
+Lechón asado con mojo|Roast pork with mojo|cerdo_guiso 200, ajo 8, zumo_lima 30, aceite 15, cebolla 30
+Masas de cerdo fritas|Fried pork chunks|cerdo_guiso 200, girasol 18, ajo 5, zumo_lima 20
+Tostones (plátano verde frito)|Tostones (fried green plantain)|platano_macho 180, girasol 18
+Maduros fritos|Fried ripe plantain|platano_macho 150, girasol 14
+Yuca con mojo|Cassava with mojo|yuca 220, aceite 18, ajo 8, zumo_lima 20
+Tamal cubano|Cuban tamale|maiz 160, cerdo_guiso 50, cebolla 30, pimiento_verde 20, aceite 8
+Ajiaco|Ajiaco stew|cerdo_guiso 60, pollo_muslo 70, yuca 80, platano_macho 60, maiz 50, calabaza 70, boniato 60, agua 200
+Sandwich cubano|Cuban sandwich|pan 110, cerdo_lomo 60, jamon_cocido 40, queso 40, pepinillo 25, mostaza 8, mantequilla 10
+Enchilado de camarones|Shrimp in Creole sauce|gamba 180, tomate_triturado 90, cebolla 40, pimiento_verde 30, aceite 14, vino_blanco 30, ajo 4
+*Flan de leche condensada|Condensed milk flan|leche_cond 40, leche 60, huevo 40, azucar 10
+
+## Libanesa y árabe
+Hummus con aceite|Hummus with olive oil|garbanzo_c 80, tahini 18, aceite 10, zumo_limon 10, ajo 2, comino 0.5
+Mutabal (baba ganoush)|Mutabal (baba ghanoush)|berenjena 150, tahini 15, aceite 10, zumo_limon 10, ajo 3, yogur 15
+Tabulé libanés|Lebanese tabbouleh|bulgur 20, perejil 40, tomate 100, cebolla 20, menta 5, aceite 15, zumo_limon 15
+Fattoush|Fattoush salad|lechuga 70, tomate 100, pepino 70, rabano 30, cebolla 20, pita 30, aceite 15, zumo_limon 12
+Falafel (5)|Falafel (5)|garbanzo 60, cebolla 25, perejil 10, ajo 4, comino 1.5, girasol 15
+*Bocadillo de falafel en pita|Falafel pita|pita 80, garbanzo 50, cebolla 30, tomate 60, pepino 30, tahini 15, girasol 12
+Shawarma de pollo en pan|Chicken shawarma wrap|pita 90, pollo_muslo 130, yogur 30, ajo 3, tomate 50, pepino 30, cebolla 30, aceite 10
+Kebab de ternera al plato|Beef kebab plate|ternera_picada 160, arroz 60, tomate 80, cebolla 40, yogur 40, aceite 10
+Kafta a la brasa|Grilled kafta|ternera_picada 100, cordero 60, cebolla 30, perejil 10, comino 1
+Kibbeh frito (4)|Fried kibbeh (4)|bulgur 40, ternera_picada 90, cebolla 40, pinones 8, girasol 18
+Shish taouk|Shish taouk (chicken skewers)|pollo_pechuga 180, yogur 40, ajo 5, zumo_limon 15, aceite 10
+Mujaddara|Mujaddara (lentils and rice)|lenteja 50, arroz 50, cebolla 100, aceite 18, comino 1
+Fatayer de espinacas (3)|Spinach fatayer (3)|masa_pizza 100, espinaca 100, cebolla 30, aceite 10, zumo_limon 8
+Manakish de zaatar|Zaatar manakish|masa_pizza 130, aceite 20, sesamo 6
+Sopa de lentejas árabe|Arabic lentil soup|lenteja 70, cebolla 40, zanahoria 40, aceite 10, comino 1.5, zumo_limon 10, agua 250
+Labneh con aceite|Labneh with olive oil|yogur_griego 150, aceite 10
+Cuscús con verduras y garbanzos|Vegetable couscous|cuscus 80, garbanzo_c 80, zanahoria 60, calabacin 80, calabaza 60, cebolla 40, aceite 14
+Tajín de pollo con limón y aceitunas|Chicken tagine with lemon and olives|pollo 230, cebolla 90, aceituna 30, zumo_limon 20, aceite 14, curry 2
+Shakshuka|Shakshuka|huevo 110, tomate_triturado 180, pimiento_rojo 70, cebolla 50, aceite 14, comino 1, pimenton 2
+*Baklava (2 piezas)|Baklava (2 pieces)|filo 30, nuez 25, mantequilla 15, miel 20, azucar 8
+
+## Italiana
+Espaguetis boloñesa|Spaghetti bolognese|pasta 90, ternera_picada 80, tomate_triturado 120, cebolla 30, zanahoria 30, aceite 10, parmesano 8
+Espaguetis carbonara|Spaghetti carbonara|pasta 90, panceta 50, yema 30, parmesano 20
+Espaguetis a la carbonara con nata|Carbonara with cream|pasta 90, panceta 40, nata 60, yema 15, parmesano 12
+Pasta al pesto|Pesto pasta|pasta 90, pesto 40, parmesano 10
+Pasta con tomate|Pasta with tomato sauce|pasta 90, tomate_frito 100, parmesano 8
+Pasta con tomate y atún|Pasta with tomato and tuna|pasta 90, tomate_frito 100, atun_aceite 50
+Pasta aglio e olio|Spaghetti aglio e olio|pasta 90, aceite 22, ajo 8, guindilla 1, perejil 3
+Macarrones gratinados|Baked macaroni|pasta 90, cerdo_picado 60, tomate_frito 90, queso_rallado 30, cebolla 30, aceite 8
+Macarrones con chorizo|Macaroni with chorizo|pasta 90, chorizo 40, tomate_frito 100, queso_rallado 15
+Pasta alle vongole|Spaghetti with clams|pasta 90, almeja 150, aceite 18, ajo 5, vino_blanco 40
+Penne all'arrabbiata|Penne all'arrabbiata|pasta 90, tomate_triturado 140, aceite 14, ajo 5, guindilla 2
+Fettuccine Alfredo|Fettuccine Alfredo|pasta_fresca 140, nata 60, mantequilla 15, parmesano 25
+Lasaña de carne casera|Homemade meat lasagne|pasta 60, ternera_picada 90, tomate_triturado 100, cebolla 30, bechamel 110, queso_rallado 25, aceite 8
+Risotto de setas|Mushroom risotto|arroz 80, champinon 120, cebolla 40, mantequilla 15, parmesano 20, vino_blanco 40, agua 150
+Gnocchi con tomate y mozzarella|Gnocchi with tomato and mozzarella|noquis 180, tomate_triturado 120, mozzarella 50, aceite 10
+Pizza casera margarita|Homemade margherita|masa_pizza 180, tomate_triturado 80, mozzarella 100, aceite 8
+Pizza casera de jamón y queso|Homemade ham pizza|masa_pizza 180, tomate_triturado 80, mozzarella 80, jamon_cocido 60
+Ensalada caprese|Caprese salad|tomate 180, mozzarella 100, aceite 12, albahaca 3
+Carpaccio de ternera|Beef carpaccio|ternera_solomillo 100, parmesano 15, rucula 20, aceite 15, zumo_limon 8
+Parmigiana de berenjena|Aubergine parmigiana|berenjena 220, tomate_triturado 120, mozzarella 70, parmesano 20, aceite 18
+Minestrone casera|Homemade minestrone|zanahoria 40, calabacin 60, apio 30, puerro 30, patata 60, alubia_c 50, pasta 25, tomate 60, aceite 10, agua 250
+Saltimbocca|Saltimbocca|ternera_solomillo 140, jamon_serrano 30, mantequilla 12, vino_blanco 40, harina 6
+Vitello tonnato|Vitello tonnato|ternera_solomillo 110, atun_aceite 40, mayonesa 30, alcaparra 8
+*Tiramisú|Tiramisu|mascarpone 50, huevo 30, azucar 20, bizcocho 25, cafe 30, cacao 3
+*Panna cotta|Panna cotta|nata 90, leche 40, azucar 18
+*Helado (2 bolas)|Ice cream (2 scoops)|helado 110
+
+## China y sudeste asiático
+Arroz tres delicias|Special fried rice|arroz_c 220, huevo 40, jamon_cocido 30, gamba 40, guisante 30, zanahoria 20, girasol 14, soja 10
+Arroz frito con pollo|Chicken fried rice|arroz_c 220, pollo_pechuga 90, huevo 40, cebolleta 30, zanahoria 30, girasol 14, soja 14
+Tallarines con ternera|Beef chow mein|fideo_trigo 80, ternera_solomillo 90, pimiento_verde 50, cebolla 50, zanahoria 30, girasol 14, soja 18, ostras 10
+Fideos chinos con verduras|Vegetable lo mein|fideo_trigo 80, col 60, zanahoria 40, cebolla 40, brotes 50, pimiento_rojo 40, girasol 14, soja 18
+Pollo con almendras|Almond chicken|pollo_pechuga 160, almendra 25, cebolla 50, pimiento_verde 40, champinon 50, soja 20, girasol 14, maicena 6
+Cerdo agridulce|Sweet and sour pork|cerdo_lomo 150, harina 20, huevo 15, girasol 20, pina 60, pimiento_verde 40, ketchup 30, azucar 12, vinagre 10
+Ternera con brócoli|Beef and broccoli|ternera_solomillo 140, brocoli 150, soja 20, ostras 12, girasol 12, ajo 4, maicena 6
+Pollo al limón|Lemon chicken|pollo_pechuga 160, harina 20, huevo 15, girasol 20, zumo_limon 30, azucar 20
+Pato a la pekinesa (3 crepes)|Peking duck (3 pancakes)|pato 110, tortilla_trigo 60, pepino 40, cebolleta 30, ostras 25
+Wantán frito (6)|Fried wontons (6)|pasta_fresca 50, cerdo_picado 60, cebolleta 15, girasol 14
+Pad thai de gambas|Prawn pad thai|fideo_arroz 80, gamba 100, huevo 50, brotes 50, cacahuete 15, cebolleta 30, nuoc 12, azucar 12, girasol 15, zumo_lima 10
+Curry verde tailandés de pollo|Thai green chicken curry|pollo_pechuga 140, leche_coco 120, berenjena 60, judia_verde 40, curry 6, nuoc 8, azucar 5, girasol 8
+Curry rojo de gambas|Thai red prawn curry|gamba 160, leche_coco 120, pimiento_rojo 60, cebolla 40, curry 6, nuoc 8, girasol 8
+Tom yam de gambas|Tom yum soup|gamba 90, champinon 60, tomate 40, nuoc 12, zumo_lima 20, guindilla 2, jengibre 5, agua 300
+Pho de ternera|Beef pho|fideo_arroz 80, ternera_solomillo 90, cebolla 40, brotes 40, cilantro 5, nuoc 12, agua 350
+Nasi goreng|Nasi goreng|arroz_c 220, pollo_muslo 70, gamba 40, huevo 55, cebolla 30, soja 15, azucar 6, girasol 16, guindilla 2
+Ensalada vietnamita de fideos|Vietnamese noodle salad|fideo_arroz 70, pollo_pechuga 90, zanahoria 50, pepino 60, cacahuete 15, nuoc 12, azucar 10, zumo_lima 15, menta 4
+Arroz blanco (cuenco)|Steamed rice (bowl)|arroz_c 180
+
+## Japonesa y coreana
+Sushi variado (8 piezas)|Assorted sushi (8 pieces)|arroz_c 160, salmon 40, atun 30, pepino 20, aguacate 20, azucar 6, vinagre 8, soja 12
+Maki de salmón y aguacate (8)|Salmon avocado maki (8)|arroz_c 130, salmon 40, aguacate 40, azucar 5, vinagre 6, nori 3
+Sashimi de salmón|Salmon sashimi|salmon 150, soja 12
+Poke de salmón|Salmon poke bowl|arroz_c 180, salmon 100, aguacate 50, pepino 50, edamame 40, soja 15, sesamo 4, sesamo_aceite 5
+Ramen de cerdo|Pork ramen|fideo_trigo 90, cerdo_guiso 90, huevo 50, cebolleta 20, brotes 30, miso 20, soja 15, agua 350
+Sopa de miso|Miso soup|miso 18, tofu 40, cebolleta 10, agua 220
+Yakisoba de pollo|Chicken yakisoba|fideo_trigo 90, pollo_muslo 100, col 70, zanahoria 30, cebolla 40, soja 15, ketchup 10, girasol 12
+Katsudon|Katsudon|arroz_c 220, cerdo_lomo 120, pan_rallado 20, huevo 70, cebolla 50, soja 18, azucar 8, girasol 18
+Curry japonés con arroz|Japanese curry rice|arroz_c 220, cerdo_guiso 100, patata 80, zanahoria 50, cebolla 60, curry 8, harina 12, mantequilla 12
+Tempura de verduras y langostinos|Vegetable and prawn tempura|gamba 90, calabacin 60, boniato 60, pimiento_verde 40, harina 45, girasol 28, soja 15
+Gyozas (6)|Gyoza (6)|pasta_fresca 60, cerdo_picado 60, col 40, cebolleta 15, girasol 8, soja 10
+Bibimbap|Bibimbap|arroz_c 220, ternera_picada 80, huevo 55, espinaca 60, zanahoria 40, brotes 40, sesamo_aceite 10, soja 15, azucar 5
+Kimchi con arroz salteado|Kimchi fried rice|arroz_c 220, col 100, huevo 55, sesamo_aceite 10, soja 10, guindilla 2
+Pollo teriyaki con arroz|Teriyaki chicken with rice|pollo_muslo 150, arroz_c 180, soja 20, azucar 15, girasol 8
+
+## India
+Pollo tikka masala|Chicken tikka masala|pollo_pechuga 160, yogur 40, tomate_triturado 100, nata 50, cebolla 60, mantequilla 10, girasol 8, curry 6
+Pollo al curry casero|Homemade chicken curry|pollo_muslo 170, cebolla 80, tomate 70, yogur 40, girasol 14, curry 6, jengibre 4, ajo 4
+Butter chicken|Butter chicken|pollo_muslo 160, tomate_triturado 120, nata 60, mantequilla 20, curry 6, ajo 4
+Dal de lentejas|Lentil dal|lenteja 70, cebolla 50, tomate 60, mantequilla 12, curry 4, comino 1.5, agua 200
+Chana masala|Chana masala|garbanzo_c 180, cebolla 60, tomate_triturado 100, girasol 14, curry 6, jengibre 4
+Palak paneer|Palak paneer|queso_fresco 90, espinaca 200, cebolla 40, nata 30, girasol 12, curry 4
+Biryani de pollo|Chicken biryani|arroz_basmati 85, pollo_muslo 140, cebolla 70, yogur 40, mantequilla 14, pasas 10, anacardo 10, curry 6
+Samosas (3)|Samosas (3)|harina 50, patata 100, guisante 30, girasol 24, curry 3, comino 1
+Pan naan|Naan bread|harina 65, yogur 25, mantequilla 8
+
+## Mexicana
+Tacos de ternera (3)|Beef tacos (3)|tortilla_maiz 75, ternera_picada 110, cebolla 30, tomate 50, lechuga 30, queso 25, aceite 8, cilantro 3
+Tacos al pastor (3)|Tacos al pastor (3)|tortilla_maiz 75, cerdo_lomo 130, pina 50, cebolla 30, cilantro 3, pimenton 3, aceite 10
+Tacos de pollo (3)|Chicken tacos (3)|tortilla_maiz 75, pollo_muslo 120, cebolla 30, aguacate 40, tomate 40, aceite 8
+Burrito de pollo|Chicken burrito|tortilla_trigo 70, pollo_pechuga 100, arroz_c 80, alubia_roja_c 60, queso 30, tomate 40, nata_agria 20, aceite 6
+Fajitas de pollo (3)|Chicken fajitas (3)|tortilla_trigo 110, pollo_pechuga 140, pimiento_rojo 50, pimiento_verde 50, cebolla 60, aceite 12, nata_agria 25
+Quesadillas de queso|Cheese quesadillas|tortilla_trigo 90, queso 70, aceite 4
+Enchiladas de pollo|Chicken enchiladas|tortilla_maiz 75, pollo_pechuga 100, tomate_triturado 120, queso 40, nata_agria 30, cebolla 30, girasol 10
+Nachos con queso y guacamole|Nachos with cheese and guacamole|nachos 90, queso 50, guacamole 60, alubia_roja_c 50, nata_agria 25
+Guacamole (ración)|Guacamole (serving)|aguacate 100, tomate 30, cebolla 15, zumo_lima 8, cilantro 3
+Chilaquiles con huevo|Chilaquiles with egg|nachos 70, tomate_triturado 120, huevo 55, queso_fresco 40, cebolla 25, girasol 8
+Pozole de cerdo|Pork pozole|maiz 140, cerdo_guiso 110, lechuga 40, rabano 30, cebolla 25, agua 300
+Cochinita pibil (con 3 tortillas)|Cochinita pibil (3 tortillas)|cerdo_guiso 160, tortilla_maiz 75, cebolla 40, zumo_lima 20, pimenton 4, aceite 8
+Arroz a la mexicana|Mexican rice|arroz 75, tomate_triturado 60, cebolla 30, guisante 20, zanahoria 20, girasol 10
+Frijoles refritos|Refried beans|alubia_roja_c 160, cebolla 30, girasol 12, queso_fresco 20
+
+## Latinoamericana
+Ceviche de pescado|Fish ceviche|lubina 150, zumo_lima 50, cebolla 40, cilantro 5, boniato 80, maiz 40
+Lomo saltado|Lomo saltado|ternera_solomillo 140, cebolla 70, tomate 70, patata 150, arroz_c 100, soja 15, girasol 20
+Ají de gallina|Aji de gallina|pollo_pechuga 140, pan 30, leche 60, nuez 10, parmesano 10, patata 100, huevo_duro 25, girasol 12
+Bandeja paisa|Bandeja paisa|alubia_roja_c 150, arroz_c 150, ternera_picada 90, panceta 60, chorizo 40, huevo 55, platano_macho 80, aguacate 40, girasol 20
+Arepa con queso|Cheese arepa|harina_maiz 70, queso_fresco 50, mantequilla 8
+Arepa reina pepiada|Arepa reina pepiada|harina_maiz 70, pollo_pechuga 70, aguacate 50, mayonesa 15
+Pabellón criollo|Pabellon criollo|arroz_c 150, ternera_guiso 120, alubia_roja_c 100, platano_macho 90, tomate 40, cebolla 30, girasol 18
+Empanadas argentinas (2)|Argentinian empanadas (2)|masa_empanada 90, ternera_picada 70, cebolla 45, huevo_duro 20, aceituna 10
+Milanesa a la napolitana|Milanesa napolitana|ternera_solomillo 130, huevo 25, pan_rallado 30, girasol 22, tomate_triturado 40, jamon_cocido 30, mozzarella 40
+Choripán|Choripan|pan 90, butifarra 110, perejil 8, ajo 3, aceite 10, vinagre 5
+Asado de ternera (parrilla)|Grilled beef ribs|ternera_guiso 250, perejil 5, ajo 3, aceite 8
+Feijoada|Feijoada|alubia_roja 80, costilla 80, chorizo 40, panceta 30, cebolla 40, ajo 4, agua 180
+Pão de queijo (4)|Cheese bread (4)|fecula 60, queso 35, huevo 25, leche 30, girasol 12
+
+## Griega y mediterránea
+Ensalada griega con feta|Greek salad with feta|tomate 150, pepino 100, cebolla 25, pimiento_verde 40, feta 60, aceituna_negra 25, aceite 15
+Musaka casera|Homemade moussaka|berenjena 180, cordero 90, tomate_triturado 90, cebolla 40, bechamel 100, queso_rallado 20, aceite 18
+Souvlaki de cerdo en pita|Pork souvlaki pita|pita 80, cerdo_lomo 110, tzatziki 50, tomate 50, cebolla 25, aceite 8
+Gyros de pollo|Chicken gyros|pita 90, pollo_muslo 120, tzatziki 50, tomate 50, cebolla 25, patata 60, girasol 12
+Spanakopita (ración)|Spanakopita (serving)|filo 50, espinaca 120, feta 45, huevo 25, cebolla 25, aceite 16
+Tzatziki (ración)|Tzatziki (serving)|yogur_griego 80, pepino 40, ajo 2, aceite 6
+Dolmas (5)|Dolmas (5)|arroz 30, col 50, cebolla 20, aceite 10, menta 2
+*Yogur griego con miel y nueces|Greek yogurt with honey and walnuts|yogur_griego 170, miel 20, nuez 15
+
+## Francesa
+Crema vichyssoise|Vichyssoise|puerro 100, patata 90, nata 30, mantequilla 8, leche 80, agua 100
+Sopa de cebolla gratinada|French onion soup|cebolla 180, mantequilla 15, harina 8, pan 35, queso 30, agua 250
+Quiche de puerro y beicon|Leek and bacon quiche|masa_quebrada 55, puerro 70, panceta 30, huevo 35, nata 40, queso 15
+Entrecot con patatas fritas|Entrecote with fries|ternera_solomillo 200, patata 200, girasol 20, mantequilla 8
+Magret de pato con salsa|Duck breast with sauce|pato 180, miel 12, vino_tinto 30, mantequilla 8
+Pollo cordon bleu|Chicken cordon bleu|pollo_pechuga 140, jamon_cocido 30, queso 30, huevo 25, pan_rallado 25, girasol 18
+*Crepes dulces con chocolate (2)|Chocolate crepes (2)|harina 45, leche 100, huevo 30, mantequilla 8, crema_cacao 30
+*Mousse de chocolate|Chocolate mousse|chocolate 35, huevo 40, nata 30, azucar 8
+
+## Estadounidense
+Hamburguesa casera completa|Homemade cheeseburger|pan_molde 80, ternera_picada 150, queso 25, tomate 40, lechuga 20, cebolla 20, ketchup 15, mayonesa 12, aceite 5
+Hamburguesa con patatas fritas|Burger and fries|pan_molde 80, ternera_picada 140, queso 25, tomate 30, patata 170, girasol 22, ketchup 25
+Costillas a la barbacoa|BBQ ribs|costilla 280, ketchup 40, azucar 15, vinagre 10, pimenton 3
+Alitas de pollo (6)|Chicken wings (6)|alita 250, girasol 10, ketchup 20
+Pollo frito rebozado|Fried chicken|pollo 220, harina 35, huevo 20, girasol 28
+Macarrones con queso (mac and cheese)|Mac and cheese|pasta 80, queso 60, leche 100, mantequilla 12, harina 8
+Ensalada César casera|Homemade Caesar salad|lechuga 120, pollo_pechuga 120, pan 25, parmesano 15, mayonesa 30, aceite 8, anchoa 6
+*Sándwich club|Club sandwich|pan_molde 90, pollo_pechuga 70, panceta 30, tomate 40, lechuga 20, mayonesa 20
+*Tortitas con sirope (3)|Pancakes with syrup (3)|harina 70, leche 110, huevo 40, mantequilla 12, miel 30, azucar 8
+*Brownie|Brownie|chocolate 25, mantequilla 18, azucar 25, huevo 20, harina 15, nuez 8
+*Tarta de queso|Cheesecake|queso_crema 70, azucar 22, huevo 25, nata 25, galleta 20, mantequilla 10
+
+## Resto de Europa
+Goulash|Goulash|ternera_guiso 180, cebolla 90, pimiento_rojo 50, tomate_triturado 60, pimenton 6, girasol 14, patata 100
+Stroganoff de ternera|Beef stroganoff|ternera_solomillo 150, champinon 80, cebolla 60, nata 70, mantequilla 12, mostaza 6, harina 6
+Schnitzel con ensalada de patata|Schnitzel with potato salad|cerdo_lomo 140, harina 12, huevo 25, pan_rallado 30, girasol 22, patata 180, mayonesa 20
+Salchichas con puré de patata|Bangers and mash|butifarra 150, patata 220, leche 50, mantequilla 15, cebolla 60
+Fish and chips|Fish and chips|bacalao 170, harina 40, patata 220, girasol 35
+Estofado irlandés|Irish stew|cordero 160, patata 200, zanahoria 60, cebolla 70, agua 150
+Bacalhau à Brás|Bacalhau a Bras|bacalao 110, patata 150, huevo 80, cebolla 70, aceite 22, aceituna_negra 15
+Borsch|Borscht|remolacha 100, col 70, patata 60, zanahoria 40, ternera_guiso 60, nata_agria 20, agua 250
+
+## Desayunos y meriendas
+Tostada con aceite y tomate|Toast with oil and tomato|pan 60, aceite 10, tomate 50
+Tostada con mantequilla y mermelada|Toast with butter and jam|pan 60, mantequilla 10, mermelada 25
+Tostada con aguacate y huevo|Avocado and egg toast|pan 60, aguacate 60, huevo 55, aceite 4
+Huevos revueltos (2) con tostada|Scrambled eggs on toast|huevo 110, mantequilla 8, pan 50
+Tortilla francesa (2 huevos)|Plain omelette (2 eggs)|huevo 110, aceite 8
+Porridge de avena con plátano|Banana porridge|avena 50, leche 200, platano 80, miel 8
+Yogur con avena y fruta|Yogurt with oats and fruit|yogur 150, avena 30, platano 60, fresa 60
+Bol de fruta y yogur griego|Greek yogurt fruit bowl|yogur_griego 150, platano 50, fresa 60, arandano 40, miel 8
+Café con leche|Coffee with milk|cafe 60, leche 150
+Batido de plátano y leche|Banana milkshake|leche 250, platano 100
+Batido de proteínas con leche|Protein shake with milk|leche 300, proteina 30
+Churros con chocolate|Churros with chocolate|harina 50, girasol 16, azucar 10, leche 150, chocolate 30, maicena 6
+Cruasán con jamón y queso|Ham and cheese croissant|cruasan 70, jamon_cocido 40, queso 30
+
+## Postres
+Arroz con leche casero|Homemade rice pudding|arroz 30, leche 180, azucar 22
+Natillas|Custard|leche 130, yema 20, azucar 18, maicena 5, galleta 6
+Torrijas (2)|Torrijas (2)|pan 70, leche 100, huevo 30, azucar 20, girasol 18
+Bizcocho casero (porción)|Sponge cake (slice)|harina 30, huevo 25, azucar 25, girasol 14, yogur 15
+Tarta de Santiago (porción)|Santiago almond cake (slice)|almendra 30, azucar 25, huevo 30
+Macedonia|Fruit salad|manzana 60, platano 50, naranja 80, fresa 50, uva 40
+Fresas con nata|Strawberries and cream|fresa 150, nata 40, azucar 10
+Chocolate a la taza|Hot chocolate|leche 200, chocolate 40, maicena 6, azucar 8
