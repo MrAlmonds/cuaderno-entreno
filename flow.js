@@ -74,7 +74,7 @@ function obFinish() {
    modos: session (añadir a la sesión), day (añadir a un día de la rutina), swap (cambiar en la sesión),
    rswap (cambiar en la rutina) y browse (consultar el catálogo). */
 function openPicker(mode, o) { ui.sheet = Object.assign({ mode, q: '', g: '', eq: '', create: false, view: null, to: null }, o || {}); renderSheet(); const q = $('#shq'); if (q && mode !== 'swap' && mode !== 'rswap') q.focus(); }
-function closeSheet() { ui.sheet = null; renderSheet(); }
+function closeSheet() { foodStopScan(); ui.sheet = null; renderSheet(); }
 function swapFrom() {
   const sh = ui.sheet;
   if (sh.mode === 'swap') { const e = ui.cur[sh.i]; return e ? e.n : null; }
@@ -102,10 +102,10 @@ function sheetTitle(sh) {
 /* Vista previa de una copia antes de importarla. */
 function importSheet(p) {
   const li = (l, v) => '<li><b>' + v + '</b> <span class="muted small">' + l + '</span></li>';
-  const nothing = !p.ns && !p.nm && !p.fixed && p.routines <= 0;
+  const nothing = !p.ns && !p.nm && !p.nf && !p.fixed && p.routines <= 0;
   return '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Revisar la copia') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +
     '<p>' + (p.name ? '<b>' + esc(p.name) + '</b><br>' : '') + (p.exportedAt ? T('Copia del {d}', { d: fdate(p.exportedAt) }) + '<br>' : '') + (p.from ? T('Sesiones del {a} al {b}', { a: fdate(p.from), b: fdate(p.to) }) : T('La copia no tiene sesiones')) + '</p>' +
-    '<ul class="inlist">' + li(T('sesiones en la copia'), p.total) + li(T('sesiones nuevas'), p.ns) + li(T('ya las tienes'), p.dup) + li(T('medidas nuevas'), p.nm) + li(T('rutinas nuevas'), Math.max(0, p.routines)) + (p.fixed ? li(T('sesiones que recuperan el tipo de serie'), p.fixed) : '') + '</ul>' +
+    '<ul class="inlist">' + li(T('sesiones en la copia'), p.total) + li(T('sesiones nuevas'), p.ns) + li(T('ya las tienes'), p.dup) + li(T('medidas nuevas'), p.nm) + (p.nf ? li(T('comidas apuntadas nuevas'), p.nf) : '') + li(T('rutinas nuevas'), Math.max(0, p.routines)) + (p.fixed ? li(T('sesiones que recuperan el tipo de serie'), p.fixed) : '') + '</ul>' +
     '<p class="small muted">' + T('Importar suma lo que no tengas ya: no borra nada ni duplica sesiones. La copia es del perfil activo ({n}).', { n: esc(S.profile.name || T('sin nombre')) }) + '</p>' +
     '<div class="row">' + (nothing ? '<p class="small">' + T('Esta copia no añade nada.') + '</p>' : '<button class="btn" data-act="import-yes">' + T('Importar') + '</button>') + '<button class="btn ghost" data-act="sheetclose">' + T('Cancelar') + '</button></div></div>';
 }
@@ -114,6 +114,7 @@ function renderSheet() {
   if (!sh) { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('sheet-open'); return; }
   document.body.classList.add('sheet-open'); el.hidden = false;
   if (sh.mode === 'import') { el.innerHTML = importSheet(sh.p); return; }
+  if (sh.mode === 'food') { foodSheet(el); return; }
   if (sh.mode === 'incoming') {
     const r = ui.incoming;
     el.innerHTML = '<div class="sheet-bg" data-act="sheetclose"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="sheet-h"><h2 id="sht">' + T('Rutina compartida') + '</h2><button class="x" data-act="sheetclose" aria-label="' + T('Cerrar') + '">×</button></div>' +

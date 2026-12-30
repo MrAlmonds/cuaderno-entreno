@@ -74,9 +74,11 @@ const METRICS = [
   { k: 'chest', l: 'Pecho', u: 'cm', min: 50, max: 200 }, { k: 'hip', l: 'Cadera', u: 'cm', min: 50, max: 200 }, { k: 'arm', l: 'Brazo', u: 'cm', min: 15, max: 80 }, { k: 'thigh', l: 'Muslo', u: 'cm', min: 25, max: 120 }
 ];
 
+/* Comidas apuntadas, alimentos propios, comidas guardadas y días completos (el resto está en nutrition.js). */
+function freshFood() { return { log: [], own: [], meals: [], done: {} }; }
 function freshState() {
   return { v: 4, profile: { name: '', goal: 'general', level: 'beginner', onboarded: false, createdAt: Date.now() },
-    sessions: [], trash: [], metrics: [], routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
+    sessions: [], trash: [], metrics: [], food: freshFood(), routines: [], activeRoutine: null, customEx: [], videos: {}, gyms: [], gym: null, coach: {},
     settings: { targets: clone(DEFAULT_TARGETS), waistGoal: null, weightGoal: null, lastExport: null, sound: true, restNotify: false, nutrition: true, weekPattern: DEFAULT_PATTERN.slice(), theme: 'auto', defaultRest: 90 },
     dayTypes: {}, draft: null };
 }
@@ -137,6 +139,7 @@ function migrate(s) {
   out.customEx = (Array.isArray(out.customEx) ? out.customEx : []).filter(x => x && x.n).map(x => { x.g = GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other'; return x; });
   out.dayTypes = out.dayTypes || {};
   out.videos = cleanVideos(out.videos);
+  out.food = cleanFood(out.food);
   out.gyms = (Array.isArray(out.gyms) ? out.gyms : []).map(cleanGym).filter(Boolean);
   if (!out.gyms.some(g => g.id === out.gym)) out.gym = null;
   out.coach = out.coach && typeof out.coach === 'object' ? out.coach : {};

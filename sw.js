@@ -2,7 +2,7 @@
    Con conexión pide siempre la versión nueva (red primero) y guarda una copia; sin conexión usa la copia.
    Sube CACHE cuando cambie cualquier archivo. */
 const CACHE = 'cuaderno-v5.6.1';
-const ASSETS = ['./', './icon-16.png', './icon-32.png', './index.html', './app.css', './i18n.js', './exercises.js', './videos.js', './core.js', './grip.js', './analysis.js', './plan.js', './predict.js', './views.js', './progress.js', './milestones.js', './bodymap.js', './muscles.js', './settings.js', './flow.js', './focus.js', './coach.js', './rest.js', './finish.js', './icons.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2'];
+const ASSETS = ['./', './icon-16.png', './icon-32.png', './index.html', './app.css', './i18n.js', './exercises.js', './videos.js', './core.js', './grip.js', './analysis.js', './plan.js', './predict.js', './views.js', './foods.js', './nutrition.js', './vendor/zxing-reader.js', './vendor/zxing_reader.wasm', './progress.js', './milestones.js', './bodymap.js', './muscles.js', './settings.js', './flow.js', './focus.js', './coach.js', './rest.js', './finish.js', './icons.js', './main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  const isFont = url.pathname.includes('/fonts/') || /\.png$/.test(url.pathname);
+  const isFont = url.pathname.includes('/fonts/') || url.pathname.includes('/vendor/') || /\.png$/.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async cache => {
     if (isFont) { const hit = await cache.match(req, { ignoreSearch: true }); if (hit) return hit; }
     try {

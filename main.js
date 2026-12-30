@@ -145,6 +145,7 @@ function importData(o, dry) {
   });
   (Array.isArray(o.customEx) ? o.customEx : []).forEach(x => { if (x && x.n && !S.customEx.some(y => y.n === x.n) && !EXI[canon(x.n)]) S.customEx.push({ n: String(x.n).slice(0, 80), g: GROUP_L[x.g] ? x.g : GROUP_FROM_ES[x.g] || 'other', t: ['w', 'reps', 'time', 'dist'].includes(x.t) ? x.t : 'w' }); });
   if (o.videos) mergeVideos(o.videos);
+  const nf = o.food ? mergeFood(o.food) : 0;
   (Array.isArray(o.gyms) ? o.gyms : []).map(cleanGym).forEach(g => { if (g && !(S.gyms || []).some(x => x.id === g.id)) S.gyms = (S.gyms || []).concat(g); });
   if (restore && (S.gyms || []).some(g => g.id === o.gym)) S.gym = o.gym;
   if (restore && o.coach && typeof o.coach === 'object') S.coach = Object.assign({}, o.coach);
@@ -159,11 +160,11 @@ function importData(o, dry) {
     if (['show', 'blind', 'off'].includes(st.pred)) S.settings.pred = st.pred;
     if (o.dayTypes && typeof o.dayTypes === 'object') Object.keys(o.dayTypes).forEach(k => { if (!S.dayTypes[k] && ['train', 'bike', 'rest'].includes(o.dayTypes[k])) S.dayTypes[k] = o.dayTypes[k]; });
   }
-  if (dry) return { ns, nm, dup, fixed };
+  if (dry) return { ns, nm, nf, dup, fixed };
   if (!S.profile.onboarded) { if (!S.profile.name && ui.ob && ui.ob.name) S.profile.name = ui.ob.name.trim().slice(0, 30); S.profile.onboarded = true; ui.ob = null; }
   const me = P.list.find(p => p.id === P.active); if (me) me.name = S.profile.name;
   saveIdx(); flush();
-  return { ns, nm, dup, fixed };
+  return { ns, nm, nf, dup, fixed };
 }
 function doImport(text) {
   try { const o = JSON.parse(text); ui.sheet = { mode: 'import', o, p: previewImport(o) }; renderSheet(); syncNav(); }
@@ -212,7 +213,7 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', () => keepAwake());
 async function exportData() {
   flush();
-  const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics,
+  const st = S.settings, payload = { app: 'cuaderno-entreno', v: 4, exportedAt: new Date().toISOString(), profile: { name: S.profile.name, goal: S.profile.goal, level: S.profile.level }, sessions: sortedSessions(), metrics: S.metrics, food: S.food,
     routines: S.routines, activeRoutine: S.activeRoutine, routine: AR().id ? AR() : undefined, customEx: S.customEx, videos: S.videos, gyms: S.gyms, gym: S.gym, coach: S.coach,
     settings: { targets: st.targets, waistGoal: st.waistGoal, weightGoal: st.weightGoal, weekPattern: st.weekPattern, nutrition: st.nutrition, pred: st.pred }, dayTypes: S.dayTypes };
   const who = norm(S.profile.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name = 'cuaderno-entreno-' + (who ? who + '-' : '') + today() + '.json', text = JSON.stringify(payload, null, 1);
@@ -324,7 +325,7 @@ function navDepth() {
   const sh = ui.sheet, onb = !S.profile.onboarded || !!ui.ob;
   let n = sh ? (sh.view || sh.to || sh.create ? 2 : 1) : 0;
   if (onb) return n + (ui.ob ? ui.ob.step - 1 : 0);
-  if (ui.tab !== 'hoy') n++;
+  if (ui.tab !== 'hoy' || ui.sub === 'comida') n++;
   if (focusOpen()) n++;
   if (ui.tab === 'ajustes' && ui.sub) n += (BACK_TO[ui.sub] ? 2 : 1) - (inRoutines() ? 1 : 0);
   return n;
@@ -391,6 +392,7 @@ view.addEventListener('change', e => {
   if (t.id === 'rnotify') { setRestNotify(t.checked); return; }
   if (t.id === 'wake') { S.settings.wake = t.checked; save(); keepAwake(); return; }
   if (t.id === 'nutri') { S.settings.nutrition = t.checked; save(); return; }
+  if (t.id === 'fdone') { if (t.checked) S.food.done[t.dataset.d] = true; else delete S.food.done[t.dataset.d]; save(); render(); return; }
   if (t.id === 'predmode') { S.settings.pred = t.value; save(); render(); return; }
   if (t.id === 'defrest') { const v = num(t.value); if (v == null || v < 10 || v > 900) { toast(T('Escribe los segundos (10-900)')); render(); return; } S.settings.defaultRest = Math.round(v); save(); return; }
   if (t.id === 'pname') { S.profile.name = t.value.trim().slice(0, 30); save(); render(); return; }
@@ -419,7 +421,8 @@ view.addEventListener('change', e => {
 });
 view.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.rday') && d.open) ui.rday = d.dataset.rday; }, true);
 view.addEventListener('submit', e => { if (e.target.id === 'mform') { e.preventDefault(); addMeasure(); } });
-$('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.sheet.q = e.target.value; renderSheetList(); } });
+$('#sheet').addEventListener('input', e => { if (e.target.id === 'shq') { ui.sheet.q = e.target.value; renderSheetList(); } else foodInput(e.target); });
+$('#sheet').addEventListener('change', e => { if (e.target.id === 'fphoto') { const f = e.target.files && e.target.files[0]; if (f) { foodStopScan(); scanPhoto(f); } e.target.value = ''; } else if (e.target.id === 'fmeal') foodInput(e.target); });
 
 /* Lo que pasa al marcar una serie (desde la lista o desde Focus): qué se abre después, descanso y avisos. */
 function markDone(i, j) {
@@ -452,6 +455,7 @@ async function act(b) {
   const a = b.dataset.act, d = S.draft;
   if (/^(why|decline|undecline|gym)/.test(a)) return coachAct(a, b);
   if (/^grip/.test(a)) return gripAct(a, b);
+  if (/^food/.test(a)) return foodAct(a, b);
   switch (a) {
     case 'lang': setLanguage(b.dataset.v); break;
     case 'start': startDraft(b.dataset.day); break;
@@ -463,7 +467,6 @@ async function act(b) {
     case 'dismiss': ui.summary = null; render(); break;
     case 'hidebackup': S.settings.backupSnooze = addDays(today(), 3); flush(); render(); break;
     case 'tipsdone': S.settings.tipsSeen = true; flush(); render(); break;
-    case 'nutri': ui.nutriOpen = !ui.nutriOpen; render(); break;
     case 'setkind': {
       const ex = ui.cur[+b.dataset.i], j = +b.dataset.j; if (!ex || !d) return;
       d.vals[ex.n] = d.vals[ex.n] || []; const v = d.vals[ex.n][j] = d.vals[ex.n][j] || {};
@@ -499,12 +502,12 @@ async function act(b) {
     case 'calday': ui.hday = b.dataset.v && ui.hday !== b.dataset.v ? b.dataset.v : null; render(); break;
     case 'csv': exportCsv(); break;
     case 'gorutinas': ui.tab = 'ajustes'; ui.sub = 'rutinas'; ui.confirm = null; render(); window.scrollTo(0, 0); break;
+    case 'daytype': S.dayTypes[today()] = b.dataset.v; save(); render(); break;
     case 'gonutri': ui.tab = 'ajustes'; ui.sub = 'nutri'; render(); window.scrollTo(0, 0); break;
     case 'sub': ui.sub = b.dataset.v; ui.confirm = null; ui.shareText = null; render(); window.scrollTo(0, 0); break;
     case 'back': ui.sub = b.dataset.v || null; ui.confirm = null; ui.shareText = null; ui.guide = null; render(); window.scrollTo(0, 0); break;
     case 'catalog': openPicker('browse'); break;
     case 'export': await exportData(); break;
-    case 'daytype': S.dayTypes[today()] = b.dataset.v; save(); render(); break;
     case 'pper': ui.pper = b.dataset.v; render(); break;
     case 'pgrip': ui.pgrip = { n: ui.progEx, g: b.dataset.v }; render(); break;
     case 'prog': ui.prog = b.dataset.v; ui.confirm = null; render(); break;

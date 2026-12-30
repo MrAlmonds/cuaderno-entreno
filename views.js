@@ -16,7 +16,7 @@ function render() {
   if (onb) { document.body.classList.remove('training'); vOnboard(); renderTimer(); renderLive(); renderFocus(); return; }
   const nav = inRoutines() ? 'rutinas' : ui.tab;
   document.querySelectorAll('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === nav ? 'page' : 'false'));
-  $('#ttl').textContent = ui.tab === 'ajustes' && ui.sub ? T(SUBTITLES[ui.sub]) : T(TITLES[ui.tab]);
+  $('#ttl').textContent = ui.tab === 'ajustes' && ui.sub ? T(SUBTITLES[ui.sub]) : T(ui.tab === 'hoy' && ui.sub === 'comida' ? 'Comidas' : TITLES[ui.tab]);
   $('#tdot').hidden = !S.draft;
   const hs = $('#hsub'), nm = (S.profile.name || '').trim();
   hs.innerHTML = (P.list.length > 1 && nm ? '<span class="hname">' + esc(nm) + '</span>' : '') + '<span class="avatar" aria-hidden="true">' + esc(nm.slice(0, 1).toUpperCase() || '?') + '</span>';
@@ -35,14 +35,6 @@ function render() {
 /* Las rutinas tienen pestaña propia, aunque sus pantallas viven en settings.js. */
 function inRoutines() { return ui.tab === 'ajustes' && ['rutinas', 'rutina', 'plantillas'].includes(ui.sub); }
 function stat(v, l) { return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
-function macroTiles(tg) {
-  const k = [tg.p * 4, tg.c * 4, tg.f * 9], tot = k.reduce((x, y) => x + y, 0) || 1;
-  return [['Proteína', tg.p, k[0], 'var(--m1)'], ['Carbohidratos', tg.c, k[1], 'var(--m2)'], ['Grasa', tg.f, k[2], 'var(--m3)']].map(m => {
-    const pc = Math.round(m[2] / tot * 100);
-    return '<div class="macro" style="--mc:' + m[3] + '"><b>' + fmt(m[1], 0) + ' g</b><span>' + T(m[0]) + '</span><div class="mb" aria-hidden="true"><i style="width:' + pc + '%"></i></div><small>' + T('{p} % de la energía', { p: pc }) + '</small></div>';
-  }).join('');
-}
-
 /* ---------- barra de sesión en curso (visible fuera de la pestaña Entreno) ---------- */
 function renderLive() {
   if (typeof keepAwake === 'function') keepAwake();
@@ -59,7 +51,8 @@ function renderLive() {
 
 /* ---------- Hoy ---------- */
 function vHoy() {
-  const t = today(), type = dayType(t), tg = S.settings.targets[type], R = AR();
+  const t = today(), type = dayType(t), R = AR();
+  if (ui.sub === 'comida') return vFoodDay();
   let h = '';
   if (ui.summary) h += finishHtml(ui.summary);
   if (needsBackup() && !(S.settings.backupSnooze && S.settings.backupSnooze > t)) {
@@ -75,15 +68,8 @@ function vHoy() {
     h += '<section class="card hero ' + dayTone(nx) + '"><div class="row between"><div class="eyebrow">' + T('Te toca') + '</div><button class="link rlink" data-act="gorutinas">' + esc(R.name) + ' ›</button></div><div class="herorow"><div class="heroday' + (nx.length > 2 ? ' sm' : '') + '">' + esc(dayBadge(nx)) + '</div><div class="herotxt"><h2>' + esc(D.name) + '</h2><p class="muted">' + (isCardioDay(D) ? T('Cardio') + ', ' : '') + plural(D.ex.reduce((a, e) => a + (e.s || 0), 0), 'serie', 'series') + (D.ex.length ? ', ' + T('unos {m} min', { m: estMinutes(D, nx) }) : '') + '</p>' + (wk ? '<p class="wkline">' + esc(weekLabel(wk)) + '</p>' : '') + '</div></div>' + '<button class="btn" data-act="start" data-day="' + esc(nx) + '">' + T('Empezar sesión') + '</button>' + todayGoal(D) + startList(D) + '<div class="herolinks"><button class="link" data-act="go" data-tab="entreno">' + T('Elegir otro día') + '</button><button class="link" data-act="time" data-day="' + esc(nx) + '">' + T('Poco tiempo') + '</button><button class="link" data-act="startfree">' + T('Sesión libre') + '</button></div></section>';
   }
   h += weekCard(t) + progressCard(t);
-  if (S.settings.nutrition && !ui.nutriOpen) {
-    h += '<section class="card nutri-sum"><div class="row between"><div><div class="eyebrow">' + T('Nutrición de hoy') + '</div><p class="nk"><b>' + fmt(tg.kcal, 0) + ' kcal</b> <span class="muted">' + esc(tLabel(type)) + '</span></p></div><button class="link" data-act="nutri" aria-expanded="false">' + T('Ver macros') + '</button></div></section>';
-  } else if (S.settings.nutrition) {
-    h += '<section class="card"><div class="row between"><div class="eyebrow">' + T('Nutrición de hoy') + '</div><button class="link" data-act="nutri" aria-expanded="true">' + T('Ocultar') + '</button></div><div class="seg" role="radiogroup" aria-label="' + T('Tipo de día') + '">' +
-      ['train', 'bike', 'rest'].map(k => '<button role="radio" aria-checked="' + (k === type) + '" data-act="daytype" data-v="' + k + '">' + esc(tLabel(k)) + '</button>').join('') +
-      '</div><div class="kcal"><b>' + fmt(tg.kcal, 0) + '</b><span>' + T('kcal objetivo') + '</span></div><div class="macros">' + macroTiles(tg) + '</div><p class="muted small">' + T(TIPS[type]) + '</p></section>';
-  } else {
-    h += '<section class="card"><div class="eyebrow">' + T('Nutrición de hoy') + '</div><div class="row between"><b>' + esc(tLabel(type)) + '</b><button class="link" data-act="gonutri">' + T('Activar calorías y macros') + '</button></div></section>';
-  }
+  if (S.settings.nutrition) h += nutriCard(t);
+  else h += '<section class="card"><div class="eyebrow">' + T('Nutrición de hoy') + '</div><div class="row between"><b>' + esc(tLabel(type)) + '</b><button class="link" data-act="gonutri">' + T('Activar calorías y macros') + '</button></div></section>';
   const ws = S.metrics.filter(m => m.weight != null).sort((a, b) => a.date < b.date ? -1 : 1);
   const lastW = ws[ws.length - 1], avg = lastW ? avg7(ws, lastW.date) : null;
   h += fold('medidas', T('Peso y medidas'), measureForm(), avg != null ? T('Media de 7 días: {v} kg', { v: fmt(avg) }) : '');
